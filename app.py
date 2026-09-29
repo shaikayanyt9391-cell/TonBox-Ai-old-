@@ -328,7 +328,7 @@ def synthesize_speech(text, voice_label, speed_pct=0, pitch_pct=0):
 cloned_files = [os.path.splitext(os.path.basename(f))[0] for f in glob.glob("cloned_voices/*.wav")]
 
 def get_base_ydl_opts():
-    """Bypasses datacenter IP blocks using official mobile client emulation."""
+    """Uses mobile & mweb clients to extract player streams cleanly."""
     opts = {
         'quiet': True,
         'no_warnings': True,
@@ -336,14 +336,12 @@ def get_base_ydl_opts():
         'noplaylist': True,
         'extractor_args': {
             'youtube': {
-                'player_client': ['android', 'ios', 'web'],
-                'player_skip': ['webpage', 'configs']
+                'player_client': ['mweb', 'android', 'ios'],
             }
         },
         'http_headers': {
-            'User-Agent': 'Mozilla/5.0 (Linux; Android 13; SM-S908B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Mobile Safari/537.36',
-            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-            'Accept-Language': 'en-US,en;q=0.5',
+            'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+            'Accept-Language': 'en-US,en;q=0.9',
         }
     }
     if os.path.exists("cookies.txt"):
