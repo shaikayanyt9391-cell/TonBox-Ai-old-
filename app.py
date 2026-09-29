@@ -9,14 +9,15 @@ from pathlib import Path
 import tempfile
 import requests
 import edge_tts
-import yt_dlp
 import streamlit as st
 import streamlit.components.v1 as components
+
+# Core Downloader Engine Import
+from snapcraft_core import extract, quality_options, download, cleanup
 
 # ==========================================
 # 0. ADVANCED SEO INJECTION, ADSENSE & ADS.TXT
 # ==========================================
-# Injects full rich keyword metadata, OpenGraph tags, schema, and AdSense directly into parent document head
 components.html(
     """
     <script>
@@ -136,10 +137,6 @@ if "latest_tts_file" not in st.session_state:
     st.session_state["latest_tts_file"] = None
 if "latest_tts_voice" not in st.session_state:
     st.session_state["latest_tts_voice"] = ""
-if "downloader_sub_tab" not in st.session_state:
-    st.session_state["downloader_sub_tab"] = "Video / Shorts"
-if "dl_input_val" not in st.session_state:
-    st.session_state["dl_input_val"] = ""
 if "extracted_media_info" not in st.session_state:
     st.session_state["extracted_media_info"] = None
 if "ready_dl_file" not in st.session_state:
@@ -369,31 +366,6 @@ def synthesize_speech(text, voice_label, speed_pct=0, pitch_pct=0):
     return out_file
 
 cloned_files = [os.path.splitext(os.path.basename(f))[0] for f in glob.glob("cloned_voices/*.wav")]
-
-def get_base_ydl_opts():
-    """Bypasses datacenter IP blocks using official mobile client emulation."""
-    opts = {
-        'quiet': True,
-        'no_warnings': True,
-        'extract_flat': False,
-        'noplaylist': True,
-        'extractor_args': {
-            'youtube': {
-                'player_client': ['android', 'ios', 'web'],
-                'player_skip': ['webpage', 'configs']
-            }
-        },
-        'http_headers': {
-            'User-Agent': 'Mozilla/5.0 (Linux; Android 13; SM-S908B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Mobile Safari/537.36',
-            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-            'Accept-Language': 'en-US,en;q=0.5',
-        }
-    }
-    if os.path.exists("cookies.txt"):
-        opts['cookiefile'] = "cookies.txt"
-    elif os.path.exists("static/cookies.txt"):
-        opts['cookiefile'] = "static/cookies.txt"
-    return opts
 
 # Sidebar Dock
 with st.sidebar:
@@ -646,97 +618,77 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
     st.markdown("### SnapCraft Media Downloader — YouTube & Instagram Saver")
     st.caption("Free online tool to download YouTube Shorts, full videos, Instagram Reels, Photos, Stories, and DP in HD with custom quality.")
 
-    dl_tabs = st.tabs(["▶ Video / Shorts", "▷ Reels", "📷 Photo", "👤 DP", "🔖 Stories", "⚙ Highlights"])
+    # Target URL Input
+    media_url = st.text_input(
+        "Paste YouTube or Instagram Link:",
+        placeholder="https://www.youtube.com/watch?v=... or https://www.instagram.com/reel/...",
+        key="media_url_input"
+    )
 
-    # --- TAB 1: YouTube Video / Shorts ---
-    with dl_tabs[0]:
-        st.write("#### Free YouTube Shorts & Video Download")
-        yt_url = st.text_input("Paste valid YouTube Video / Shorts link below:", placeholder="https://www.youtube.com/watch?v=...")
+    c_search, c_clear = st.columns([4, 1])
+    with c_search:
+        search_clicked = st.button("🔍 EXTRACT MEDIA / SHORTS", key="btn_extract_media")
+    with c_clear:
+        if st.button("✕ Clear", key="btn_clear_media"):
+            st.session_state["extracted_media_info"] = None
+            st.session_state["ready_dl_file"] = None
+            st.rerun()
 
-        if st.button("🔍 SEARCH VIDEO / SHORTS", key="search_yt"):
-            if not yt_url.strip():
-                st.warning("Please enter a valid link.")
-            else:
-                with st.spinner("Extracting media stream..."):
+    if search_clicked:
+        if not media_url.strip():
+            st.warning("Please paste a valid media URL first.")
+        else:
+            with st.spinner("Analyzing media stream and extracting formats..."):
+                try:
+                    st.session_state["ready_dl_file"] = None
+                    st.session_state["extracted_media_info"] = extract(media_url)
+                    st.success("Media successfully extracted!")
+                except Exception as e:
+                    st.error(str(e))
+
+    # Media Display & Quality Selection
+    info = st.session_state.get("extracted_media_info")
+    if info:
+        st.write("---")
+        col_preview, col_actions = st.columns([1, 2])
+        
+        with col_preview:
+            thumb = info.get("thumbnail")
+            if thumb:
+                st.image(thumb, use_container_width=True)
+
+        with col_actions:
+            st.markdown(f"**Title:** {info.get('title', 'Unknown Title')}")
+            if info.get("duration"):
+                st.caption(f"Duration: {int(info['duration'])} seconds")
+
+            # Quality Options Dropdown
+            available_qualities = quality_options(info)
+            selected_quality = st.selectbox("Select Download Format / Quality:", available_qualities, key="select_media_quality")
+
+            if st.button("⚡ Prepare Download File", key="btn_prep_dl"):
+                with st.spinner(f"Processing {selected_quality}..."):
                     try:
-                        ydl_opts = get_base_ydl_opts()
-                        ydl_opts['format'] = 'best[ext=mp4]/best'
-                        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                            info = ydl.extract_info(yt_url, download=False)
-                            title = info.get('title', 'Downloaded_Video')
-                            thumbnail = info.get('thumbnail', None)
-                            duration = info.get('duration', 0)
-                            stream_url = info.get('url', None)
-
-                            col1, col2 = st.columns([1, 2])
-                            with col1:
-                                if thumbnail:
-                                    st.image(thumbnail, use_container_width=True)
-                            with col2:
-                                st.write(f"**Title:** {title}")
-                                if duration:
-                                    st.write(f"**Duration:** {duration}s")
-                                if stream_url:
-                                    st.markdown(f'<a href="{stream_url}" target="_blank" download="{title}.mp4"><button style="background-color:#0f172a;color:white;padding:10px 24px;border:none;border-radius:8px;cursor:pointer;width:100%;font-weight:bold;">⬇ Direct Download (MP4)</button></a>', unsafe_allow_html=True)
-                                else:
-                                    with tempfile.TemporaryDirectory() as tmp_dir:
-                                        out_path = os.path.join(tmp_dir, "%(title)s.%(ext)s")
-                                        dl_opts = get_base_ydl_opts()
-                                        dl_opts['outtmpl'] = out_path
-                                        with yt_dlp.YoutubeDL(dl_opts) as dl_runner:
-                                            dl_runner.download([yt_url])
-                                            files = os.listdir(tmp_dir)
-                                            if files:
-                                                filepath = os.path.join(tmp_dir, files[0])
-                                                with open(filepath, "rb") as f:
-                                                    st.download_button(
-                                                        label="💾 Download File Now",
-                                                        data=f.read(),
-                                                        file_name=files[0],
-                                                        mime="video/mp4"
-                                                    )
+                        dl_path = download(info, selected_quality)
+                        st.session_state["ready_dl_file"] = dl_path
                     except Exception as e:
-                        err_msg = str(e)
-                        st.error(f"Could not load media preview: {err_msg}")
-                        if "Sign in to confirm" in err_msg:
-                            st.info("Tip: YouTube requires cookies for this video on datacenter servers. Add a cookies.txt file to your repository to bypass this permanently.")
+                        st.error(f"Download processing failed: {str(e)}")
 
-    # --- TAB 2: Instagram Reels ---
-    with dl_tabs[1]:
-        st.write("#### Free Instagram Reels Download HD")
-        insta_url = st.text_input("Paste Instagram Reel URL:", placeholder="https://www.instagram.com/reel/...")
-
-        if st.button("🔍 SEARCH REEL", key="search_insta"):
-            if not insta_url.strip():
-                st.warning("Please paste a valid Instagram link.")
-            else:
-                with st.spinner("Fetching Instagram reel..."):
-                    try:
-                        ydl_opts = get_base_ydl_opts()
-                        ydl_opts['format'] = 'best'
-                        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                            info = ydl.extract_info(insta_url, download=False)
-                            title = info.get('title', 'Instagram_Reel')
-                            thumb = info.get('thumbnail', None)
-                            stream_url = info.get('url', None)
-
-                            col1, col2 = st.columns([1, 2])
-                            with col1:
-                                if thumb:
-                                    st.image(thumb, use_container_width=True)
-                            with col2:
-                                st.write(f"**Title:** {title}")
-                                if stream_url:
-                                    st.markdown(f'<a href="{stream_url}" target="_blank" download="reel.mp4"><button style="background-color:#0f172a;color:white;padding:10px 24px;border:none;border-radius:8px;cursor:pointer;width:100%;font-weight:bold;">⬇ Direct Download (MP4)</button></a>', unsafe_allow_html=True)
-                    except Exception as e:
-                        st.error(f"Failed to fetch Instagram Reel: {str(e)}")
-
-    # Placeholders for Remaining Tabs
-    for idx, tab_name in enumerate(["Photo", "DP", "Stories", "Highlights"], start=2):
-        with dl_tabs[idx]:
-            st.write(f"#### Download Instagram {tab_name} Online")
-            st.text_input(f"Enter target profile username or {tab_name} URL:", key=f"input_{tab_name}")
-            st.button(f"🔍 EXTRACT {tab_name.upper()}", key=f"btn_{tab_name}")
+            # Deliver ready download button
+            ready_file = st.session_state.get("ready_dl_file")
+            if ready_file and os.path.exists(ready_file):
+                with open(ready_file, "rb") as f_data:
+                    file_bytes = f_data.read()
+                
+                filename = os.path.basename(ready_file)
+                st.success(f"Ready: {filename} ({len(file_bytes) // 1024} KB)")
+                st.download_button(
+                    label=f"⬇ Download {filename}",
+                    data=file_bytes,
+                    file_name=filename,
+                    mime="application/octet-stream",
+                    key="btn_final_save_dl"
+                )
 
     render_compliance_footer()
 
@@ -824,3 +776,4 @@ st.markdown("""
 - **Instagram Reels & Story Saver:** Download public Instagram Reels, videos, audio tracks, and profile pictures directly in full resolution.
 - **Full Commercial Rights:** Downloaded audio tracks (MP3) and media assets are 100% royalty-free and ready for monetization on YouTube Shorts, TikTok, and Instagram Reels.
 """)
+    
