@@ -16,6 +16,10 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+# Google AdSense Crawler Verification Snippet
+st.markdown("""
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9661156632839522" crossorigin="anonymous"></script>
+""", unsafe_allow_html=True)
 
 # Directories
 os.makedirs("cloned_voices", exist_ok=True)
@@ -330,12 +334,12 @@ def switch_page(pname):
     st.rerun()
 
 def render_adsense_slot(slot_name):
-    st.markdown(f"""
+    st.markdown("""
     <div class="adsense-unit">
-        <span>Advertisement • Google AdSense Display Unit ({slot_name})</span>
+        <span>Advertisement • Google AdSense Display Unit</span>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9661156632839522" crossorigin="anonymous"></script>
     </div>
     """, unsafe_allow_html=True)
-
 def render_compliance_footer():
     st.markdown("""
     <div class="site-footer">
