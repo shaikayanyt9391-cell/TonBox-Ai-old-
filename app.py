@@ -920,6 +920,23 @@ elif st.session_state["nav_selection"] == "About":
         * **Domain:** https://tonboxai.online
         * **Headquarters:** Siddipet, Telangana, India
         """)
+        st.divider()
+
+# SEO Context & Utility Documentation
+st.markdown("""
+### About TonBox AI Studio
+**TonBox AI** provides neural text-to-speech voice generation and social media media-processing tools.
+
+#### Core Features:
+- **Multilingual Neural Text-to-Speech:** Turn scripts into lifelike voice tracks for YouTube Shorts, Reels, presentations, and tutorials.
+- **Fast Media Processing:** Download and convert audio and video assets quickly with zero watermarks.
+- **Low Latency & High Fidelity:** Direct synthesis built for content creators and video editors.
+
+#### How to Use:
+1. Choose your desired voice or extraction tool.
+2. Input your text script or media URL.
+3. Preview the output and download your high-quality MP3 or MP4 file instantly.
+""")
 
 # Universal Compliance Footer
 render_compliance_footer()
