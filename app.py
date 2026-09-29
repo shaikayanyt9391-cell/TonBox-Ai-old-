@@ -27,7 +27,6 @@ components.html(
             // Document Title
             window.parent.document.title = "TonBox AI — Free Unlimited Text to Speech Online & HD Video Downloader";
 
-            // SEO Helper: set or update meta tag
             function setMeta(nameAttr, nameVal, content) {
                 var el = window.parent.document.querySelector('meta[' + nameAttr + '="' + nameVal + '"]');
                 if (!el) {
@@ -38,20 +37,17 @@ components.html(
                 el.setAttribute('content', content);
             }
 
-            // High-Value Core Search Meta Tags
             setMeta('name', 'description', 'Free unlimited text to speech online with realistic AI voices and no character limits. Fast free YouTube Shorts downloader and Instagram Reels saver with zero watermark.');
             setMeta('name', 'keywords', 'free unlimited text to speech, text to speech without character limit free, free ai voice generator no sign up, realistic text to speech mp3 download free, elevenlabs free alternative unlimited, best free text to speech for youtube shorts, natural text to speech converter free unlimited, youtube video download for free online, free youtube shorts downloader no watermark, yt video download 1080p free online, instagram reels downloader free without login, download shorts video to mp4 free unlimited, online video downloader free without app, extract audio from youtube video free mp3, snapcraft media downloader, tonbox ai');
             setMeta('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
 
-            // OpenGraph / Social Sharing Metadata
             setMeta('property', 'og:title', 'TonBox AI — Free Unlimited AI Voice Generator & Video Downloader');
             setMeta('property', 'og:description', 'Generate realistic neural text-to-speech voiceovers with no limits and download YouTube & Instagram videos for free.');
             setMeta('property', 'og:url', 'https://tonboxai.online/');
             setMeta('property', 'og:type', 'website');
 
-            // Google AdSense Core Script
             if (!window.parent.document.querySelector('script[src*="pagead2.googlesyndication.com"]')) {
                 var script = window.parent.document.createElement('script');
                 script.async = true;
@@ -60,7 +56,6 @@ components.html(
                 head.appendChild(script);
             }
 
-            // WebApplication Schema JSON-LD
             if (!window.parent.document.querySelector('#seo-schema-jsonld')) {
                 var schemaScript = window.parent.document.createElement('script');
                 schemaScript.id = 'seo-schema-jsonld';
@@ -88,7 +83,6 @@ components.html(
     width=0,
 )
 
-# Render ads.txt directly if visited with query parameter or crawler probe
 query_params = st.query_params
 if query_params.get("raw") == "ads.txt":
     st.text("google.com, pub-9661156632839522, DIRECT, f08c47fec0942fa0")
@@ -137,12 +131,16 @@ if "latest_tts_file" not in st.session_state:
     st.session_state["latest_tts_file"] = None
 if "latest_tts_voice" not in st.session_state:
     st.session_state["latest_tts_voice"] = ""
+if "snapcraft_tab" not in st.session_state:
+    st.session_state["snapcraft_tab"] = "Video"
 if "extracted_media_info" not in st.session_state:
     st.session_state["extracted_media_info"] = None
 if "ready_dl_file" not in st.session_state:
     st.session_state["ready_dl_file"] = None
+if "dl_url_input" not in st.session_state:
+    st.session_state["dl_url_input"] = ""
 
-# Custom 11Labs Styling
+# Unified Styling (11Labs Studio + SnapCraft Purple Theme)
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -229,6 +227,42 @@ st.markdown("""
     }
     .primary-btn div.stButton > button:hover {
         background: #1e293b !important;
+    }
+
+    /* SnapCraft Purple Downloader Button Theme */
+    .snapcraft-search-btn div.stButton > button {
+        background: #4f46e5 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 12px !important;
+        font-weight: 800 !important;
+        font-size: 16px !important;
+        padding: 12px 24px !important;
+        letter-spacing: 0.05em !important;
+        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3) !important;
+    }
+    .snapcraft-search-btn div.stButton > button:hover {
+        background: #4338ca !important;
+    }
+
+    .snapcraft-action-btn div.stButton > button {
+        background: #4f46e5 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-weight: 700 !important;
+        padding: 10px 18px !important;
+    }
+    .snapcraft-action-btn div.stButton > button:hover {
+        background: #4338ca !important;
+    }
+
+    .snapcraft-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 24px;
+        margin-top: 10px;
     }
 
     .result-audio-box {
@@ -610,85 +644,136 @@ elif st.session_state["nav_selection"] == "Text to Speech":
     render_compliance_footer()
 
 # ==========================================
-# PAGE 3: SNAPCRAFT MEDIA SUITE (DOWNLOADER)
+# PAGE 3: SNAPCRAFT MEDIA SUITE (ORIGINAL PURPLE THEMED DOWNLOADER)
 # ==========================================
 elif st.session_state["nav_selection"] == "SnapCraft Downloader":
     render_adsense_slot("Downloader Top Leaderboard")
     
-    st.markdown("### SnapCraft Media Downloader — YouTube & Instagram Saver")
-    st.caption("Free online tool to download YouTube Shorts, full videos, Instagram Reels, Photos, Stories, and DP in HD with custom quality.")
+    # 1. Category Tab Bar (Original SnapCraft Icon Selector)
+    snap_tabs = [
+        ("Video", "▶ Video"),
+        ("Reels", "▷ Reels"),
+        ("Photo", "🖼 Photo"),
+        ("DP", "👤 DP"),
+        ("Stories", "🔖 Stories"),
+        ("Highlights", "🎯 Highlights")
+    ]
 
-    # Target URL Input
-    media_url = st.text_input(
-        "Paste YouTube or Instagram Link:",
-        placeholder="https://www.youtube.com/watch?v=... or https://www.instagram.com/reel/...",
-        key="media_url_input"
-    )
+    pill_cols = st.columns(len(snap_tabs))
+    for i, (tab_id, tab_label) in enumerate(snap_tabs):
+        with pill_cols[i]:
+            is_active = (st.session_state["snapcraft_tab"] == tab_id)
+            btn_type = "primary" if is_active else "secondary"
+            if st.button(tab_label, key=f"pill_{tab_id}", type=btn_type):
+                st.session_state["snapcraft_tab"] = tab_id
+                st.session_state["extracted_media_info"] = None
+                st.session_state["ready_dl_file"] = None
+                st.rerun()
 
-    c_search, c_clear = st.columns([4, 1])
-    with c_search:
-        search_clicked = st.button("🔍 EXTRACT MEDIA / SHORTS", key="btn_extract_media")
-    with c_clear:
-        if st.button("✕ Clear", key="btn_clear_media"):
-            st.session_state["extracted_media_info"] = None
-            st.session_state["ready_dl_file"] = None
-            st.rerun()
+    active_tab = st.session_state["snapcraft_tab"]
 
-    if search_clicked:
-        if not media_url.strip():
-            st.warning("Please paste a valid media URL first.")
+    # 2. Main Action Card Container
+    with st.container():
+        st.markdown('<div class="snapcraft-box">', unsafe_allow_html=True)
+
+        if active_tab == "DP":
+            st.markdown("<h2 style='text-align:center; font-weight:800; color:#1e1b4b; margin-bottom:4px;'>Instagram DP Download</h2>", unsafe_allow_html=True)
+            st.markdown("<p style='text-align:center; font-weight:700; color:#4f46e5; margin-bottom:20px;'>Please enter only Profile URL. Not Username !</p>", unsafe_allow_html=True)
+            placeholder_text = "https://www.instagram.com/username/"
+        elif active_tab == "Reels":
+            st.markdown("<h2 style='text-align:center; font-weight:800; color:#1e1b4b; margin-bottom:4px;'>Instagram Reel Download</h2>", unsafe_allow_html=True)
+            st.markdown("<p style='text-align:center; font-weight:700; color:#4f46e5; margin-bottom:20px;'>Paste public Instagram Reel link below</p>", unsafe_allow_html=True)
+            placeholder_text = "https://www.instagram.com/reel/..."
         else:
-            with st.spinner("Analyzing media stream and extracting formats..."):
-                try:
-                    st.session_state["ready_dl_file"] = None
-                    st.session_state["extracted_media_info"] = extract(media_url)
-                    st.success("Media successfully extracted!")
-                except Exception as e:
-                    st.error(str(e))
+            st.markdown(f"<h2 style='text-align:center; font-weight:800; color:#1e1b4b; margin-bottom:4px;'>Online {active_tab} Download</h2>", unsafe_allow_html=True)
+            st.markdown("<p style='text-align:center; font-weight:700; color:#4f46e5; margin-bottom:20px;'>Paste valid YouTube / Instagram link below</p>", unsafe_allow_html=True)
+            placeholder_text = "Paste valid link here..."
 
-    # Media Display & Quality Selection
+        # Input and Clear Controls
+        c_input, c_clear = st.columns([5, 1])
+        with c_input:
+            input_val = st.text_input(
+                "Link",
+                value=st.session_state["dl_url_input"],
+                placeholder=placeholder_text,
+                label_visibility="collapsed",
+                key="input_target_url"
+            )
+        with c_clear:
+            if st.button("✖ Clear", key="btn_clear_url"):
+                st.session_state["dl_url_input"] = ""
+                st.session_state["extracted_media_info"] = None
+                st.session_state["ready_dl_file"] = None
+                st.rerun()
+
+        # Search / Extract Action Button (Original Purple Full-Width Style)
+        st.markdown('<div class="snapcraft-search-btn">', unsafe_allow_html=True)
+        if st.button("🔄 SEARCH", key="btn_snapcraft_search"):
+            if not input_val.strip():
+                st.warning("Please enter a valid link first.")
+            else:
+                with st.spinner("Extracting media stream details..."):
+                    try:
+                        st.session_state["dl_url_input"] = input_val.strip()
+                        st.session_state["ready_dl_file"] = None
+                        st.session_state["extracted_media_info"] = extract(input_val.strip())
+                        st.rerun()
+                    except Exception as e:
+                        st.error(str(e))
+        st.markdown('</div>', unsafe_allow_html=True)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    # 3. Dynamic Quality & Media Delivery Card
     info = st.session_state.get("extracted_media_info")
     if info:
-        st.write("---")
-        col_preview, col_actions = st.columns([1, 2])
-        
-        with col_preview:
-            thumb = info.get("thumbnail")
-            if thumb:
-                st.image(thumb, use_container_width=True)
+        st.write("")
+        with st.container(border=True):
+            col_preview, col_actions = st.columns([1, 2])
+            
+            with col_preview:
+                thumb = info.get("thumbnail")
+                if thumb:
+                    st.image(thumb, use_container_width=True)
 
-        with col_actions:
-            st.markdown(f"**Title:** {info.get('title', 'Unknown Title')}")
-            if info.get("duration"):
-                st.caption(f"Duration: {int(info['duration'])} seconds")
+            with col_actions:
+                st.markdown(f"### {info.get('title', 'Extracted Media')}")
+                if info.get("duration"):
+                    st.caption(f"⏱ Duration: {int(info['duration'])} seconds")
 
-            # Quality Options Dropdown
-            available_qualities = quality_options(info)
-            selected_quality = st.selectbox("Select Download Format / Quality:", available_qualities, key="select_media_quality")
-
-            if st.button("⚡ Prepare Download File", key="btn_prep_dl"):
-                with st.spinner(f"Processing {selected_quality}..."):
-                    try:
-                        dl_path = download(info, selected_quality)
-                        st.session_state["ready_dl_file"] = dl_path
-                    except Exception as e:
-                        st.error(f"Download processing failed: {str(e)}")
-
-            # Deliver ready download button
-            ready_file = st.session_state.get("ready_dl_file")
-            if ready_file and os.path.exists(ready_file):
-                with open(ready_file, "rb") as f_data:
-                    file_bytes = f_data.read()
-                
-                filename = os.path.basename(ready_file)
-                st.success(f"Ready: {filename} ({len(file_bytes) // 1024} KB)")
-                st.download_button(
-                    label=f"⬇ Download {filename}",
-                    data=file_bytes,
-                    file_name=filename,
-                    mime="application/octet-stream",
-                    key="btn_final_save_dl"
+                # Dynamic Quality Selector (1080p, 720p, 480p, MP3 Audio, etc.)
+                available_qualities = quality_options(info)
+                selected_quality = st.selectbox(
+                    "Choose Quality / Format:",
+                    available_qualities,
+                    key="select_detected_quality"
                 )
+
+                st.markdown('<div class="snapcraft-action-btn">', unsafe_allow_html=True)
+                if st.button(f"⚡ Generate {selected_quality}", key="btn_generate_target"):
+                    with st.spinner(f"Processing and converting {selected_quality}..."):
+                        try:
+                            dl_path = download(info, selected_quality)
+                            st.session_state["ready_dl_file"] = dl_path
+                            st.rerun()
+                        except Exception as e:
+                            st.error(f"Download processing failed: {str(e)}")
+                st.markdown('</div>', unsafe_allow_html=True)
+
+                # Direct Download Action
+                ready_file = st.session_state.get("ready_dl_file")
+                if ready_file and os.path.exists(ready_file):
+                    with open(ready_file, "rb") as f_data:
+                        file_bytes = f_data.read()
+                    
+                    filename = os.path.basename(ready_file)
+                    st.success(f"✓ Ready: {filename} ({len(file_bytes) // 1024} KB)")
+                    st.download_button(
+                        label=f"⬇ Download {filename}",
+                        data=file_bytes,
+                        file_name=filename,
+                        mime="application/octet-stream",
+                        key="btn_save_downloaded_file"
+                    )
 
     render_compliance_footer()
 
@@ -776,4 +861,3 @@ st.markdown("""
 - **Instagram Reels & Story Saver:** Download public Instagram Reels, videos, audio tracks, and profile pictures directly in full resolution.
 - **Full Commercial Rights:** Downloaded audio tracks (MP3) and media assets are 100% royalty-free and ready for monetization on YouTube Shorts, TikTok, and Instagram Reels.
 """)
-    
