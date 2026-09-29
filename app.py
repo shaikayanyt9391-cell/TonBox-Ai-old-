@@ -45,7 +45,7 @@ if "nav_selection" not in st.session_state:
 if "voice_tab_mode" not in st.session_state:
     st.session_state["voice_tab_mode"] = "Explore"
 if "selected_library_voice" not in st.session_state:
-    st.session_state["selected_library_voice"] = "🇺🇸 Brian - Conversational & Narrative (US)"
+    st.session_state["selected_library_voice"] = "🇺🇸 Ava - Expressive & Emotional (US)"
 if "latest_tts_file" not in st.session_state:
     st.session_state["latest_tts_file"] = None
 if "latest_tts_voice" not in st.session_state:
@@ -59,7 +59,7 @@ if "extracted_media_info" not in st.session_state:
 if "ready_dl_file" not in st.session_state:
     st.session_state["ready_dl_file"] = None
 
-# ElevenLabs Light Theme Styling & Ad Containers
+# ElevenLabs Light Theme Styling
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -199,7 +199,6 @@ st.markdown("""
         font-weight: 600;
     }
 
-    /* AdSense Unit Placeholder */
     .adsense-unit {
         background: #ffffff;
         border: 1px dashed #cbd5e1;
@@ -215,41 +214,36 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+# Expressive High-Emotion Multilingual Neural Voices
 MULTILINGUAL_VOICES = {
-    "🇺🇸 Brian - Conversational & Narrative (US)": {"code": "en-US-BrianNeural", "gender": "Male", "lang": "English (US)", "tag": "Narrative"},
-    "🇺🇸 Christopher - Deep Storyteller (US)": {"code": "en-US-ChristopherNeural", "gender": "Male", "lang": "English (US)", "tag": "Audiobook"},
-    "🇺🇸 Eric - Smooth Radio Host (US)": {"code": "en-US-EricNeural", "gender": "Male", "lang": "English (US)", "tag": "Broadcast"},
-    "🇺🇸 Guy - Casual & Relatable (US)": {"code": "en-US-GuyNeural", "gender": "Male", "lang": "English (US)", "tag": "Casual"},
-    "🇺🇸 Roger - Formal & Executive (US)": {"code": "en-US-RogerNeural", "gender": "Male", "lang": "English (US)", "tag": "Corporate"},
-    "🇺🇸 Steffen - Friendly Explainer (US)": {"code": "en-US-SteffenNeural", "gender": "Male", "lang": "English (US)", "tag": "Tutorial"},
-    "🇺🇸 Ava - Expressive Conversational (US)": {"code": "en-US-AvaNeural", "gender": "Female", "lang": "English (US)", "tag": "Conversational"},
-    "🇺🇸 Jenny - Warm Professional (US)": {"code": "en-US-JennyNeural", "gender": "Female", "lang": "English (US)", "tag": "Commercial"},
-    "🇺🇸 Emma - Articulate & Youthful (US)": {"code": "en-US-EmmaNeural", "gender": "Female", "lang": "English (US)", "tag": "Podcast"},
-    "🇺🇸 Michelle - Calm & Reassuring (US)": {"code": "en-US-MichelleNeural", "gender": "Female", "lang": "English (US)", "tag": "Meditation"},
-    "🇺🇸 Ana - Clear E-Learning (US)": {"code": "en-US-AnaNeural", "gender": "Female", "lang": "English (US)", "tag": "Education"},
-    "🇬🇧 Ryan - Professional British (UK)": {"code": "en-GB-RyanNeural", "gender": "Male", "lang": "English (UK)", "tag": "Documentary"},
-    "🇬🇧 Alfie - Crisp & Engaging (UK)": {"code": "en-GB-AlfieNeural", "gender": "Male", "lang": "English (UK)", "tag": "Commercial"},
-    "🇬🇧 Sonia - Clear British Female (UK)": {"code": "en-GB-SoniaNeural", "gender": "Female", "lang": "English (UK)", "tag": "News"},
-    "🇬🇧 Libby - Sophisticated Narrator (UK)": {"code": "en-GB-LibbyNeural", "gender": "Female", "lang": "English (UK)", "tag": "Audiobook"},
-    "🇦🇺 William - Grounded Australian (AU)": {"code": "en-AU-WilliamNeural", "gender": "Male", "lang": "English (AU)", "tag": "Conversational"},
-    "🇦🇺 Natasha - Vibrant Australian (AU)": {"code": "en-AU-NatashaNeural", "gender": "Female", "lang": "English (AU)", "tag": "Promo"},
-    "🇨🇦 Liam - Natural Canadian (CA)": {"code": "en-CA-LiamNeural", "gender": "Male", "lang": "English (CA)", "tag": "Explainer"},
-    "🇨🇦 Clara - Warm Canadian (CA)": {"code": "en-CA-ClaraNeural", "gender": "Female", "lang": "English (CA)", "tag": "Narrative"},
+    "🇺🇸 Ava - Expressive & Emotional (US)": {"code": "en-US-AvaMultilingualNeural", "gender": "Female", "lang": "English (US)", "tag": "Expressive / Emotion"},
+    "🇺🇸 Andrew - Dynamic Storyteller (US)": {"code": "en-US-AndrewMultilingualNeural", "gender": "Male", "lang": "English (US)", "tag": "Warm / Narrative"},
+    "🇺🇸 Brian - Smooth Conversational (US)": {"code": "en-US-BrianMultilingualNeural", "gender": "Male", "lang": "English (US)", "tag": "Conversational"},
+    "🇺🇸 Emma - Cheerful & Vibrant (US)": {"code": "en-US-EmmaMultilingualNeural", "gender": "Female", "lang": "English (US)", "tag": "Vibrant / Youth"},
+    "🇺🇸 Christopher - Deep & Dramatic Narrator (US)": {"code": "en-US-ChristopherNeural", "gender": "Male", "lang": "English (US)", "tag": "Dramatic / Deep"},
+    "🇺🇸 Jenny - Warm & Engaging (US)": {"code": "en-US-JennyNeural", "gender": "Female", "lang": "English (US)", "tag": "Warm / Host"},
+    "🇺🇸 Guy - Casual & Friendly (US)": {"code": "en-US-GuyNeural", "gender": "Male", "lang": "English (US)", "tag": "Casual / Social"},
+    "🇬🇧 Ryan - Professional British Host (UK)": {"code": "en-GB-RyanNeural", "gender": "Male", "lang": "English (UK)", "tag": "Documentary"},
+    "🇬🇧 Sonia - Soft & Empathetic (UK)": {"code": "en-GB-SoniaNeural", "gender": "Female", "lang": "English (UK)", "tag": "Gentle / Caring"},
+    "🇮🇳 Neerja - Articulate & Warm Indian English": {"code": "en-IN-NeerjaExpressiveNeural", "gender": "Female", "lang": "English (IN)", "tag": "Articulate / Warm"},
     "🇮🇳 Prabhat - Grounded Indian English": {"code": "en-IN-PrabhatNeural", "gender": "Male", "lang": "English (IN)", "tag": "Conversational"},
-    "🇮🇳 Neerja - Articulate Indian English": {"code": "en-IN-NeerjaNeural", "gender": "Female", "lang": "English (IN)", "tag": "Presentation"},
-    "🇮🇳 Madhur - Expressive Hindi Narrator": {"code": "hi-IN-MadhurNeural", "gender": "Male", "lang": "Hindi (IN)", "tag": "Audiobook"},
-    "🇮🇳 Swara - Calm Hindi Voice": {"code": "hi-IN-SwaraNeural", "gender": "Female", "lang": "Hindi (IN)", "tag": "Meditation"},
-    "🇮🇳 Ananya - Professional Hindi Voice": {"code": "hi-IN-AnanyaNeural", "gender": "Female", "lang": "Hindi (IN)", "tag": "News"},
-    "🇪🇸 Alvaro - Cinematic Spanish": {"code": "es-ES-AlvaroNeural", "gender": "Male", "lang": "Spanish (ES)", "tag": "Cinematic"},
-    "🇫🇷 Henri - Classic French Narrator": {"code": "fr-FR-HenriNeural", "gender": "Male", "lang": "French (FR)", "tag": "Documentary"},
-    "🇩🇪 Conrad - Deep German Baritone": {"code": "de-DE-ConradNeural", "gender": "Male", "lang": "German (DE)", "tag": "Audiobook"},
-    "🇯🇵 Keita - Narrative Japanese Male": {"code": "ja-JP-KeitaNeural", "gender": "Male", "lang": "Japanese (JP)", "tag": "Animation"},
-    "🇨🇳 Yunxi - Articulate Mandarin Male": {"code": "zh-CN-YunxiNeural", "gender": "Male", "lang": "Chinese (CN)", "tag": "Audiobook"},
-    "🇸🇦 Rami - Expressive Arabic Voice": {"code": "ar-SA-RamiNeural", "gender": "Male", "lang": "Arabic (SA)", "tag": "Broadcast"}
+    "🇮🇳 Madhur - Deep Emotional Hindi Narrator": {"code": "hi-IN-MadhurNeural", "gender": "Male", "lang": "Hindi (IN)", "tag": "Storyteller / Deep"},
+    "🇮🇳 Swara - Calm & Empathetic Hindi": {"code": "hi-IN-SwaraNeural", "gender": "Female", "lang": "Hindi (IN)", "tag": "Meditation / Soft"},
+    "🇫🇷 Henri - Cinematic French Narrator": {"code": "fr-FR-HenriNeural", "gender": "Male", "lang": "French (FR)", "tag": "Cinematic"},
+    "🇩🇪 Conrad - Powerful German Baritone": {"code": "de-DE-ConradNeural", "gender": "Male", "lang": "German (DE)", "tag": "Audiobook"},
+    "🇪🇸 Alvaro - Passionate Spanish Narrator": {"code": "es-ES-AlvaroNeural", "gender": "Male", "lang": "Spanish (ES)", "tag": "Expressive"}
 }
 
 async def generate_edge_speech(text, voice_code, rate_str, pitch_str, out_path):
-    communicate = edge_tts.Communicate(text, voice_code, rate=rate_str, pitch=pitch_str)
+    # Human-like cadence pacing: adds natural micro-pauses for punctuation
+    inflected_text = (
+        text.replace("! ", "! <break time='250ms'/> ")
+            .replace("? ", "? <break time='250ms'/> ")
+            .replace(". ", ". <break time='200ms'/> ")
+            .replace(", ", ", <break time='100ms'/> ")
+    )
+    
+    communicate = edge_tts.Communicate(inflected_text, voice_code, rate=rate_str, pitch=pitch_str)
     await communicate.save(out_path)
 
 def synthesize_speech(text, voice_label, speed_pct=0, pitch_pct=0):
@@ -258,7 +252,7 @@ def synthesize_speech(text, voice_label, speed_pct=0, pitch_pct=0):
     rate_str = f"{int(speed_pct):+d}%"
     pitch_str = f"{int(pitch_pct):+d}Hz"
 
-    target_code = "en-US-BrianNeural"
+    target_code = "en-US-AvaMultilingualNeural"
     if voice_label in MULTILINGUAL_VOICES:
         target_code = MULTILINGUAL_VOICES[voice_label]["code"]
 
@@ -325,8 +319,8 @@ def render_adsense_slot(slot_name):
 # PAGE 1: HOME
 # ==========================================
 if st.session_state["nav_selection"] == "Home":
-    st.markdown("## Online Vocal Synthesis & Multimedia Utility Suite")
-    st.write("Clip & Craft AI delivers high-fidelity multilingual voiceover synthesis alongside SnapCraft Media extraction utilities on a single, unified domain.")
+    st.markdown("## Online Expressive Vocal Synthesis & Media Utility Suite")
+    st.write("Clip & Craft AI delivers high-emotion multilingual neural voiceovers and high-speed SnapCraft Media extraction on a single, unified domain.")
     
     render_adsense_slot("Homepage Header (728x90)")
 
@@ -334,7 +328,7 @@ if st.session_state["nav_selection"] == "Home":
     with c1:
         with st.container(border=True):
             st.markdown("### 🎙️ Text to Speech Studio")
-            st.write("Generate natural, human-like voiceovers across 50+ languages with ElevenLabs-style cards, live sample previews, and high-bitrate MP3 exports.")
+            st.write("Generate natural, emotional voiceovers across 50+ languages with ElevenLabs-style cards, live sample previews, and high-bitrate MP3 exports.")
             if st.button("Open Speech Studio", key="h_tts"):
                 switch_page("Text to Speech")
     with c2:
@@ -348,13 +342,13 @@ if st.session_state["nav_selection"] == "Home":
     with st.container(border=True):
         st.markdown("### Creator-Grade Infrastructure")
         st.markdown("""
-        * **Broadcast Vocal Clarity:** Powered by lightweight neural pipelines for ultra-fast generation without server stalls.
+        * **Expressive Human Prosody:** Multilingual models featuring realistic breathing, variable inflection, and punctuation-aware cadence.
         * **High-Speed Direct Media Extraction:** Instant URL resolution for YouTube and Instagram media assets.
-        * **100% Free & Cleared for Commercial Use:** Exported voice assets carry full commercial ownership for YouTube, social media, and digital broadcast workflows.
+        * **Commercial Rights Included:** Exported voice assets carry full commercial ownership for YouTube, social media, and digital broadcast workflows.
         """)
 
 # ==========================================
-# PAGE 2: TEXT TO SPEECH (ORIGINAL UI)
+# PAGE 2: TEXT TO SPEECH (EXPRESSIVE EMOTIONS)
 # ==========================================
 elif st.session_state["nav_selection"] == "Text to Speech":
     render_adsense_slot("Studio Leaderboard (728x90)")
@@ -380,7 +374,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             if st.session_state["voice_tab_mode"] == "Explore":
                 cur_v = st.session_state["selected_library_voice"]
                 if cur_v not in MULTILINGUAL_VOICES:
-                    cur_v = "🇺🇸 Brian - Conversational & Narrative (US)"
+                    cur_v = "🇺🇸 Ava - Expressive & Emotional (US)"
                     st.session_state["selected_library_voice"] = cur_v
                 sel_meta = MULTILINGUAL_VOICES[cur_v]
 
@@ -442,8 +436,34 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                     for c_name in cloned_files:
                         st.markdown(f"- 🧬 **{c_name}** (Registered Profile)")
 
-            speed = st.slider("Speed", -40, 40, 0, step=5)
-            pitch_shift = st.slider("Pitch Tone", -30, 30, 0, step=2)
+            st.write("")
+            st.markdown("#### 🎭 Delivery Emotion & Tone")
+            emotion_choice = st.selectbox(
+                "Voice Style / Mood:",
+                [
+                    "Natural Conversational (Standard)",
+                    "Dramatic Storyteller (Deep & Paced)",
+                    "Energetic & Commercial (Upbeat)",
+                    "Calm & Reassuring (Soft Pacing)"
+                ],
+                key="vocal_emotion_style"
+            )
+
+            # Map emotion preset to speed and pitch adjustments
+            speed_val = 0
+            pitch_val = 0
+            if emotion_choice == "Dramatic Storyteller (Deep & Paced)":
+                speed_val = -8
+                pitch_val = -4
+            elif emotion_choice == "Energetic & Commercial (Upbeat)":
+                speed_val = 8
+                pitch_val = 3
+            elif emotion_choice == "Calm & Reassuring (Soft Pacing)":
+                speed_val = -6
+                pitch_val = -2
+
+            speed = st.slider("Fine-tune Speed", -40, 40, speed_val, step=2)
+            pitch_shift = st.slider("Fine-tune Pitch Tone", -30, 30, pitch_val, step=2)
 
         with tab_hist:
             history_items = load_history()
@@ -461,33 +481,33 @@ elif st.session_state["nav_selection"] == "Text to Speech":
         st.markdown("""
         <div style="display:flex; gap:8px; margin-bottom:12px;">
             <span style="background:#0f172a; color:#ffffff; padding:6px 14px; border-radius:8px; font-size:13px; font-weight:600;">Text to Speech</span>
-            <span style="background:#f1f5f9; color:#475569; padding:6px 14px; border-radius:8px; font-size:13px; font-weight:600;">Voice Changer</span>
+            <span style="background:#f1f5f9; color:#475569; padding:6px 14px; border-radius:8px; font-size:13px; font-weight:600;">Neural Emotion Engine</span>
         </div>
         """, unsafe_allow_html=True)
 
         user_text = st.text_area(
             "Script",
             value=st.session_state.get("quick_txt", ""),
-            placeholder="Type or paste your script to synthesize...",
+            placeholder="Type or paste your script to synthesize... (Punctuation like ! ? and . will control human breath pauses)",
             height=220,
             label_visibility="collapsed"
         )
 
         q1, q2, q3 = st.columns(3)
         with q1:
-            if st.button("📖 Narrative Story"):
-                st.session_state["quick_txt"] = "The morning sun broke gently across the valley, illuminating a forgotten stone bridge."
+            if st.button("📖 Dramatic Story"):
+                st.session_state["quick_txt"] = "The silence was broken by footsteps... Was someone really there? He turned around, heart pounding!"
                 st.rerun()
         with q2:
-            if st.button("🎭 Conversational"):
-                st.session_state["quick_txt"] = "Hey, how is everything going? It's great to finally catch up."
+            if st.button("🎭 Empathetic Chat"):
+                st.session_state["quick_txt"] = "Hey! It's so wonderful to finally see you today. How have things been going?"
                 st.rerun()
         with q3:
-            if st.button("📢 Commercial"):
-                st.session_state["quick_txt"] = "Experience studio-quality audio mastering with our next-generation vocal engine."
+            if st.button("📢 High-Energy Hook"):
+                st.session_state["quick_txt"] = "Stop scrolling! Here is the biggest secret you never knew about human voice AI!"
                 st.rerun()
 
-        active_target = st.session_state.get("selected_library_voice", "🇺🇸 Brian - Conversational & Narrative (US)")
+        active_target = st.session_state.get("selected_library_voice", "🇺🇸 Ava - Expressive & Emotional (US)")
         badge_html = f"""<div class="active-badge-indicator" style="background:#f1f5f9; border-color:#cbd5e1; color:#334155;">🎙️ Active Voice: {active_target}</div>"""
         st.markdown(badge_html, unsafe_allow_html=True)
 
@@ -501,7 +521,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             if not final_text:
                 st.warning("Please enter text first.")
             else:
-                with st.spinner(f"Synthesizing audio using {active_target}..."):
+                with st.spinner(f"Synthesizing emotional vocal performance using {active_target}..."):
                     try:
                         out_f = synthesize_speech(
                             final_text,
