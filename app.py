@@ -1,4 +1,5 @@
 import os
+import re
 import time
 import json
 import glob
@@ -10,7 +11,7 @@ import edge_tts
 import streamlit as st
 
 st.set_page_config(
-    page_title="Clip & Craft AI — Studio & SnapCraft Hub",
+    page_title="TonBox AI — Vocal Synthesis & Media Hub",
     page_icon="🎙️",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -59,7 +60,7 @@ if "extracted_media_info" not in st.session_state:
 if "ready_dl_file" not in st.session_state:
     st.session_state["ready_dl_file"] = None
 
-# ElevenLabs Light Theme Styling
+# Styling
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -211,10 +212,19 @@ st.markdown("""
         letter-spacing: 0.05em;
         text-transform: uppercase;
     }
+
+    .site-footer {
+        margin-top: 50px;
+        padding: 24px 12px;
+        border-top: 1px solid #e2e8f0;
+        text-align: center;
+        font-size: 13px;
+        color: #64748b;
+    }
 </style>
 """, unsafe_allow_html=True)
 
-# Expressive High-Emotion Multilingual Neural Voices
+# Multilingual Neural Voices
 MULTILINGUAL_VOICES = {
     "🇺🇸 Ava - Expressive & Emotional (US)": {"code": "en-US-AvaMultilingualNeural", "gender": "Female", "lang": "English (US)", "tag": "Expressive / Emotion"},
     "🇺🇸 Andrew - Dynamic Storyteller (US)": {"code": "en-US-AndrewMultilingualNeural", "gender": "Male", "lang": "English (US)", "tag": "Warm / Narrative"},
@@ -234,16 +244,27 @@ MULTILINGUAL_VOICES = {
     "🇪🇸 Alvaro - Passionate Spanish Narrator": {"code": "es-ES-AlvaroNeural", "gender": "Male", "lang": "Spanish (ES)", "tag": "Expressive"}
 }
 
+def sanitize_speech_text(text: str) -> str:
+    """Strips brackets, symbols, and quotes so speech synthesis does not read them out loud."""
+    if not text:
+        return ""
+    # 1. Remove XML/HTML tags and brackets (< > { } [ ] \ /)
+    cleaned = re.sub(r'[<>{}\[\]\\\/]', ' ', text)
+    # 2. Remove single, double, backtick, and curly quotes
+    cleaned = re.sub(r'[\'"`‘’“”]', '', cleaned)
+    # 3. Strip special symbols that TTS models pronounce
+    cleaned = re.sub(r'[@#$%^*+=~|]', ' ', cleaned)
+    # 4. Normalize multiple punctuation into clean pauses without saying "exclamation mark"
+    cleaned = re.sub(r'!+', '.', cleaned)
+    cleaned = re.sub(r'\.{2,}', '.', cleaned)
+    cleaned = re.sub(r'\?+', '?', cleaned)
+    # 5. Clean whitespace
+    cleaned = re.sub(r'\s+', ' ', cleaned).strip()
+    return cleaned
+
 async def generate_edge_speech(text, voice_code, rate_str, pitch_str, out_path):
-    # Human-like cadence pacing: adds natural micro-pauses for punctuation
-    inflected_text = (
-        text.replace("! ", "! <break time='250ms'/> ")
-            .replace("? ", "? <break time='250ms'/> ")
-            .replace(". ", ". <break time='200ms'/> ")
-            .replace(", ", ", <break time='100ms'/> ")
-    )
-    
-    communicate = edge_tts.Communicate(inflected_text, voice_code, rate=rate_str, pitch=pitch_str)
+    clean_text = sanitize_speech_text(text)
+    communicate = edge_tts.Communicate(clean_text, voice_code, rate=rate_str, pitch=pitch_str)
     await communicate.save(out_path)
 
 def synthesize_speech(text, voice_label, speed_pct=0, pitch_pct=0):
@@ -299,7 +320,7 @@ st.markdown(f"""
     <div style="font-size:22px; font-weight:800; color:#0f172a;">{st.session_state["nav_selection"]}</div>
     <div style="display:flex; gap:12px; align-items:center;">
         <span class="badge-pill">{clone_status_str}</span>
-        <span style="font-weight:600; font-size:12px; color:#64748b;">Clip & Craft • Pro Suite</span>
+        <span style="font-weight:600; font-size:12px; color:#64748b;">TonBox AI • Pro Suite</span>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -315,12 +336,22 @@ def render_adsense_slot(slot_name):
     </div>
     """, unsafe_allow_html=True)
 
+def render_compliance_footer():
+    st.markdown("""
+    <div class="site-footer">
+        <p style="margin-bottom: 8px; font-weight: 600; color: #1e293b;">© 2026 TonBox AI (tonboxai.online). All rights reserved.</p>
+        <p style="margin-bottom: 0;">
+            Speech Synthesis Studio & SnapCraft Media Suite • Engineered for Creators
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
 # ==========================================
 # PAGE 1: HOME
 # ==========================================
 if st.session_state["nav_selection"] == "Home":
     st.markdown("## Online Expressive Vocal Synthesis & Media Utility Suite")
-    st.write("Clip & Craft AI delivers high-emotion multilingual neural voiceovers and high-speed SnapCraft Media extraction on a single, unified domain.")
+    st.write("TonBox AI delivers high-emotion multilingual neural voiceovers and high-speed SnapCraft Media extraction on a single, unified domain.")
     
     render_adsense_slot("Homepage Header (728x90)")
 
@@ -328,7 +359,7 @@ if st.session_state["nav_selection"] == "Home":
     with c1:
         with st.container(border=True):
             st.markdown("### 🎙️ Text to Speech Studio")
-            st.write("Generate natural, emotional voiceovers across 50+ languages with ElevenLabs-style cards, live sample previews, and high-bitrate MP3 exports.")
+            st.write("Generate natural, emotional voiceovers across 50+ languages with modern voice cards, sample previews, and high-bitrate MP3 exports.")
             if st.button("Open Speech Studio", key="h_tts"):
                 switch_page("Text to Speech")
     with c2:
@@ -342,8 +373,8 @@ if st.session_state["nav_selection"] == "Home":
     with st.container(border=True):
         st.markdown("### Creator-Grade Infrastructure")
         st.markdown("""
-        * **Expressive Human Prosody:** Multilingual models featuring realistic breathing, variable inflection, and punctuation-aware cadence.
-        * **High-Speed Direct Media Extraction:** Instant URL resolution for YouTube and Instagram media assets.
+        * **Clean Natural Speech:** Automatic text sanitization prevents bracket symbols and quotation marks from being spoken.
+        * **High-Speed Media Extraction:** Instant URL resolution for YouTube and Instagram media assets.
         * **Commercial Rights Included:** Exported voice assets carry full commercial ownership for YouTube, social media, and digital broadcast workflows.
         """)
 
@@ -449,7 +480,6 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 key="vocal_emotion_style"
             )
 
-            # Map emotion preset to speed and pitch adjustments
             speed_val = 0
             pitch_val = 0
             if emotion_choice == "Dramatic Storyteller (Deep & Paced)":
@@ -488,7 +518,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
         user_text = st.text_area(
             "Script",
             value=st.session_state.get("quick_txt", ""),
-            placeholder="Type or paste your script to synthesize... (Punctuation like ! ? and . will control human breath pauses)",
+            placeholder="Type or paste your script to synthesize... All punctuation is cleanly processed with natural speech cadence.",
             height=220,
             label_visibility="collapsed"
         )
@@ -500,7 +530,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 st.rerun()
         with q2:
             if st.button("🎭 Empathetic Chat"):
-                st.session_state["quick_txt"] = "Hey! It's so wonderful to finally see you today. How have things been going?"
+                st.session_state["quick_txt"] = "Hey! It is so wonderful to finally see you today. How have things been going?"
                 st.rerun()
         with q3:
             if st.button("📢 High-Energy Hook"):
@@ -555,7 +585,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 st.download_button(
                     "💾 Download High-Bitrate MP3",
                     f,
-                    file_name="clipandcraft_voice.mp3",
+                    file_name="tonboxai_voice.mp3",
                     mime="audio/mp3",
                     key="btn_save_audio"
                 )
@@ -805,43 +835,49 @@ elif st.session_state["nav_selection"] == "History":
 # PAGE 6: ABOUT & POLICIES (ADSENSE MANDATORY)
 # ==========================================
 elif st.session_state["nav_selection"] == "About":
-    st.subheader("ℹ️ About Clip & Craft AI Labs & Policies")
-    st.write("AdSense compliance disclosures and commercial service commitments.")
+    st.subheader("ℹ️ TonBox AI Labs & Policy Disclosures")
+    st.write("AdSense compliance disclosures, Terms of Service, and platform documentation.")
 
     t_about, t_priv, t_terms, t_contact = st.tabs([
-        "About Studio",
+        "About TonBox AI",
         "Privacy Policy",
         "Terms of Service",
         "Contact Us"
     ])
 
     with t_about:
-        st.markdown("### Clip & Craft AI Ecosystem")
+        st.markdown("### TonBox AI Platform")
         st.write("""
-        Clip & Craft AI is an independent web application dedicated to democratizing high-quality speech generation and multimedia productivity tools.
-        Our platform enables creators, educators, journalists, and developers to convert written scripts into natural, broadcast-grade audio effortlessly.
+        **TonBox AI** (https://tonboxai.online) is an independent creator utility designed to make natural text-to-speech vocal synthesis and media workflows accessible to all.
+        
+        Whether creating voiceovers for YouTube Shorts, podcasts, or reels, TonBox AI provides broadcast-quality audio rendering with zero setup.
         """)
 
     with t_priv:
-        st.markdown("### Privacy Policy (GDPR & CCPA Compliant)")
+        st.markdown("### Privacy Policy")
         st.write("""
-        **Data Collection:** We do not sell, rent, or monetize your submitted scripts or personal data. All text entered for synthesis is handled securely through stateless API endpoints.
+        **Data Processing:** We do not permanently store or sell user scripts or uploaded content. Audio files and text prompts are held only in temporary cache memory during generation.
         
-        **Cookies & Advertising:** Third-party vendors, including Google, use cookies to serve ads based on prior visits. You can opt out of personalized advertising by visiting Google Ads Settings.
+        **Cookies & Third-Party Advertising:** Google AdSense and third-party vendors use cookies to serve ads based on prior visits to this and other websites. You may opt out of personalized ads anytime via [Google Ad Settings](https://www.google.com/settings/ads) or [AboutAds.info](https://www.aboutads.info).
         """)
 
     with t_terms:
-        st.markdown("### Commercial Licensing & Terms of Use")
+        st.markdown("### Terms of Service")
         st.write("""
-        * **Ownership:** Users retain 100% intellectual property ownership over all synthesized speech files created through this service.
-        * **Acceptable Use:** You agree not to generate hate speech, fraudulent impersonations, or illegal materials.
+        * **Permitted Use:** You agree to use TonBox AI strictly for lawful creative workflows. Unlawful activities, abusive speech generation, and unauthorized copyrighted media extraction are strictly prohibited.
+        * **Ownership:** Users retain full rights over synthesized speech tracks generated through TonBox AI.
+        * **Disclaimer:** Services are provided on an 'as is' basis without guarantees of continuous uptime.
         """)
 
     with t_contact:
-        st.markdown("### Support & Legal Inquiries")
+        st.markdown("### Contact & Support")
         st.write("""
-        For DMCA notifications, copyright queries, or technical assistance, contact the development team:
+        For technical assistance, bug reports, or legal inquiries:
         
-        * **Official Inquiries:** support@clipandcraftai.com
-        * **Operating Hours:** Monday – Friday, 9:00 AM – 6:00 PM IST
+        * **Primary Support:** shaikayanyt9391@gmail.com
+        * **Domain:** https://tonboxai.online
+        * **Headquarters:** Siddipet, Telangana, India
         """)
+
+# Universal Compliance Footer
+render_compliance_footer()
