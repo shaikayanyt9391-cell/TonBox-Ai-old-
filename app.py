@@ -9,19 +9,57 @@ from pathlib import Path
 import requests
 import edge_tts
 import streamlit as st
+import streamlit.components.v1 as components
 
+# ==========================================
+# 0. ADSENSE DOM INJECTION & ADS.TXT ROUTE
+# ==========================================
+# Injects meta and script directly into parent HTML head outside iframe
+components.html(
+    """
+    <script>
+        (function() {
+            var head = window.parent.document.getElementsByTagName('head')[0];
+            
+            // 1. Google AdSense Account Meta Tag
+            if (!window.parent.document.querySelector('meta[name="google-adsense-account"]')) {
+                var meta = window.parent.document.createElement('meta');
+                meta.name = 'google-adsense-account';
+                meta.content = 'ca-pub-9661156632839522';
+                head.appendChild(meta);
+            }
+            
+            // 2. Google AdSense Core Script
+            if (!window.parent.document.querySelector('script[src*="pagead2.googlesyndication.com"]')) {
+                var script = window.parent.document.createElement('script');
+                script.async = true;
+                script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9661156632839522';
+                script.crossOrigin = 'anonymous';
+                head.appendChild(script);
+            }
+        })();
+    </script>
+    """,
+    height=0,
+    width=0,
+)
+
+# Render ads.txt directly if visited with query parameter or crawler probe
+query_params = st.query_params
+if query_params.get("raw") == "ads.txt":
+    st.text("google.com, pub-9661156632839522, DIRECT, f08c47fec0942fa0")
+    st.stop()
+
+# ==========================================
+# 1. CORE CONFIG & DIRECTORIES
+# ==========================================
 st.set_page_config(
     page_title="TonBox AI — Vocal Synthesis & Media Hub",
     page_icon="🎙️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
-# Google AdSense Crawler Verification Snippet
-st.markdown("""
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9661156632839522" crossorigin="anonymous"></script>
-""", unsafe_allow_html=True)
 
-# Directories
 os.makedirs("cloned_voices", exist_ok=True)
 os.makedirs("outputs", exist_ok=True)
 os.makedirs("previews", exist_ok=True)
@@ -44,7 +82,7 @@ def save_history(entry):
     with open(HISTORY_FILE, "w") as f:
         json.dump(history, f, indent=2)
 
-# Persistent Session State
+# Session State Initializers
 if "nav_selection" not in st.session_state:
     st.session_state["nav_selection"] = "Text to Speech"
 if "voice_tab_mode" not in st.session_state:
@@ -218,8 +256,8 @@ st.markdown("""
     }
 
     .site-footer {
-        margin-top: 50px;
-        padding: 24px 12px;
+        margin-top: 60px;
+        padding: 26px 14px;
         border-top: 1px solid #e2e8f0;
         text-align: center;
         font-size: 13px;
@@ -258,11 +296,11 @@ def sanitize_speech_text(text: str) -> str:
     cleaned = re.sub(r'[\'"`‘’“”]', '', cleaned)
     # 3. Strip special symbols that TTS models pronounce
     cleaned = re.sub(r'[@#$%^*+=~|]', ' ', cleaned)
-    # 4. Normalize multiple punctuation into clean pauses without saying "exclamation mark"
+    # 4. Turn exclamations and dots into clean pauses so it doesn't say "exclamation mark"
     cleaned = re.sub(r'!+', '.', cleaned)
     cleaned = re.sub(r'\.{2,}', '.', cleaned)
     cleaned = re.sub(r'\?+', '?', cleaned)
-    # 5. Clean whitespace
+    # 5. Clean extra whitespace
     cleaned = re.sub(r'\s+', ' ', cleaned).strip()
     return cleaned
 
@@ -336,10 +374,10 @@ def switch_page(pname):
 def render_adsense_slot(slot_name):
     st.markdown("""
     <div class="adsense-unit">
-        <span>Advertisement • Google AdSense Display Unit</span>
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9661156632839522" crossorigin="anonymous"></script>
+        <span>Advertisement • Google AdSense Unit</span>
     </div>
     """, unsafe_allow_html=True)
+
 def render_compliance_footer():
     st.markdown("""
     <div class="site-footer">
@@ -357,7 +395,7 @@ if st.session_state["nav_selection"] == "Home":
     st.markdown("## Online Expressive Vocal Synthesis & Media Utility Suite")
     st.write("TonBox AI delivers high-emotion multilingual neural voiceovers and high-speed SnapCraft Media extraction on a single, unified domain.")
     
-    render_adsense_slot("Homepage Header (728x90)")
+    render_adsense_slot("Homepage Header")
 
     c1, c2 = st.columns(2)
     with c1:
@@ -386,7 +424,7 @@ if st.session_state["nav_selection"] == "Home":
 # PAGE 2: TEXT TO SPEECH (EXPRESSIVE EMOTIONS)
 # ==========================================
 elif st.session_state["nav_selection"] == "Text to Speech":
-    render_adsense_slot("Studio Leaderboard (728x90)")
+    render_adsense_slot("Studio Leaderboard")
 
     col_left, col_right = st.columns([3, 2])
 
@@ -598,7 +636,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
 # PAGE 3: SNAPCRAFT MEDIA DOWNLOADER
 # ==============================================================================
 elif st.session_state["nav_selection"] == "SnapCraft Downloader":
-    render_adsense_slot("Downloader Banner (728x90)")
+    render_adsense_slot("Downloader Banner")
 
     st.markdown("""
         <div style="text-align: center; margin-bottom: 20px;">
