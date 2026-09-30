@@ -1,4 +1,4 @@
-"""SnapCraft core: 1-Second Analysis + Full 4K/2K/1080p Resolution Unlock."""
+"""SnapCraft core: Persistent caching and local JS solving for full DASH extraction."""
 import os
 import re
 import copy
@@ -9,12 +9,17 @@ import requests
 import yt_dlp
 
 DOWNLOAD_DIR = "downloads"
+CACHE_DIR = os.path.abspath(".yt_cache")
+
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+os.makedirs(CACHE_DIR, exist_ok=True)
+
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
 
+# Detect JS runtime for local 'n' challenge solving
 JS_RUNTIME = next((rt for rt in ("deno", "node", "bun") if shutil.which(rt)), None)
+print(f"Detected JS runtime: {JS_RUNTIME}")
 
-# In-memory result cache for instant reloading
 _CACHE = {}
 _CACHE_TTL = 600
 _CACHE_MAX = 60
@@ -38,7 +43,6 @@ def is_instagram(url: str) -> bool:
     return bool(re.search(r"instagram\.com", url, re.I))
 
 def clean_url(url: str) -> str:
-    """Strips tracker tags (?si=) to prevent 'Video Unavailable' on share links."""
     if not url:
         return ""
     url = url.strip()
@@ -57,97 +61,64 @@ def _get_cookies():
             return c
     return None
 
-def _needs_js(client):
-    return (not client) or any(c in ("web", "tv", "mweb", "web_safari") for c in client)
-
 def _opts(client=None, use_cookies=True, fast=False, **extra):
     o = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
-        "socket_timeout": 8 if fast else 15,
-        "retries": 1 if fast else 3,
+        "socket_timeout": 6 if fast else 15,
+        "retries": 0 if fast else 3,
         "extractor_retries": 1 if fast else 3,
         "fragment_retries": 5,
         "concurrent_fragment_downloads": 16,
-        "buffersize": 1024 * 1024,
         "geo_bypass": True,
         "restrictfilenames": True,
+        "cachedir": CACHE_DIR,
     }
-
+    
     if fast:
-        o.update({
-            "extract_flat": False,
-            "skip_download": True,
-            # CRITICAL SPEED FIX: Stops yt-dlp from verifying 30+ URLs one by one (cuts 40+ seconds of lag)
-            "check_formats": False,
-            # CRITICAL QUALITY FIX: Forces YouTube to send 720p, 1080p, 2K, and 4K streams
-            "youtube_include_dash_manifest": True,
-        })
+        o.update({"skip_download": True, "check_formats": False})
 
+    yt_args = {"player_skip": ["configs"]}
     if client:
-        o["extractor_args"] = {"youtube": {"player_client": client}}
+        yt_args["player_client"] = client
+    o["extractor_args"] = {"youtube": yt_args}
 
-    if _needs_js(client):
-        o["remote_components"] = ["ejs:github"]
-        if JS_RUNTIME:
-            o["js_runtimes"] = {JS_RUNTIME: {}}
+    if JS_RUNTIME:
+        o["js_runtimes"] = {JS_RUNTIME: {}}
 
     if os.environ.get("SNAP_PROXY"):
         o["proxy"] = os.environ["SNAP_PROXY"]
-
+        
     ck = _get_cookies()
     if use_cookies and ck:
         o["cookiefile"] = ck
-
+        
     o.update(extra)
     return o
 
 def extract(url: str):
-    """Sub-3 second extractor fetching all qualities without format pinging."""
     t0 = time.time()
     target = clean_url(url)
-
-    cached = _cache_get(target)
-    if cached is not None:
-        return cached
+    
+    if (c := _cache_get(target)) is not None:
+        return c
 
     last_err = None
-    
-    # Internal fallback array: Android fetches formats fastest, falling back to iOS/TV if blocked
-    fast_clients = ["android", "ios", "tv", "web"]
-
-    # PASS 1: Anonymous fetch (Fastest, avoids cookie bot-checks)
-    try:
-        with yt_dlp.YoutubeDL(_opts(client=fast_clients, use_cookies=False, fast=True)) as y:
-            info = y.extract_info(target, download=False)
-        info["_url"] = target
-        info["_use_cookies"] = False
-        info["_client"] = fast_clients
-        info["_took"] = round(time.time() - t0, 2)
-        _cache_put(target, info)
-        return info
-    except Exception as e:
-        last_err = e
-
-    # PASS 2: Cookie fetch (Only triggered if video is age-restricted or private)
-    if _get_cookies():
+    for use_ck in ([False, True] if _get_cookies() else [False]):
         try:
-            with yt_dlp.YoutubeDL(_opts(client=fast_clients, use_cookies=True, fast=True)) as y:
+            with yt_dlp.YoutubeDL(_opts(client=None, use_cookies=use_ck, fast=True)) as y:
                 info = y.extract_info(target, download=False)
-            info["_url"] = target
-            info["_use_cookies"] = True
-            info["_client"] = fast_clients
-            info["_took"] = round(time.time() - t0, 2)
+            
+            info.update(_url=target, _use_cookies=use_ck, _client=None, _took=round(time.time() - t0, 2))
             _cache_put(target, info)
             return info
         except Exception as e:
             last_err = e
-
-    raise RuntimeError(str(last_err)[:250] if last_err else "Extraction failed. Invalid link or IP blocked.")
+            
+    raise RuntimeError(str(last_err)[:250] if last_err else "Extraction failed.")
 
 def get_video_qualities(info):
-    """Parses and formats available resolutions from highest to lowest."""
     fm = info.get("formats") or []
     heights = sorted({f["height"] for f in fm if f.get("height") and f.get("vcodec") not in (None, "none")}, reverse=True)
 
@@ -173,7 +144,6 @@ def get_video_qualities(info):
     return cleaned if cleaned else ["Best Available MP4"]
 
 def download_thumbnail(info):
-    """Fetches the highest possible Ultra-HD/MaxRes thumbnail directly."""
     cleanup()
     job = os.path.join(DOWNLOAD_DIR, str(int(time.time() * 1000)))
     os.makedirs(job, exist_ok=True)
@@ -218,7 +188,6 @@ def _pick_output(job):
     return max(files, key=os.path.getsize) if files else None
 
 def download_audio(info):
-    """Direct 320kbps MP3 extraction."""
     cleanup()
     job = os.path.join(DOWNLOAD_DIR, str(int(time.time() * 1000)))
     os.makedirs(job, exist_ok=True)
@@ -241,7 +210,6 @@ def download_audio(info):
     raise RuntimeError("Audio download failed.")
 
 def download_video(info, quality_str):
-    """Merges best video of requested height (4K/2K/1080p/720p) with highest bitrate audio."""
     cleanup()
     job = os.path.join(DOWNLOAD_DIR, str(int(time.time() * 1000)))
     os.makedirs(job, exist_ok=True)
