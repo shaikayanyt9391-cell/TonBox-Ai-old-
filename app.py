@@ -142,8 +142,7 @@ if "nav_selection" not in st.session_state:
     st.session_state["nav_selection"] = "Text to Speech"
 if "voice_tab_mode" not in st.session_state:
     st.session_state["voice_tab_mode"] = "Explore"
-if "selected_library_voice" not in st.session_state:
-    st.session_state["selected_library_voice"] = "🇺🇸 Ava - Expressive & Emotional (US)"
+# >>> CHANGED: "selected_library_voice" (label string) replaced by "selected_voice_obj" (dict, set after the voice list is built below)
 if "latest_tts_file" not in st.session_state:
     st.session_state["latest_tts_file"] = None
 if "latest_tts_voice" not in st.session_state:
@@ -293,6 +292,18 @@ st.markdown("""
         font-weight: 600;
     }
 
+    /* >>> NEW: voice list rows (ElevenLabs-style) */
+    [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] {
+        background: #eef2ff !important;
+        border: 1.5px solid #4f46e5 !important;
+        color: #312e81 !important;
+    }
+    [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] p { color: #312e81 !important; }
+    [class*="st-key-vlist_"] button { padding: 6px 10px !important; }
+    .vl-name { font-weight: 700; font-size: 13px; color: #0f172a; line-height: 1.25; }
+    .vl-meta { font-size: 11px; color: #64748b; line-height: 1.3; }
+    /* <<< END NEW */
+
     .adsense-unit {
         background: #ffffff;
         border: 1px dashed #cbd5e1;
@@ -317,7 +328,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Multilingual Neural Voices
+# Multilingual Neural Voices  (kept as the "Featured" list)
 MULTILINGUAL_VOICES = {
     "🇺🇸 Ava - Expressive & Emotional (US)": {"code": "en-US-AvaMultilingualNeural", "gender": "Female", "lang": "English (US)", "tag": "Expressive / Emotion"},
     "🇺🇸 Andrew - Dynamic Storyteller (US)": {"code": "en-US-AndrewMultilingualNeural", "gender": "Male", "lang": "English (US)", "tag": "Warm / Narrative"},
@@ -355,21 +366,256 @@ async def generate_edge_speech(text, voice_code, rate_str, pitch_str, out_path):
     communicate = edge_tts.Communicate(clean_text, voice_code, rate=rate_str, pitch=pitch_str)
     await communicate.save(out_path)
 
-def synthesize_speech(text, voice_label, speed_pct=0, pitch_pct=0):
+# ==========================================
+# >>> NEW: VOICE LIBRARY (language filter + all voices + optional ElevenLabs)
+# ==========================================
+EL_KEY = os.environ.get("ELEVENLABS_API_KEY", "").strip()   # optional: set in Render env to unlock "ElevenLabs Library"
+EL_BASE = "https://api.elevenlabs.io/v1"
+
+LANG_CODES = {
+    "Afrikaans": "af", "Arabic": "ar", "Armenian": "hy", "Assamese": "as", "Azerbaijani": "az",
+    "Belarusian": "be", "Bengali": "bn", "Bosnian": "bs", "Bulgarian": "bg", "Catalan": "ca",
+    "Cebuano": "ceb", "Chichewa": "ny", "Chinese": "zh", "Croatian": "hr", "Czech": "cs",
+    "Danish": "da", "Dutch": "nl", "English": "en", "Estonian": "et", "Filipino": "fil",
+    "Finnish": "fi", "French": "fr", "Galician": "gl", "Georgian": "ka", "German": "de",
+    "Greek": "el", "Gujarati": "gu", "Hausa": "ha", "Hebrew": "he", "Hindi": "hi",
+    "Hungarian": "hu", "Icelandic": "is", "Indonesian": "id", "Irish": "ga", "Italian": "it",
+    "Japanese": "ja", "Javanese": "jv", "Kannada": "kn", "Kazakh": "kk", "Khmer": "km",
+    "Korean": "ko", "Lao": "lo", "Latvian": "lv", "Lithuanian": "lt", "Macedonian": "mk",
+    "Malay": "ms", "Malayalam": "ml", "Maltese": "mt", "Marathi": "mr", "Mongolian": "mn",
+    "Myanmar (Burmese)": "my", "Nepali": "ne", "Norwegian": "no", "Pashto": "ps", "Persian": "fa",
+    "Polish": "pl", "Portuguese": "pt", "Punjabi": "pa", "Romanian": "ro", "Russian": "ru",
+    "Serbian": "sr", "Sinhala": "si", "Slovak": "sk", "Slovenian": "sl", "Somali": "so",
+    "Spanish": "es", "Sundanese": "su", "Swahili": "sw", "Swedish": "sv", "Tagalog": "tl",
+    "Tajik": "tg", "Tamil": "ta", "Telugu": "te", "Thai": "th", "Turkish": "tr",
+    "Ukrainian": "uk", "Urdu": "ur", "Uzbek": "uz", "Vietnamese": "vi", "Welsh": "cy",
+    "Xhosa": "xh", "Yiddish": "yi", "Yoruba": "yo", "Zulu": "zu",
+}
+LANG_NAMES = list(LANG_CODES.keys())
+EDGE_LANG_ALIAS = {"no": "nb", "tl": "fil"}   # edge-tts uses different codes for these
+
+SAMPLE_TEXT = {
+    "en": "Hello! This is a natural demonstration of my speech synthesis profile.",
+    "hi": "नमस्ते! यह मेरी आवाज़ का एक छोटा सा नमूना है।",
+    "es": "¡Hola! Esta es una muestra de mi voz.",
+    "fr": "Bonjour ! Ceci est un aperçu de ma voix.",
+    "de": "Hallo! Das ist eine Hörprobe meiner Stimme.",
+    "it": "Ciao! Questo è un esempio della mia voce.",
+    "pt": "Olá! Esta é uma amostra da minha voz.",
+}
+
+
+def _featured_voices():
+    out = []
+    for label, m in MULTILINGUAL_VOICES.items():
+        head, _, tail = label.partition(" - ")
+        out.append({
+            "src": "edge", "id": m["code"], "name": head, "desc": tail,
+            "lang": m["code"].split("-")[0], "lang_label": m["lang"],
+            "gender": m["gender"], "use_case": m["tag"], "preview": None,
+        })
+    return out
+
+
+@st.cache_data(show_spinner=False)
+def edge_voices_full():
+    """Every free Microsoft neural voice, normalised."""
+    try:
+        raw = asyncio.run(edge_tts.list_voices())
+    except Exception:
+        return []
+    out = []
+    for v in raw:
+        short = v["ShortName"]
+        out.append({
+            "src": "edge", "id": short,
+            "name": short.split("-", 2)[-1].replace("Neural", ""),
+            "desc": "Free Microsoft neural voice",
+            "lang": v["Locale"].split("-")[0],
+            "lang_label": v.get("FriendlyName", "").split(" - ")[-1] or v["Locale"],
+            "gender": v.get("Gender", ""),
+            "use_case": ", ".join(v.get("VoiceTag", {}).get("VoicePersonalities", [])) or "General",
+            "preview": None,
+        })
+    return sorted(out, key=lambda x: (x["lang_label"], x["name"]))
+
+
+def _apply_filters(voices, lang, gender, search):
+    if lang:
+        want = EDGE_LANG_ALIAS.get(lang, lang)
+        voices = [v for v in voices if v["lang"] == want]
+    if gender != "Any":
+        voices = [v for v in voices if v["gender"].lower() == gender.lower()]
+    s = search.strip().lower()
+    if s:
+        voices = [v for v in voices if s in (v["name"] + " " + v["desc"] + " " + v["lang_label"] + " " + v["use_case"]).lower()]
+    return voices
+
+
+def _el_check(r):
+    if not r.ok:
+        raise RuntimeError(f"ElevenLabs error {r.status_code}: {r.text[:300]}")
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def eleven_fetch_library(key, lang, gender, search):
+    """ElevenLabs public Voice Library (same list as the website)."""
+    params = {"page_size": 60, "language": lang}
+    if gender != "Any":
+        params["gender"] = gender.lower()
+    if search.strip():
+        params["search"] = search.strip()
+    r = requests.get(f"{EL_BASE}/shared-voices", headers={"xi-api-key": key}, params=params, timeout=40)
+    _el_check(r)
+    out = []
+    for v in r.json().get("voices", []):
+        label = (v.get("language") or lang).upper()
+        if v.get("accent"):
+            label += f' · {v["accent"]}'
+        out.append({
+            "src": "lib", "id": v["voice_id"], "owner": v.get("public_owner_id"),
+            "name": v.get("name", "Voice"), "desc": v.get("description") or "",
+            "lang": lang, "lang_label": label,
+            "gender": (v.get("gender") or "").title(),
+            "use_case": (v.get("use_case") or "").replace("_", " ").title(),
+            "preview": v.get("preview_url"),
+        })
+    return out
+
+
+def eleven_add_library_voice(v, key):
+    """Website '+' button: add a library voice to your account so it can be used for TTS."""
+    if not v.get("owner"):
+        return v["id"]
+    r = requests.post(
+        f"{EL_BASE}/voices/add/{v['owner']}/{v['id']}",
+        headers={"xi-api-key": key, "Content-Type": "application/json"},
+        json={"new_name": v["name"]}, timeout=60,
+    )
+    if not r.ok and "already" not in r.text.lower():
+        _el_check(r)
+    return r.json().get("voice_id", v["id"]) if r.ok else v["id"]
+
+
+def eleven_tts_bytes(text, voice_id, key):
+    last = None
+    for model in ("eleven_v3", "eleven_multilingual_v2"):   # v3 = 70+ languages, v2 = fallback
+        r = requests.post(
+            f"{EL_BASE}/text-to-speech/{voice_id}",
+            headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
+            json={"text": text, "model_id": model}, timeout=240,
+        )
+        if r.ok:
+            return r.content
+        last = r
+    _el_check(last)
+
+
+def _avatar(name):
+    h = sum(ord(c) for c in name) % 360
+    return (f"<div style='width:36px;height:36px;border-radius:50%;"
+            f"background:linear-gradient(135deg,hsl({h},70%,78%),hsl({(h + 70) % 360},70%,58%));'></div>")
+
+
+def _pick_voice(v):
+    st.session_state["selected_voice_obj"] = v
+
+
+def _set_preview(v):
+    st.session_state["active_preview_path"] = None
+    if v.get("src") == "clone":
+        return
+    if v.get("preview"):                      # ElevenLabs gives a ready preview URL
+        st.session_state["active_preview_path"] = v["preview"]
+        return
+    try:                                      # Microsoft voices: generate + cache a short sample
+        safe = re.sub(r"[^A-Za-z0-9_-]", "_", v["id"])
+        prev_file = os.path.join("previews", f"{safe}.mp3")
+        if not os.path.exists(prev_file):
+            sample = SAMPLE_TEXT.get(v["lang"], SAMPLE_TEXT["en"])
+            asyncio.run(generate_edge_speech(sample, v["id"], "+0%", "+0Hz", prev_file))
+        st.session_state["active_preview_path"] = prev_file
+    except Exception:
+        st.session_state["active_preview_path"] = None
+
+
+def voice_picker():
+    """ElevenLabs-style voice list. Stores the choice in st.session_state['selected_voice_obj']."""
+    sources = ["⭐ Featured", "All free voices"] + (["ElevenLabs Library"] if EL_KEY else [])
+    src = st.radio("Voice source", sources, horizontal=True, key="vp_src", label_visibility="collapsed")
+
+    c1, c2 = st.columns([3, 2])
+    lang_name = c1.selectbox("Language", ["All languages"] + LANG_NAMES, key="vp_lang")
+    gender = c2.selectbox("Gender", ["Any", "Female", "Male"], key="vp_gender")
+    search = st.text_input("🔍 Search Voice Library", key="vp_search", placeholder="Search name, accent, style...")
+    lang = None if lang_name == "All languages" else LANG_CODES[lang_name]
+
+    voices, err = [], None
+    if src.startswith("⭐"):
+        voices = _apply_filters(_featured_voices(), lang, gender, search)
+    elif src.startswith("All free"):
+        voices = _apply_filters(edge_voices_full(), lang, gender, search)
+        if not voices and lang:
+            err = f"No free Microsoft voices for {lang_name}."
+    else:
+        try:
+            voices = eleven_fetch_library(EL_KEY, lang or "en", gender, search)
+        except Exception as e:
+            err = str(e)
+    if not voices and not err:
+        err = "No voices match this filter."
+
+    if err:
+        st.info(err)
+        return
+
+    st.caption(f"{len(voices)} voices" + (" — showing first 80, pick a language to narrow down" if len(voices) > 80 else ""))
+    try:
+        box = st.container(height=420, border=True, key="vlist_box")
+    except TypeError:                          # older Streamlit without height/key
+        box = st.container(border=True)
+    with box:
+        sel = st.session_state["selected_voice_obj"]
+        for i, v in enumerate(voices[:80]):
+            cols = st.columns([0.7, 3, 0.8, 1.5])
+            cols[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
+            meta = " · ".join(x for x in [v["lang_label"], v["gender"], v["use_case"]] if x)
+            cols[1].markdown(f"<div class='vl-name'>{v['name']}</div><div class='vl-meta'>{meta}</div>", unsafe_allow_html=True)
+            cols[2].button("▶", key=f"vlist_pv_{v['src']}_{i}", on_click=_set_preview, args=(v,))
+            is_sel = sel["src"] == v["src"] and sel["id"] == v["id"]
+            cols[3].button(
+                "✓ Selected" if is_sel else "Select", key=f"vlist_pick_{v['src']}_{i}",
+                type="primary" if is_sel else "secondary",
+                on_click=_pick_voice, args=(v,),
+            )
+
+# Default selected voice (Ava, same as before)
+if "selected_voice_obj" not in st.session_state:
+    st.session_state["selected_voice_obj"] = _featured_voices()[0]
+# <<< END NEW
+
+# >>> CHANGED: takes the selected voice dict (edge / ElevenLabs library / clone) instead of a label string
+def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0):
     out_name = f"speech_{int(time.time())}.mp3"
     out_file = os.path.join("outputs", out_name)
     rate_str = f"{int(speed_pct):+d}%"
     pitch_str = f"{int(pitch_pct):+d}Hz"
 
-    target_code = "en-US-AvaMultilingualNeural"
-    if voice_label in MULTILINGUAL_VOICES:
-        target_code = MULTILINGUAL_VOICES[voice_label]["code"]
-
-    asyncio.run(generate_edge_speech(text, target_code, rate_str, pitch_str, out_file))
+    if voice["src"] == "clone":
+        raise RuntimeError("Voice cloning is not live yet. Please pick a library voice for now.")
+    elif voice["src"] == "lib":
+        if not EL_KEY:
+            raise RuntimeError("ElevenLabs API key is not configured.")
+        vid = eleven_add_library_voice(voice, EL_KEY)
+        audio = eleven_tts_bytes(sanitize_speech_text(text), vid, EL_KEY)
+        with open(out_file, "wb") as f:
+            f.write(audio)
+    else:
+        asyncio.run(generate_edge_speech(text, voice["id"], rate_str, pitch_str, out_file))
 
     save_history({
         "text": text[:90] + ("..." if len(text) > 90 else ""),
-        "voice": voice_label,
+        "voice": voice["name"],
         "date": datetime.datetime.now().strftime("%B %d, %Y - %I:%M %p"),
         "file": out_file,
         "filename": out_name
@@ -494,21 +740,18 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             st.write("")
 
             if st.session_state["voice_tab_mode"] == "Explore":
-                cur_v = st.session_state["selected_library_voice"]
-                if cur_v not in MULTILINGUAL_VOICES:
-                    cur_v = "🇺🇸 Ava - Expressive & Emotional (US)"
-                    st.session_state["selected_library_voice"] = cur_v
-                sel_meta = MULTILINGUAL_VOICES[cur_v]
+                # >>> CHANGED: selected-voice card + preview now use the voice dict; the old 8-item card list is replaced by voice_picker()
+                sel_v = st.session_state["selected_voice_obj"]
 
                 st.markdown(f"""
                 <div class="voice-card">
                     <div style="display:flex; align-items:center;">
-                        <div class="voice-avatar">{sel_meta['gender'][0]}</div>
+                        <div class="voice-avatar">{(sel_v['gender'] or '?')[0]}</div>
                         <div>
-                            <div style="font-weight:700; font-size:13px; color:#0f172a;">{cur_v.split(' - ')[0]}</div>
+                            <div style="font-weight:700; font-size:13px; color:#0f172a;">{sel_v['name']}</div>
                             <div style="display:flex; gap:6px; margin-top:4px;">
-                                <span class="voice-tag">{sel_meta['lang']}</span>
-                                <span class="voice-tag">{sel_meta['tag']}</span>
+                                <span class="voice-tag">{sel_v['lang_label']}</span>
+                                <span class="voice-tag">{sel_v['use_case'] or 'Voice'}</span>
                             </div>
                         </div>
                     </div>
@@ -516,33 +759,16 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 """, unsafe_allow_html=True)
 
                 if st.button("▶ Listen Sample Voice", key="btn_sample_preview"):
-                    try:
-                        clean_fname = "".join(c for c in cur_v if c.isalnum() or c == "_")
-                        prev_file = os.path.join("previews", f"{clean_fname}.mp3")
-                        if not os.path.exists(prev_file):
-                            asyncio.run(generate_edge_speech("Hello! This is a natural demonstration of my speech synthesis profile.", sel_meta["code"], "+0%", "+0Hz", prev_file))
-                        st.session_state["active_preview_path"] = prev_file
-                    except Exception as e:
-                        st.warning(f"Preview error: {e}")
+                    _set_preview(sel_v)
 
-                if st.session_state.get("active_preview_path") and os.path.exists(st.session_state["active_preview_path"]):
-                    st.audio(st.session_state["active_preview_path"])
+                prev = st.session_state.get("active_preview_path")
+                if prev:
+                    if str(prev).startswith("http"):
+                        st.audio(prev)
+                    elif os.path.exists(prev):
+                        st.audio(prev)
 
-                search_v = st.text_input("🔍 Search Voice Library", "", placeholder="Search accent, language, style...")
-                filtered_k = [k for k in MULTILINGUAL_VOICES.keys() if search_v.lower() in k.lower() or search_v.lower() in MULTILINGUAL_VOICES[k]["lang"].lower() or search_v.lower() in MULTILINGUAL_VOICES[k]["tag"].lower()]
-
-                st.markdown("#### Choose From Library:")
-                for v_name in filtered_k[:8]:
-                    v_info = MULTILINGUAL_VOICES[v_name]
-                    with st.container(border=True):
-                        c_card_info, c_card_act = st.columns([3, 1])
-                        with c_card_info:
-                            st.markdown(f"**{v_name.split(' - ')[0]}**")
-                            st.caption(f"{v_info['lang']} • {v_info['tag']}")
-                        with c_card_act:
-                            if st.button("Select", key=f"sel_{v_name}"):
-                                st.session_state["selected_library_voice"] = v_name
-                                st.rerun()
+                voice_picker()
 
             elif st.session_state["voice_tab_mode"] == "My voices":
                 st.markdown("#### Saved Cloned Voices")
@@ -557,7 +783,11 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                                 st.caption("Local Audio Clone")
                             with c_clone_act:
                                 if st.button("Use Clone", key=f"use_clone_{cf}"):
-                                    st.session_state["selected_library_voice"] = f"Clone: {cf}"
+                                    # >>> CHANGED: stores a voice dict
+                                    st.session_state["selected_voice_obj"] = {
+                                        "src": "clone", "id": cf, "name": f"Clone: {cf}", "desc": "Local audio clone",
+                                        "lang": "en", "lang_label": "Custom", "gender": "", "use_case": "Clone", "preview": None,
+                                    }
                                     st.rerun()
 
         with tab_hist:
@@ -575,8 +805,9 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                                 st.audio(f.read(), format="audio/mp3")
 
     with col_left:
-        active_voice = st.session_state["selected_library_voice"]
-        st.markdown(f'<div class="active-badge-indicator">Active Voice Profile: {active_voice}</div>', unsafe_allow_html=True)
+        # >>> CHANGED: uses voice dict
+        active_voice = st.session_state["selected_voice_obj"]
+        st.markdown(f'<div class="active-badge-indicator">Active Voice Profile: {active_voice["name"]}</div>', unsafe_allow_html=True)
         
         script_input = st.text_area(
             "Script / Text (Unlimited Characters):",
@@ -599,7 +830,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                     try:
                         gen_file = synthesize_speech(script_input, active_voice, speed_val, pitch_val)
                         st.session_state["latest_tts_file"] = gen_file
-                        st.session_state["latest_tts_voice"] = active_voice
+                        st.session_state["latest_tts_voice"] = active_voice["name"]
                     except Exception as e:
                         st.error(f"Generation error: {e}")
         st.markdown('</div>', unsafe_allow_html=True)
