@@ -26,7 +26,7 @@ if os.environ.get("YT_COOKIES") and not os.path.exists("cookies.txt"):
 from snapcraft_core import extract, quality_options, download, cleanup
 
 # ==========================================
-# 0. ADVANCED SEO INJECTION, ADSENSE & ADS.TXT
+# 0. ADVANCED SEO INJECTION, VIEWPORT & ADSENSE
 # ==========================================
 components.html(
     """
@@ -37,7 +37,15 @@ components.html(
             // Document Title
             window.parent.document.title = "TonBox AI — Free Unlimited Text to Speech Online & HD Video Downloader";
 
-            // SEO Helper: set or update meta tag
+            // Mobile Viewport Lock (Prevents accidental zoom out and touch delays)
+            var vp = window.parent.document.querySelector('meta[name="viewport"]');
+            if (!vp) {
+                vp = window.parent.document.createElement('meta');
+                vp.setAttribute('name', 'viewport');
+                head.appendChild(vp);
+            }
+            vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+
             function setMeta(nameAttr, nameVal, content) {
                 var el = window.parent.document.querySelector('meta[' + nameAttr + '="' + nameVal + '"]');
                 if (!el) {
@@ -110,7 +118,7 @@ st.set_page_config(
     page_title="TonBox AI — Free Unlimited Text to Speech & Media Suite",
     page_icon="🎙️",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
 os.makedirs("cloned_voices", exist_ok=True)
@@ -149,7 +157,7 @@ if "extracted_media_info" not in st.session_state:
 if "ready_dl_file" not in st.session_state:
     st.session_state["ready_dl_file"] = None
 
-# Custom 11Labs Styling
+# Mobile-Optimized Touch UI Styling
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -158,17 +166,34 @@ st.markdown("""
         font-family: 'Plus Jakarta Sans', -apple-system, sans-serif !important;
         background-color: #fcfcfd !important;
         color: #0f172a !important;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
     }
 
+    /* Prevent mobile auto-zoom on text fields */
+    input, textarea, select {
+        font-size: 16px !important;
+    }
+
+    /* Streamlit Main Block Padding for Mobile */
+    .block-container {
+        padding-top: 1.5rem !important;
+        padding-bottom: 3rem !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+        max-width: 100% !important;
+    }
+
+    /* Sidebar Navigation Dock */
     section[data-testid="stSidebar"] {
-        width: 82px !important;
-        min-width: 82px !important;
-        max-width: 82px !important;
+        width: 76px !important;
+        min-width: 76px !important;
+        max-width: 76px !important;
         background-color: #f8fafc !important;
         border-right: 1px solid #e2e8f0 !important;
     }
     section[data-testid="stSidebar"] > div:first-child {
-        padding: 16px 8px !important;
+        padding: 12px 6px !important;
         background-color: #f8fafc !important;
     }
     section[data-testid="stSidebar"] div.stButton > button {
@@ -178,24 +203,21 @@ st.markdown("""
         border-radius: 12px !important;
         font-size: 18px !important;
         padding: 10px 0 !important;
+        min-height: 44px !important;
         width: 100% !important;
         margin-bottom: 8px !important;
         box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
-        transition: all 0.2s ease !important;
-    }
-    section[data-testid="stSidebar"] div.stButton > button:hover {
-        background: #0f172a !important;
-        color: #ffffff !important;
-        border-color: #0f172a !important;
     }
 
     .top-header {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        padding-bottom: 14px;
+        gap: 8px;
+        padding-bottom: 12px;
         border-bottom: 1px solid #e2e8f0;
-        margin-bottom: 22px;
+        margin-bottom: 16px;
     }
     .badge-pill {
         display: inline-flex;
@@ -203,7 +225,7 @@ st.markdown("""
         gap: 6px;
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        padding: 5px 14px;
+        padding: 4px 12px;
         border-radius: 9999px;
         font-size: 11px;
         color: #475569;
@@ -211,19 +233,17 @@ st.markdown("""
         box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
 
+    /* General Button Touch Targets */
     div.stButton > button {
         background: #ffffff !important;
         color: #0f172a !important;
-        border: 1px solid #e2e8f0 !important;
+        border: 1px solid #cbd5e1 !important;
         border-radius: 12px !important;
         font-weight: 600 !important;
+        min-height: 44px !important;
         padding: 8px 16px !important;
         box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
-        transition: all 0.2s ease !important;
-    }
-    div.stButton > button:hover {
-        background: #f1f5f9 !important;
-        border-color: #cbd5e1 !important;
+        touch-action: manipulation;
     }
 
     .primary-btn div.stButton > button {
@@ -232,18 +252,17 @@ st.markdown("""
         border: 1px solid #0f172a !important;
         border-radius: 9999px !important;
         font-weight: 700 !important;
+        font-size: 15px !important;
+        min-height: 48px !important;
         box-shadow: 0 2px 4px rgba(15,23,42,0.1) !important;
-    }
-    .primary-btn div.stButton > button:hover {
-        background: #1e293b !important;
     }
 
     .result-audio-box {
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 16px;
-        padding: 18px;
-        margin-top: 20px;
+        padding: 16px;
+        margin-top: 16px;
         box-shadow: 0 4px 12px rgba(0,0,0,0.03);
     }
 
@@ -252,19 +271,19 @@ st.markdown("""
         background: #eef2ff;
         border: 1px solid #c7d2fe;
         color: #4338ca;
-        padding: 6px 14px;
+        padding: 6px 12px;
         border-radius: 8px;
         font-size: 12px;
         font-weight: 700;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
     }
 
     .voice-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 14px;
-        padding: 12px 16px;
-        margin-bottom: 10px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
         box-shadow: 0 1px 2px rgba(0,0,0,0.02);
     }
     .voice-avatar {
@@ -278,24 +297,28 @@ st.markdown("""
         justify-content: center;
         font-weight: 700;
         font-size: 13px;
-        margin-right: 12px;
+        margin-right: 10px;
     }
     .voice-tag {
         background: #f1f5f9;
-        padding: 2px 8px;
+        padding: 2px 6px;
         border-radius: 6px;
         font-size: 11px;
         color: #475569;
         font-weight: 600;
     }
 
+    /* Voice List Touch Rows */
     [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] {
         background: #eef2ff !important;
         border: 1.5px solid #4f46e5 !important;
         color: #312e81 !important;
     }
     [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] p { color: #312e81 !important; }
-    [class*="st-key-vlist_"] button { padding: 6px 10px !important; }
+    [class*="st-key-vlist_"] button { 
+        padding: 6px 8px !important; 
+        min-height: 40px !important;
+    }
     .vl-name { font-weight: 700; font-size: 13px; color: #0f172a; line-height: 1.25; }
     .vl-meta { font-size: 11px; color: #64748b; line-height: 1.3; }
 
@@ -303,9 +326,9 @@ st.markdown("""
         background: #ffffff;
         border: 1px dashed #cbd5e1;
         border-radius: 10px;
-        padding: 12px;
+        padding: 10px;
         text-align: center;
-        margin: 18px 0;
+        margin: 14px 0;
         color: #94a3b8;
         font-size: 11px;
         letter-spacing: 0.05em;
@@ -313,17 +336,17 @@ st.markdown("""
     }
 
     .site-footer {
-        margin-top: 60px;
-        padding: 26px 14px;
+        margin-top: 40px;
+        padding: 20px 10px;
         border-top: 1px solid #e2e8f0;
         text-align: center;
-        font-size: 13px;
+        font-size: 12px;
         color: #64748b;
     }
 </style>
 """, unsafe_allow_html=True)
 
-# Multilingual Neural Voices (Featured list)
+# Multilingual Neural Voices
 MULTILINGUAL_VOICES = {
     "🇺🇸 Ava - Expressive & Emotional (US)": {"code": "en-US-AvaMultilingualNeural", "gender": "Female", "lang": "English (US)", "tag": "Expressive / Emotion"},
     "🇺🇸 Andrew - Dynamic Storyteller (US)": {"code": "en-US-AndrewMultilingualNeural", "gender": "Male", "lang": "English (US)", "tag": "Warm / Narrative"},
@@ -498,7 +521,7 @@ def eleven_tts_bytes(text, voice_id, key):
 
 def _avatar(name):
     h = sum(ord(c) for c in name) % 360
-    return (f"<div style='width:36px;height:36px;border-radius:50%;"
+    return (f"<div style='width:34px;height:34px;border-radius:50%;flex-shrink:0;"
             f"background:linear-gradient(135deg,hsl({h},70%,78%),hsl({(h + 70) % 360},70%,58%));'></div>")
 
 def _pick_voice(v):
@@ -543,9 +566,12 @@ def voice_picker():
     sources = ["⭐ Featured", "All free voices"] + (["ElevenLabs Library"] if EL_KEY else [])
     src = st.radio("Voice source", sources, horizontal=True, key="vp_src", label_visibility="collapsed")
 
-    c1, c2 = st.columns([3, 2])
-    lang_name = c1.selectbox("Language", ["All languages"] + LANG_NAMES, key="vp_lang")
-    gender = c2.selectbox("Gender", ["Any", "Female", "Male"], key="vp_gender")
+    c1, c2 = st.columns([1, 1])
+    with c1:
+        lang_name = st.selectbox("Language", ["All languages"] + LANG_NAMES, key="vp_lang")
+    with c2:
+        gender = st.selectbox("Gender", ["Any", "Female", "Male"], key="vp_gender")
+        
     search = st.text_input("🔍 Search Voice Library", key="vp_search", placeholder="Search name, accent, style...")
     lang = None if lang_name == "All languages" else LANG_CODES[lang_name]
 
@@ -570,13 +596,13 @@ def voice_picker():
 
     st.caption(f"{len(voices)} voices" + (" — showing first 80, pick a language to narrow down" if len(voices) > 80 else ""))
     try:
-        box = st.container(height=420, border=True, key="vlist_box")
+        box = st.container(height=380, border=True, key="vlist_box")
     except TypeError:
         box = st.container(border=True)
     with box:
         sel = st.session_state["selected_voice_obj"]
         for i, v in enumerate(voices[:80]):
-            cols = st.columns([0.7, 3, 0.8, 1.5])
+            cols = st.columns([0.8, 3.4, 1.0, 1.8])
             cols[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
             meta = " · ".join(x for x in [v["lang_label"], v["gender"], v["use_case"]] if x)
             cols[1].markdown(f"<div class='vl-name'>{v['name']}</div><div class='vl-meta'>{meta}</div>", unsafe_allow_html=True)
@@ -633,7 +659,7 @@ with st.sidebar:
     if st.button("🏠", help="Studio Home"):
         st.session_state["nav_selection"] = "Home"
         st.rerun()
-    if st.button("🎙️", help="Free Unlimited Text to Speech Studio"):
+    if st.button("🎙️️", help="Free Unlimited Text to Speech Studio"):
         st.session_state["nav_selection"] = "Text to Speech"
         st.rerun()
     if st.button("📥", help="SnapCraft Media Downloader"):
@@ -654,10 +680,10 @@ clone_status_str = "🚀 Upcoming: Neural Cloud Clone"
 
 st.markdown(f"""
 <div class="top-header">
-    <div style="font-size:22px; font-weight:800; color:#0f172a;">{st.session_state["nav_selection"]}</div>
-    <div style="display:flex; gap:12px; align-items:center;">
+    <div style="font-size:20px; font-weight:800; color:#0f172a;">{st.session_state["nav_selection"]}</div>
+    <div style="display:flex; gap:10px; align-items:center;">
         <span class="badge-pill">{clone_status_str}</span>
-        <span style="font-weight:600; font-size:12px; color:#64748b;">TonBox AI • Free Unlimited Studio</span>
+        <span style="font-weight:600; font-size:11px; color:#64748b;">TonBox AI Studio</span>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -676,7 +702,7 @@ def render_adsense_slot(slot_name):
 def render_compliance_footer():
     st.markdown("""
     <div class="site-footer">
-        <p style="margin-bottom: 8px; font-weight: 600; color: #1e293b;">© 2026 TonBox AI (tonboxai.online). All rights reserved.</p>
+        <p style="margin-bottom: 6px; font-weight: 600; color: #1e293b;">© 2026 TonBox AI (tonboxai.online). All rights reserved.</p>
         <p style="margin-bottom: 0;">
             Free Unlimited Text to Speech Online & SnapCraft Media Downloader • Engineered for YouTube Shorts & Reels Creators
         </p>
@@ -702,7 +728,7 @@ if st.session_state["nav_selection"] == "Home":
     with c2:
         with st.container(border=True):
             st.markdown("### 📥 SnapCraft Media Downloader Suite")
-            st.write("Download YouTube Shorts, full videos, Instagram Reels, stories, and photos in HD 1080p MP4. Fast direct stream extraction without third-party app installations.")
+            st.write("Download YouTube Shorts, full videos, Instagram Reels, stories, and photos in 4K, 2K, and 1080p MP4. Fast direct stream extraction without third-party app installations.")
             if st.button("Open Video Downloader", key="h_dl"):
                 switch_page("SnapCraft Downloader")
 
@@ -713,18 +739,18 @@ if st.session_state["nav_selection"] == "Home":
         * **No Character Limits:** Generate lengthy scripts, podcasts, and audiobooks freely without hitting monthly quotas.
         * **No Sign Up Required:** Instant browser-based text-to-speech converter and video saver without registration barriers.
         * **Clean Natural Speech:** Built-in punctuation parser prevents symbols and quotes from sounding unnatural.
-        * **1080p HD Media Extraction:** Fast YouTube Shorts and Reels extraction with high audio bitrate and zero quality loss.
+        * **4K/2K/1080p HD Media Extraction:** Fast YouTube Shorts and Reels extraction with high audio bitrate and zero quality loss.
         * **Full Commercial License:** All generated MP3 voiceovers belong to you for monetization on YouTube, Instagram, and TikTok.
         """)
     render_compliance_footer()
 
 # ==========================================
-# PAGE 2: TEXT TO SPEECH (EXPRESSIVE EMOTIONS)
+# PAGE 2: TEXT TO SPEECH (MOBILE OPTIMIZED)
 # ==========================================
 elif st.session_state["nav_selection"] == "Text to Speech":
     render_adsense_slot("Studio Leaderboard")
 
-    col_left, col_right = st.columns([3, 2])
+    col_left, col_right = st.columns([1.1, 0.9])
 
     with col_right:
         tab_settings, tab_hist = st.tabs(["⚙️ Voice Selection", "📜 History"])
@@ -808,7 +834,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
         script_input = st.text_area(
             "Script / Text (Unlimited Characters):",
             placeholder="Type or paste your narrative script here to produce clean, realistic neural voice synthesis without limits...",
-            height=260
+            height=230
         )
 
         c_speed, c_pitch = st.columns(2)
@@ -863,7 +889,7 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
         key="media_url_input"
     )
 
-    c_search, c_clear = st.columns([4, 1])
+    c_search, c_clear = st.columns([3, 1])
     with c_search:
         search_clicked = st.button("🔍 EXTRACT MEDIA / SHORTS", key="btn_extract_media")
     with c_clear:
@@ -888,7 +914,7 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
     info = st.session_state.get("extracted_media_info")
     if info:
         st.write("---")
-        col_preview, col_actions = st.columns([1, 2])
+        col_preview, col_actions = st.columns([1, 1.6])
         
         with col_preview:
             thumb = info.get("thumbnail")
@@ -959,7 +985,7 @@ elif st.session_state["nav_selection"] == "History":
     else:
         for item in hist_items:
             with st.container(border=True):
-                c_hist_details, c_hist_player = st.columns([3, 2])
+                c_hist_details, c_hist_player = st.columns([2, 1])
                 with c_hist_details:
                     st.markdown(f"**Voice:** {item['voice']}")
                     st.caption(f"Created: {item['date']}")
