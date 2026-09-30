@@ -150,7 +150,7 @@ if "extracted_media_info" not in st.session_state:
 if "ready_dl_file" not in st.session_state:
     st.session_state["ready_dl_file"] = None
 
-# Native ElevenLabs Mobile App CSS System
+# Mobile-Optimized Touch UI Styling
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -163,35 +163,56 @@ st.markdown("""
         touch-action: manipulation;
     }
 
-    /* Streamlit Padding Overhaul */
+    input, textarea, select {
+        font-size: 16px !important;
+    }
+
     .block-container {
-        padding-top: 1rem !important;
-        padding-bottom: 5.5rem !important;
-        padding-left: 0.85rem !important;
-        padding-right: 0.85rem !important;
+        padding-top: 1.2rem !important;
+        padding-bottom: 4rem !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
         max-width: 100% !important;
     }
 
-    /* Hide standard desktop sidebar toggles on mobile */
+    /* Minimal Compact Desktop Dock */
     section[data-testid="stSidebar"] {
-        display: none !important;
+        width: 76px !important;
+        min-width: 76px !important;
+        max-width: 76px !important;
+        background-color: #f8fafc !important;
+        border-right: 1px solid #e2e8f0 !important;
+    }
+    section[data-testid="stSidebar"] > div:first-child {
+        padding: 12px 6px !important;
+        background-color: #f8fafc !important;
+    }
+    section[data-testid="stSidebar"] div.stButton > button {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        font-size: 18px !important;
+        padding: 10px 0 !important;
+        min-height: 44px !important;
+        width: 100% !important;
+        margin-bottom: 8px !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
     }
 
-    /* Native App Top Header */
     .app-topbar {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 6px 2px 14px 2px;
+        padding: 4px 2px 14px 2px;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 16px;
     }
     .app-logo {
         font-size: 21px;
         font-weight: 800;
         letter-spacing: -0.03em;
         color: #0f172a;
-        display: flex;
-        align-items: center;
-        gap: 6px;
     }
     .status-chip {
         background: #eef2ff;
@@ -203,57 +224,21 @@ st.markdown("""
         font-weight: 700;
     }
 
-    /* 11Labs Mobile Editor Card */
     .eleven-card {
         background: #ffffff;
-        border-radius: 20px;
+        border-radius: 18px;
         border: 1px solid #eef2f6;
         box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
-        padding: 16px;
-        margin-bottom: 14px;
+        padding: 18px;
+        margin-bottom: 16px;
     }
 
-    /* Active Voice Picker Tile */
-    .voice-selector-tile {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 10px 14px;
-        margin-bottom: 12px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    .voice-selector-tile:active {
-        background: #edf2f7;
-        transform: scale(0.99);
-    }
-    .tile-left {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .tile-title {
-        font-size: 14px;
-        font-weight: 700;
-        color: #0f172a;
-    }
-    .tile-sub {
-        font-size: 11px;
-        color: #64748b;
-        font-weight: 600;
-    }
-
-    /* Textarea & Inputs Mobile Style */
     textarea {
         border-radius: 14px !important;
         border: 1px solid #e2e8f0 !important;
         background-color: #fafbfc !important;
         font-size: 16px !important;
         padding: 12px !important;
-        box-shadow: none !important;
     }
     textarea:focus {
         border-color: #0f172a !important;
@@ -261,15 +246,53 @@ st.markdown("""
     }
 
     .char-counter-pill {
+        display: inline-block;
         font-size: 11px;
         font-weight: 700;
         color: #64748b;
         background: #f1f5f9;
         padding: 3px 10px;
         border-radius: 9999px;
+        float: right;
     }
 
-    /* 11Labs Pill List Rows */
+    /* Buttons */
+    div.stButton > button {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 12px !important;
+        font-weight: 600 !important;
+        min-height: 44px !important;
+        padding: 8px 16px !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
+    }
+
+    .primary-btn div.stButton > button {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 14px !important;
+        font-weight: 700 !important;
+        font-size: 15px !important;
+        min-height: 50px !important;
+        width: 100% !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2) !important;
+    }
+
+    .purple-btn div.stButton > button {
+        background: #4f46e5 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 14px !important;
+        font-weight: 700 !important;
+        font-size: 15px !important;
+        min-height: 50px !important;
+        width: 100% !important;
+        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25) !important;
+    }
+
+    /* Voice Row Elements */
     [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] {
         background: #0f172a !important;
         border: none !important;
@@ -285,75 +308,12 @@ st.markdown("""
     .vl-name { font-weight: 700; font-size: 13px; color: #0f172a; line-height: 1.25; }
     .vl-meta { font-size: 11px; color: #64748b; line-height: 1.3; }
 
-    /* Primary Generate Button (ElevenLabs Big Black Pill) */
-    .primary-btn div.stButton > button {
-        background: #0f172a !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 14px !important;
-        font-weight: 700 !important;
-        font-size: 15px !important;
-        min-height: 50px !important;
-        width: 100% !important;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2) !important;
-        transition: transform 0.1s ease;
-    }
-    .primary-btn div.stButton > button:active {
-        transform: scale(0.98);
-    }
-
-    /* Purple Snapcraft Search Button */
-    .purple-btn div.stButton > button {
-        background: #4f46e5 !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 14px !important;
-        font-weight: 700 !important;
-        font-size: 15px !important;
-        min-height: 50px !important;
-        width: 100% !important;
-        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25) !important;
-    }
-
-    /* Fixed Bottom Navigation App Dock */
-    .mobile-app-dock {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: rgba(255, 255, 255, 0.94);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border-top: 1px solid rgba(226, 232, 240, 0.8);
-        padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) 12px;
-        display: flex;
-        justify-content: space-around;
-        z-index: 999999;
-    }
-    .dock-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 3px;
-        font-size: 10px;
-        font-weight: 700;
-        color: #64748b;
-        text-decoration: none;
-        cursor: pointer;
-    }
-    .dock-item.active {
-        color: #0f172a;
-    }
-    .dock-icon {
-        font-size: 19px;
-    }
-
     .site-footer {
-        margin-top: 30px;
-        padding: 16px 8px;
+        margin-top: 40px;
+        padding: 20px 10px;
         border-top: 1px solid #e2e8f0;
         text-align: center;
-        font-size: 11px;
+        font-size: 12px;
         color: #64748b;
     }
 </style>
@@ -380,6 +340,7 @@ MULTILINGUAL_VOICES = {
 }
 
 def sanitize_speech_text(text: str) -> str:
+    """Strips brackets, symbols, and quotes so speech synthesis does not read them out loud."""
     if not text:
         return ""
     cleaned = re.sub(r'[<>{}\[\]\\\/]', ' ', text)
@@ -392,7 +353,7 @@ def sanitize_speech_text(text: str) -> str:
     return cleaned
 
 # ==========================================
-# TURBO PARALLEL SYNTHESIS
+# TURBO PARALLEL CHUNKED SYNTHESIS
 # ==========================================
 def _split_text_chunks(text, max_chunk=1000):
     sentences = re.split(r'(?<=[.?!])\s+', text)
@@ -690,17 +651,33 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0):
 
 cloned_files = [os.path.splitext(os.path.basename(f))[0] for f in glob.glob("cloned_voices/*.wav")]
 
-# ==========================================
-# MOBILE ELEVENLABS HEADER & APP DOCK
-# ==========================================
+# Sidebar Dock (Desktop Support)
+with st.sidebar:
+    st.markdown("""<div style="text-align:center;margin-bottom:16px;"><span style="display:inline-block;width:10px;height:10px;background:#0f172a;border-radius:50%;"></span></div>""", unsafe_allow_html=True)
+    if st.button("🏠", help="Studio Home"):
+        st.session_state["nav_selection"] = "Home"
+        st.rerun()
+    if st.button("🎙", help="Text to Speech Studio"):
+        st.session_state["nav_selection"] = "Text to Speech"
+        st.rerun()
+    if st.button("📥", help="SnapCraft Media Downloader"):
+        st.session_state["nav_selection"] = "SnapCraft Downloader"
+        st.rerun()
+    if st.button("📜", help="Generation History"):
+        st.session_state["nav_selection"] = "History"
+        st.rerun()
+    if st.button("ℹ️", help="About & Legal Policies"):
+        st.session_state["nav_selection"] = "About"
+        st.rerun()
+
+# Top Navigation Bar
 st.markdown("""
 <div class="app-topbar">
     <div class="app-logo">TonBox AI <span style="font-size:12px;font-weight:600;color:#64748b;">Studio</span></div>
-    <span class="status-chip">⚡ Turbo Active</span>
+    <span class="status-chip">⚡ Turbo Engine</span>
 </div>
 """, unsafe_allow_html=True)
 
-# App Navigation Segment Control
 nav_options = ["🎙 Studio", "📥 Downloader", "📜 History", "ℹ️ About"]
 cur_nav_idx = 0
 if st.session_state["nav_selection"] == "SnapCraft Downloader":
@@ -747,14 +724,13 @@ def render_compliance_footer():
     """, unsafe_allow_html=True)
 
 # ==========================================
-# PAGE: TEXT TO SPEECH (ELEVENLABS MOBILE APP VIEW)
+# PAGE: TEXT TO SPEECH (5000 CHAR LIMIT & TURBO)
 # ==========================================
 if st.session_state["nav_selection"] == "Text to Speech":
     render_adsense_slot("Mobile Studio Top")
 
     sel_v = st.session_state["selected_voice_obj"]
 
-    # ElevenLabs Interactive Active Voice Card
     with st.expander(f"🎙 Active Voice: **{sel_v['name']}** ({sel_v['lang_label']})", expanded=False):
         c_mode_exp, c_mode_my = st.columns(2)
         with c_mode_exp:
@@ -794,13 +770,13 @@ if st.session_state["nav_selection"] == "Text to Speech":
                                 }
                                 st.rerun()
 
-    # ElevenLabs Native Card Canvas
+    # ElevenLabs Touch Canvas
     st.markdown('<div class="eleven-card">', unsafe_allow_html=True)
     
     script_input = st.text_area(
         "Voiceover Script",
-        placeholder="Type or paste text here to synthesize natural speech...",
-        height=210,
+        placeholder="Type or paste your narrative script here (up to 5,000 characters)...",
+        height=220,
         max_chars=5000,
         key="tts_script_box",
         label_visibility="collapsed"
@@ -808,9 +784,9 @@ if st.session_state["nav_selection"] == "Text to Speech":
 
     c_cnt, c_empty = st.columns([1, 1])
     with c_cnt:
-        st.markdown(f'<span class="char-counter-pill">{len(script_input):,} / 5,000</span>', unsafe_allow_html=True)
+        st.markdown(f'<span class="char-counter-pill">{len(script_input):,} / 5,000 characters</span>', unsafe_allow_html=True)
 
-    with st.expander("⚡ Voice Settings (Pace & Pitch)", expanded=False):
+    with st.expander("⚡ Voice Adjustments (Rate & Pitch)", expanded=False):
         c_speed, c_pitch = st.columns(2)
         with c_speed:
             speed_val = st.slider("Speech Rate", -50, 50, 0, 5, format="%d%%")
@@ -825,7 +801,7 @@ if st.session_state["nav_selection"] == "Text to Speech":
         elif len(script_input) > 5000:
             st.error("Text exceeds 5,000 characters limit.")
         else:
-            with st.spinner("Synthesizing neural audio..."):
+            with st.spinner("Synthesizing neural audio in turbo mode..."):
                 try:
                     gen_file = synthesize_speech(script_input, sel_v, speed_val, pitch_val)
                     st.session_state["latest_tts_file"] = gen_file
@@ -835,12 +811,11 @@ if st.session_state["nav_selection"] == "Text to Speech":
     st.markdown('</div>', unsafe_allow_html=True)
     st.markdown('</div>', unsafe_allow_html=True)
 
-    # Generated Output Player
     if st.session_state.get("latest_tts_file") and os.path.exists(st.session_state["latest_tts_file"]):
         with open(st.session_state["latest_tts_file"], "rb") as f:
             audio_bytes = f.read()
         st.markdown(f'<div class="eleven-card">', unsafe_allow_html=True)
-        st.markdown(f"**Synthesized Audio ({st.session_state['latest_tts_voice']}):**")
+        st.markdown(f"**Synthesized Voiceover ({st.session_state['latest_tts_voice']}):**")
         st.audio(audio_bytes, format="audio/mp3")
         st.download_button(
             label="⬇ Download Voiceover (MP3)",
@@ -853,7 +828,7 @@ if st.session_state["nav_selection"] == "Text to Speech":
     render_compliance_footer()
 
 # ==========================================
-# PAGE: SNAPCRAFT DOWNLOADER (MOBILE NATIVE VIEW)
+# PAGE: SNAPCRAFT DOWNLOADER (TURBO ENGINE)
 # ==========================================
 elif st.session_state["nav_selection"] == "SnapCraft Downloader":
     render_adsense_slot("Downloader Top Leaderboard")
@@ -884,7 +859,7 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
         if not media_url.strip():
             st.warning("Please paste a valid media URL first.")
         else:
-            with st.spinner("Extracting streams..."):
+            with st.spinner("Analyzing media stream (Flash Engine)..."):
                 try:
                     st.session_state["ready_dl_file"] = None
                     st.session_state["extracted_media_info"] = extract(media_url)
