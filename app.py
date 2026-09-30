@@ -23,7 +23,14 @@ if os.environ.get("YT_COOKIES") and not os.path.exists("cookies.txt"):
         pass
 
 # Core Downloader Engine Import
-from snapcraft_core import extract, quality_options, download, cleanup
+from snapcraft_core import (
+    extract,
+    get_video_qualities,
+    download_video,
+    download_audio,
+    download_thumbnail,
+    cleanup,
+)
 
 # ==========================================
 # 0. ADVANCED SEO INJECTION, VIEWPORT & ADSENSE
@@ -111,7 +118,7 @@ st.set_page_config(
     page_title="TonBox AI — Free Unlimited Text to Speech & Media Suite",
     page_icon="🎙️",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="expanded"
 )
 
 os.makedirs("cloned_voices", exist_ok=True)
@@ -147,17 +154,21 @@ if "latest_tts_voice" not in st.session_state:
     st.session_state["latest_tts_voice"] = ""
 if "extracted_media_info" not in st.session_state:
     st.session_state["extracted_media_info"] = None
-if "ready_dl_file" not in st.session_state:
-    st.session_state["ready_dl_file"] = None
+if "dl_video_file" not in st.session_state:
+    st.session_state["dl_video_file"] = None
+if "dl_audio_file" not in st.session_state:
+    st.session_state["dl_audio_file"] = None
+if "dl_thumb_file" not in st.session_state:
+    st.session_state["dl_thumb_file"] = None
 
-# Mobile-Optimized Touch UI Styling
+# Custom ElevenLabs Desktop & Mobile Styling
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     
     html, body, [class*="css"], .stApp {
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-        background-color: #f7f9fb !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif !important;
+        background-color: #fcfcfd !important;
         color: #0f172a !important;
         -webkit-tap-highlight-color: transparent;
         touch-action: manipulation;
@@ -167,24 +178,15 @@ st.markdown("""
         font-size: 16px !important;
     }
 
-    .block-container {
-        padding-top: 1.2rem !important;
-        padding-bottom: 4rem !important;
-        padding-left: 1rem !important;
-        padding-right: 1rem !important;
-        max-width: 100% !important;
-    }
-
-    /* Minimal Compact Desktop Dock */
     section[data-testid="stSidebar"] {
-        width: 76px !important;
-        min-width: 76px !important;
-        max-width: 76px !important;
+        width: 82px !important;
+        min-width: 82px !important;
+        max-width: 82px !important;
         background-color: #f8fafc !important;
         border-right: 1px solid #e2e8f0 !important;
     }
     section[data-testid="stSidebar"] > div:first-child {
-        padding: 12px 6px !important;
+        padding: 16px 8px !important;
         background-color: #f8fafc !important;
     }
     section[data-testid="stSidebar"] div.stButton > button {
@@ -194,55 +196,147 @@ st.markdown("""
         border-radius: 12px !important;
         font-size: 18px !important;
         padding: 10px 0 !important;
-        min-height: 44px !important;
         width: 100% !important;
         margin-bottom: 8px !important;
         box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
+        transition: all 0.2s ease !important;
+    }
+    section[data-testid="stSidebar"] div.stButton > button:hover {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        border-color: #0f172a !important;
     }
 
-    .app-topbar {
+    .top-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 4px 2px 14px 2px;
+        padding-bottom: 14px;
         border-bottom: 1px solid #e2e8f0;
-        margin-bottom: 16px;
+        margin-bottom: 22px;
     }
-    .app-logo {
-        font-size: 21px;
-        font-weight: 800;
-        letter-spacing: -0.03em;
-        color: #0f172a;
+    .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        padding: 5px 14px;
+        border-radius: 9999px;
+        font-size: 11px;
+        color: #475569;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
-    .status-chip {
+
+    div.stButton > button {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        font-weight: 600 !important;
+        padding: 8px 16px !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
+        transition: all 0.2s ease !important;
+    }
+    div.stButton > button:hover {
+        background: #f1f5f9 !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    .primary-btn div.stButton > button {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        border: 1px solid #0f172a !important;
+        border-radius: 9999px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 2px 4px rgba(15,23,42,0.1) !important;
+    }
+    .primary-btn div.stButton > button:hover {
+        background: #1e293b !important;
+    }
+
+    .purple-btn div.stButton > button {
+        background: #4f46e5 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 12px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25) !important;
+    }
+    .purple-btn div.stButton > button:hover {
+        background: #4338ca !important;
+    }
+
+    .green-btn div.stButton > button {
+        background: #059669 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 12px !important;
+        font-weight: 700 !important;
+    }
+    .green-btn div.stButton > button:hover {
+        background: #047857 !important;
+    }
+
+    .result-audio-box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 18px;
+        margin-top: 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .action-box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .active-badge-indicator {
+        display: inline-block;
         background: #eef2ff;
         border: 1px solid #c7d2fe;
         color: #4338ca;
-        padding: 4px 10px;
-        border-radius: 9999px;
-        font-size: 11px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 12px;
         font-weight: 700;
+        margin-bottom: 12px;
     }
 
-    .eleven-card {
+    .voice-card {
         background: #ffffff;
-        border-radius: 18px;
-        border: 1px solid #eef2f6;
-        box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
-        padding: 18px;
-        margin-bottom: 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02);
     }
-
-    textarea {
-        border-radius: 14px !important;
-        border: 1px solid #e2e8f0 !important;
-        background-color: #fafbfc !important;
-        font-size: 16px !important;
-        padding: 12px !important;
+    .voice-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: #0f172a;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 13px;
+        margin-right: 12px;
     }
-    textarea:focus {
-        border-color: #0f172a !important;
-        background-color: #ffffff !important;
+    .voice-tag {
+        background: #f1f5f9;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        color: #475569;
+        font-weight: 600;
     }
 
     .char-counter-pill {
@@ -256,64 +350,35 @@ st.markdown("""
         float: right;
     }
 
-    /* Buttons */
-    div.stButton > button {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important;
-        border-radius: 12px !important;
-        font-weight: 600 !important;
-        min-height: 44px !important;
-        padding: 8px 16px !important;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
-    }
-
-    .primary-btn div.stButton > button {
-        background: #0f172a !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 14px !important;
-        font-weight: 700 !important;
-        font-size: 15px !important;
-        min-height: 50px !important;
-        width: 100% !important;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2) !important;
-    }
-
-    .purple-btn div.stButton > button {
-        background: #4f46e5 !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 14px !important;
-        font-weight: 700 !important;
-        font-size: 15px !important;
-        min-height: 50px !important;
-        width: 100% !important;
-        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25) !important;
-    }
-
-    /* Voice Row Elements */
     [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] {
-        background: #0f172a !important;
-        border: none !important;
-        color: #ffffff !important;
-        border-radius: 10px !important;
+        background: #eef2ff !important;
+        border: 1.5px solid #4f46e5 !important;
+        color: #312e81 !important;
     }
-    [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] p { color: #ffffff !important; }
-    [class*="st-key-vlist_"] button { 
-        padding: 6px 10px !important; 
-        min-height: 38px !important;
-        border-radius: 10px !important;
-    }
+    [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] p { color: #312e81 !important; }
+    [class*="st-key-vlist_"] button { padding: 6px 10px !important; }
     .vl-name { font-weight: 700; font-size: 13px; color: #0f172a; line-height: 1.25; }
     .vl-meta { font-size: 11px; color: #64748b; line-height: 1.3; }
 
+    .adsense-unit {
+        background: #ffffff;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        padding: 12px;
+        text-align: center;
+        margin: 18px 0;
+        color: #94a3b8;
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
     .site-footer {
-        margin-top: 40px;
-        padding: 20px 10px;
+        margin-top: 60px;
+        padding: 26px 14px;
         border-top: 1px solid #e2e8f0;
         text-align: center;
-        font-size: 12px;
+        font-size: 13px;
         color: #64748b;
     }
 </style>
@@ -386,7 +451,7 @@ async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_
             f.write(part)
 
 # ==========================================
-# VOICE LIBRARY & INLINE PLAYERS
+# VOICE LIBRARY (ALL 70+ LANGUAGES & ELEVENLABS)
 # ==========================================
 EL_KEY = os.environ.get("ELEVENLABS_API_KEY", "").strip()
 EL_BASE = "https://api.elevenlabs.io/v1"
@@ -571,7 +636,7 @@ def voice_picker():
     with c2:
         gender = st.selectbox("Gender", ["Any", "Female", "Male"], key="vp_gender")
         
-    search = st.text_input("🔍 Search Voice Library", key="vp_search", placeholder="Search accent, style...")
+    search = st.text_input("🔍 Search Voice Library", key="vp_search", placeholder="Search name, accent, style...")
     lang = None if lang_name == "All languages" else LANG_CODES[lang_name]
 
     voices, err = [], None
@@ -651,13 +716,13 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0):
 
 cloned_files = [os.path.splitext(os.path.basename(f))[0] for f in glob.glob("cloned_voices/*.wav")]
 
-# Sidebar Dock (Desktop Support)
+# Sidebar Dock (Desktop & Navigation)
 with st.sidebar:
     st.markdown("""<div style="text-align:center;margin-bottom:16px;"><span style="display:inline-block;width:10px;height:10px;background:#0f172a;border-radius:50%;"></span></div>""", unsafe_allow_html=True)
     if st.button("🏠", help="Studio Home"):
         st.session_state["nav_selection"] = "Home"
         st.rerun()
-    if st.button("🎙", help="Free Unlimited Text to Speech Studio"):
+    if st.button("🎙", help="Text to Speech Studio"):
         st.session_state["nav_selection"] = "Text to Speech"
         st.rerun()
     if st.button("📥", help="SnapCraft Media Downloader"):
@@ -880,13 +945,13 @@ elif st.session_state["nav_selection"] == "Text to Speech":
     render_compliance_footer()
 
 # =========================================================================
-# PAGE 3: SNAPCRAFT MEDIA SUITE (DOWNLOADER - FAST 4K/2K/1080P TOUCH UI)
+# PAGE 3: SNAPCRAFT MEDIA SUITE (DOWNLOADER - 4K/2K/1080P/720P + AUDIO + THUMB)
 # =========================================================================
 elif st.session_state["nav_selection"] == "SnapCraft Downloader":
     render_adsense_slot("Downloader Top Leaderboard")
     
     st.markdown("### 📥 SnapCraft Media Downloader")
-    st.caption("Flash-speed extractor for YouTube Shorts, 4K/2K/1080p Videos, and Instagram Reels.")
+    st.caption("Sub-second analysis for YouTube Shorts, 4K/2K/1080p/720p Videos, and Instagram Reels.")
 
     media_url = st.text_input(
         "Paste URL:",
@@ -897,23 +962,28 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
 
     c_search, c_clear = st.columns([3, 1])
     with c_search:
+        st.markdown('<div class="purple-btn">', unsafe_allow_html=True)
         search_clicked = st.button("⚡ Extract Media", key="btn_extract_media")
+        st.markdown('</div>', unsafe_allow_html=True)
     with c_clear:
         if st.button("✕ Clear", key="btn_clear_media"):
             st.session_state["extracted_media_info"] = None
-            st.session_state["ready_dl_file"] = None
+            st.session_state["dl_video_file"] = None
+            st.session_state["dl_audio_file"] = None
+            st.session_state["dl_thumb_file"] = None
             st.rerun()
 
     if search_clicked:
         if not media_url.strip():
             st.warning("Please paste a valid media URL first.")
         else:
-            with st.spinner("Analyzing media stream (Flash Engine)..."):
+            with st.spinner("Analyzing media stream (~1s)..."):
                 try:
-                    st.session_state["ready_dl_file"] = None
-                    clean_input = media_url.strip().split("&si=")[0]
-                    st.session_state["extracted_media_info"] = extract(clean_input)
-                    st.success("Media successfully extracted!")
+                    st.session_state["dl_video_file"] = None
+                    st.session_state["dl_audio_file"] = None
+                    st.session_state["dl_thumb_file"] = None
+                    st.session_state["extracted_media_info"] = extract(media_url)
+                    st.success("Extracted all stream resolutions successfully!")
                 except Exception as e:
                     st.error(str(e))
 
@@ -932,31 +1002,84 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
             if info.get("duration"):
                 st.caption(f"⏱ Duration: {int(info['duration'])} seconds")
 
-            available_qualities = quality_options(info)
-            selected_quality = st.selectbox("Select Format / Quality:", available_qualities, key="select_media_quality")
+        st.write("")
 
-            if st.button(f"⚡ Turbo Download ({selected_quality})", key="btn_prep_dl"):
-                with st.spinner(f"Downloading {selected_quality}..."):
-                    try:
-                        dl_path = download(info, selected_quality)
-                        st.session_state["ready_dl_file"] = dl_path
-                    except Exception as e:
-                        st.error(f"Download processing failed: {str(e)}")
+        # --- SECTION 1: VIDEO DOWNLOADER (4K/2K/1080p/720p) ---
+        st.markdown('<div class="action-box">', unsafe_allow_html=True)
+        st.markdown("#### 🎬 Video Options (All Qualities)")
+        vid_qualities = get_video_qualities(info)
+        selected_vid = st.selectbox("Select Resolution:", vid_qualities, key="sel_video_q")
+        
+        st.markdown('<div class="purple-btn">', unsafe_allow_html=True)
+        if st.button(f"Prepare Video ({selected_vid})", key="btn_prep_video"):
+            with st.spinner(f"Turbo downloading {selected_vid}..."):
+                try:
+                    st.session_state["dl_video_file"] = download_video(info, selected_vid)
+                except Exception as e:
+                    st.error(f"Download error: {str(e)}")
+        st.markdown('</div>', unsafe_allow_html=True)
 
-            ready_file = st.session_state.get("ready_dl_file")
-            if ready_file and os.path.exists(ready_file):
-                with open(ready_file, "rb") as f_data:
-                    file_bytes = f_data.read()
-                
-                filename = os.path.basename(ready_file)
-                st.success(f"✓ Ready: {filename} ({len(file_bytes) // 1024} KB)")
-                st.download_button(
-                    label=f"⬇ Save {filename}",
-                    data=file_bytes,
-                    file_name=filename,
-                    mime="application/octet-stream",
-                    key="btn_final_save_dl"
-                )
+        if st.session_state.get("dl_video_file") and os.path.exists(st.session_state["dl_video_file"]):
+            with open(st.session_state["dl_video_file"], "rb") as f_v:
+                v_bytes = f_v.read()
+            st.download_button(
+                label=f"⬇ Download MP4 Video ({len(v_bytes) // 1024} KB)",
+                data=v_bytes,
+                file_name=os.path.basename(st.session_state["dl_video_file"]),
+                mime="video/mp4",
+                key="btn_save_video"
+            )
+        st.markdown('</div>', unsafe_allow_html=True)
+
+        # --- SECTION 2: AUDIO EXTRACTOR (320kbps MP3) ---
+        st.markdown('<div class="action-box">', unsafe_allow_html=True)
+        st.markdown("#### 🎵 Audio Extractor")
+        st.caption("320kbps High-Quality Direct MP3")
+        
+        st.markdown('<div class="green-btn">', unsafe_allow_html=True)
+        if st.button("Prepare MP3 Audio", key="btn_prep_audio"):
+            with st.spinner("Extracting high-bitrate MP3 audio..."):
+                try:
+                    st.session_state["dl_audio_file"] = download_audio(info)
+                except Exception as e:
+                    st.error(f"Audio extract error: {str(e)}")
+        st.markdown('</div>', unsafe_allow_html=True)
+
+        if st.session_state.get("dl_audio_file") and os.path.exists(st.session_state["dl_audio_file"]):
+            with open(st.session_state["dl_audio_file"], "rb") as f_a:
+                a_bytes = f_a.read()
+            st.download_button(
+                label=f"⬇ Save MP3 Audio ({len(a_bytes) // 1024} KB)",
+                data=a_bytes,
+                file_name=os.path.basename(st.session_state["dl_audio_file"]),
+                mime="audio/mp3",
+                key="btn_save_audio"
+            )
+        st.markdown('</div>', unsafe_allow_html=True)
+
+        # --- SECTION 3: THUMBNAIL DOWNLOADER (ULTRA HD) ---
+        st.markdown('<div class="action-box">', unsafe_allow_html=True)
+        st.markdown("#### 🖼️ Thumbnail Saver")
+        st.caption("Ultra HD / 1080p Maximum Resolution Cover Image")
+        
+        if st.button("Prepare Ultra HD Thumbnail", key="btn_prep_thumb"):
+            with st.spinner("Fetching MaxRes thumbnail..."):
+                try:
+                    st.session_state["dl_thumb_file"] = download_thumbnail(info)
+                except Exception as e:
+                    st.error(f"Thumbnail error: {str(e)}")
+
+        if st.session_state.get("dl_thumb_file") and os.path.exists(st.session_state["dl_thumb_file"]):
+            with open(st.session_state["dl_thumb_file"], "rb") as f_t:
+                t_bytes = f_t.read()
+            st.download_button(
+                label="⬇ Save MaxRes Thumbnail (JPG)",
+                data=t_bytes,
+                file_name=os.path.basename(st.session_state["dl_thumb_file"]),
+                mime="image/jpeg",
+                key="btn_save_thumb"
+            )
+        st.markdown('</div>', unsafe_allow_html=True)
 
     render_compliance_footer()
 
@@ -993,7 +1116,7 @@ elif st.session_state["nav_selection"] == "History":
             with st.container(border=True):
                 c_hist_details, c_hist_player = st.columns([2, 1])
                 with c_hist_details:
-                    st.markdown(f"**Voice:** {item['voice']}")
+                    st.markdown(f"**{item['voice']}**")
                     st.caption(f"{item['date']}")
                     st.write(f"\"{item['text']}\"")
                 with c_hist_player:
