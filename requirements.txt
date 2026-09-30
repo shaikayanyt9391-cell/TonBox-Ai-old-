@@ -1,5 +1,5 @@
 streamlit
+edge-tts
 yt-dlp[default]
 yt-dlp-ejs
-edge-tts
 requests
