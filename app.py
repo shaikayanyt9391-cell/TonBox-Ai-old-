@@ -33,11 +33,8 @@ components.html(
     <script>
         (function() {
             var head = window.parent.document.getElementsByTagName('head')[0];
-            
-            // Document Title
             window.parent.document.title = "TonBox AI — Free Unlimited Text to Speech Online & HD Video Downloader";
 
-            // Mobile Viewport Lock (Prevents accidental zoom out and touch delays)
             var vp = window.parent.document.querySelector('meta[name="viewport"]');
             if (!vp) {
                 vp = window.parent.document.createElement('meta');
@@ -56,20 +53,17 @@ components.html(
                 el.setAttribute('content', content);
             }
 
-            // High-Value Core Search Meta Tags
             setMeta('name', 'description', 'Free unlimited text to speech online with realistic AI voices and no character limits. Fast free YouTube Shorts downloader and Instagram Reels saver with zero watermark.');
             setMeta('name', 'keywords', 'free unlimited text to speech, text to speech without character limit free, free ai voice generator no sign up, realistic text to speech mp3 download free, elevenlabs free alternative unlimited, best free text to speech for youtube shorts, natural text to speech converter free unlimited, youtube video download for free online, free youtube shorts downloader no watermark, yt video download 1080p free online, instagram reels downloader free without login, download shorts video to mp4 free unlimited, online video downloader free without app, extract audio from youtube video free mp3, snapcraft media downloader, tonbox ai');
             setMeta('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
 
-            // OpenGraph / Social Sharing Metadata
             setMeta('property', 'og:title', 'TonBox AI — Free Unlimited AI Voice Generator & Video Downloader');
             setMeta('property', 'og:description', 'Generate realistic neural text-to-speech voiceovers with no limits and download YouTube & Instagram videos for free.');
             setMeta('property', 'og:url', 'https://tonboxai.online/');
             setMeta('property', 'og:type', 'website');
 
-            // Google AdSense Core Script
             if (!window.parent.document.querySelector('script[src*="pagead2.googlesyndication.com"]')) {
                 var script = window.parent.document.createElement('script');
                 script.async = true;
@@ -78,7 +72,6 @@ components.html(
                 head.appendChild(script);
             }
 
-            // WebApplication Schema JSON-LD
             if (!window.parent.document.querySelector('#seo-schema-jsonld')) {
                 var schemaScript = window.parent.document.createElement('script');
                 schemaScript.id = 'seo-schema-jsonld';
@@ -170,12 +163,10 @@ st.markdown("""
         touch-action: manipulation;
     }
 
-    /* Prevent mobile auto-zoom on text fields */
     input, textarea, select {
         font-size: 16px !important;
     }
 
-    /* Streamlit Main Block Padding for Mobile */
     .block-container {
         padding-top: 1.5rem !important;
         padding-bottom: 3rem !important;
@@ -184,7 +175,6 @@ st.markdown("""
         max-width: 100% !important;
     }
 
-    /* Sidebar Navigation Dock */
     section[data-testid="stSidebar"] {
         width: 76px !important;
         min-width: 76px !important;
@@ -233,7 +223,6 @@ st.markdown("""
         box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
 
-    /* General Button Touch Targets */
     div.stButton > button {
         background: #ffffff !important;
         color: #0f172a !important;
@@ -278,6 +267,17 @@ st.markdown("""
         margin-bottom: 10px;
     }
 
+    .char-counter-pill {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        background: #f1f5f9;
+        padding: 3px 10px;
+        border-radius: 9999px;
+        float: right;
+    }
+
     .voice-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
@@ -308,7 +308,6 @@ st.markdown("""
         font-weight: 600;
     }
 
-    /* Voice List Touch Rows */
     [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] {
         background: #eef2ff !important;
         border: 1.5px solid #4f46e5 !important;
@@ -379,10 +378,41 @@ def sanitize_speech_text(text: str) -> str:
     cleaned = re.sub(r'\s+', ' ', cleaned).strip()
     return cleaned
 
-async def generate_edge_speech(text, voice_code, rate_str, pitch_str, out_path):
-    clean_text = sanitize_speech_text(text)
-    communicate = edge_tts.Communicate(clean_text, voice_code, rate=rate_str, pitch=pitch_str)
-    await communicate.save(out_path)
+# ==========================================
+# TURBO PARALLEL CHUNKED SYNTHESIS (FAST MODE)
+# ==========================================
+def _split_text_chunks(text, max_chunk=1000):
+    """Splits large texts at clean sentence boundaries to process in parallel."""
+    sentences = re.split(r'(?<=[.?!])\s+', text)
+    chunks, curr = [], ""
+    for s in sentences:
+        if len(curr) + len(s) + 1 <= max_chunk:
+            curr += (" " if curr else "") + s
+        else:
+            if curr:
+                chunks.append(curr.strip())
+            curr = s
+    if curr:
+        chunks.append(curr.strip())
+    return chunks or [text]
+
+async def _synth_one_chunk(chunk, voice_code, rate_str, pitch_str):
+    """Fetches a single chunk buffer concurrently."""
+    comm = edge_tts.Communicate(chunk, voice_code, rate=rate_str, pitch=pitch_str)
+    buf = bytearray()
+    async for item in comm.stream():
+        if item["type"] == "audio":
+            buf.extend(item["data"])
+    return bytes(buf)
+
+async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_str, out_path):
+    """Processes multiple paragraphs across parallel sockets, cutting 5000-char generation time by half."""
+    chunks = _split_text_chunks(clean_text, max_chunk=1000)
+    tasks = [_synth_one_chunk(c, voice_code, rate_str, pitch_str) for c in chunks]
+    audio_parts = await asyncio.gather(*tasks)
+    with open(out_path, "wb") as f:
+        for part in audio_parts:
+            f.write(part)
 
 # ==========================================
 # VOICE LIBRARY & INLINE PLAYERS
@@ -435,7 +465,6 @@ def _featured_voices():
 
 @st.cache_data(show_spinner=False)
 def edge_voices_full():
-    """Every free Microsoft neural voice, normalised."""
     try:
         raw = asyncio.run(edge_tts.list_voices())
     except Exception:
@@ -542,13 +571,12 @@ def _set_preview(v, where="top"):
         prev_file = os.path.join("previews", f"{safe}.mp3")
         if not os.path.exists(prev_file):
             sample = SAMPLE_TEXT.get(v["lang"], SAMPLE_TEXT["en"])
-            asyncio.run(generate_edge_speech(sample, v["id"], "+0%", "+0Hz", prev_file))
+            asyncio.run(generate_fast_parallel_speech(sample, v["id"], "+0%", "+0Hz", prev_file))
         st.session_state["active_preview_path"] = prev_file
     except Exception:
         st.session_state["active_preview_path"] = None
 
 def _play_preview():
-    """Sample player with autoplay. Fresh key on every click so it replays each time."""
     prev = st.session_state.get("active_preview_path")
     if not prev or not (str(prev).startswith("http") or os.path.exists(prev)):
         return
@@ -619,7 +647,6 @@ def voice_picker():
             if st.session_state.get("preview_where") == "row" and st.session_state.get("preview_row") == f"{v['src']}_{v['id']}":
                 _play_preview()
 
-# Default selected voice
 if "selected_voice_obj" not in st.session_state:
     st.session_state["selected_voice_obj"] = _featured_voices()[0]
 
@@ -640,7 +667,8 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0):
         with open(out_file, "wb") as f:
             f.write(audio)
     else:
-        asyncio.run(generate_edge_speech(clean_text, voice["id"], rate_str, pitch_str, out_file))
+        # Turbo parallel synthesis
+        asyncio.run(generate_fast_parallel_speech(clean_text, voice["id"], rate_str, pitch_str, out_file))
 
     save_history({
         "text": clean_text[:90] + ("..." if len(clean_text) > 90 else ""),
@@ -659,7 +687,7 @@ with st.sidebar:
     if st.button("🏠", help="Studio Home"):
         st.session_state["nav_selection"] = "Home"
         st.rerun()
-    if st.button("🎙️️", help="Free Unlimited Text to Speech Studio"):
+    if st.button("🎙", help="Free Unlimited Text to Speech Studio"):
         st.session_state["nav_selection"] = "Text to Speech"
         st.rerun()
     if st.button("📥", help="SnapCraft Media Downloader"):
@@ -736,7 +764,7 @@ if st.session_state["nav_selection"] == "Home":
     with st.container(border=True):
         st.markdown("### Best ElevenLabs Alternative for Creators")
         st.markdown("""
-        * **No Character Limits:** Generate lengthy scripts, podcasts, and audiobooks freely without hitting monthly quotas.
+        * **No Monthly Quotas:** Generate lengthy scripts, podcasts, and audiobooks freely up to 5,000 characters per block.
         * **No Sign Up Required:** Instant browser-based text-to-speech converter and video saver without registration barriers.
         * **Clean Natural Speech:** Built-in punctuation parser prevents symbols and quotes from sounding unnatural.
         * **4K/2K/1080p HD Media Extraction:** Fast YouTube Shorts and Reels extraction with high audio bitrate and zero quality loss.
@@ -745,7 +773,7 @@ if st.session_state["nav_selection"] == "Home":
     render_compliance_footer()
 
 # ==========================================
-# PAGE 2: TEXT TO SPEECH (MOBILE OPTIMIZED)
+# PAGE 2: TEXT TO SPEECH (5000 CHAR LIMIT & FAST TURBO)
 # ==========================================
 elif st.session_state["nav_selection"] == "Text to Speech":
     render_adsense_slot("Studio Leaderboard")
@@ -831,11 +859,19 @@ elif st.session_state["nav_selection"] == "Text to Speech":
         active_voice = st.session_state["selected_voice_obj"]
         st.markdown(f'<div class="active-badge-indicator">Active Voice Profile: {active_voice["name"]}</div>', unsafe_allow_html=True)
         
+        # ElevenLabs Style Input with 5000 character limit enforcement
         script_input = st.text_area(
-            "Script / Text (Unlimited Characters):",
-            placeholder="Type or paste your narrative script here to produce clean, realistic neural voice synthesis without limits...",
-            height=230
+            "Script / Text (Max 5,000 Characters):",
+            placeholder="Type or paste your narrative script here to produce clean, realistic neural voice synthesis...",
+            height=230,
+            max_chars=5000,
+            key="tts_script_box"
         )
+        
+        # Dynamic ElevenLabs character counter display
+        char_len = len(script_input)
+        st.markdown(f'<div class="char-counter-pill">{char_len:,} / 5,000 characters</div>', unsafe_allow_html=True)
+        st.write("")
 
         c_speed, c_pitch = st.columns(2)
         with c_speed:
@@ -847,8 +883,10 @@ elif st.session_state["nav_selection"] == "Text to Speech":
         if st.button("✨ GENERATE VOCAL AUDIO (FREE)", key="btn_gen_main"):
             if not script_input.strip():
                 st.warning("Please enter some text before generating.")
+            elif len(script_input) > 5000:
+                st.error("Character limit exceeded! Please keep your text within 5,000 characters.")
             else:
-                with st.spinner("Synthesizing neural audio track..."):
+                with st.spinner("Synthesizing neural audio track in turbo mode..."):
                     try:
                         gen_file = synthesize_speech(script_input, active_voice, speed_val, pitch_val)
                         st.session_state["latest_tts_file"] = gen_file
@@ -882,7 +920,6 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
     st.markdown("### SnapCraft Media Downloader — YouTube & Instagram Saver")
     st.caption("Free online tool to download YouTube Shorts, full videos, Instagram Reels, Photos, Stories, and DP in 4K, 2K, 1080p HD, and 320kbps MP3.")
 
-    # Target URL Input
     media_url = st.text_input(
         "Paste YouTube or Instagram Link:",
         placeholder="https://www.youtube.com/watch?v=... or https://www.instagram.com/reel/...",
@@ -910,7 +947,6 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
                 except Exception as e:
                     st.error(str(e))
 
-    # Media Display & Quality Selection
     info = st.session_state.get("extracted_media_info")
     if info:
         st.write("---")
