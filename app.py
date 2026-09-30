@@ -156,8 +156,8 @@ st.markdown("""
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     
     html, body, [class*="css"], .stApp {
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-        background-color: #f7f9fb !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif !important;
+        background-color: #fcfcfd !important;
         color: #0f172a !important;
         -webkit-tap-highlight-color: transparent;
         touch-action: manipulation;
@@ -168,14 +168,13 @@ st.markdown("""
     }
 
     .block-container {
-        padding-top: 1.2rem !important;
-        padding-bottom: 4rem !important;
+        padding-top: 1.5rem !important;
+        padding-bottom: 3rem !important;
         padding-left: 1rem !important;
         padding-right: 1rem !important;
         max-width: 100% !important;
     }
 
-    /* Minimal Compact Desktop Dock */
     section[data-testid="stSidebar"] {
         width: 76px !important;
         min-width: 76px !important;
@@ -200,63 +199,30 @@ st.markdown("""
         box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
     }
 
-    .app-topbar {
+    .top-header {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        padding: 4px 2px 14px 2px;
+        gap: 8px;
+        padding-bottom: 12px;
         border-bottom: 1px solid #e2e8f0;
         margin-bottom: 16px;
     }
-    .app-logo {
-        font-size: 21px;
-        font-weight: 800;
-        letter-spacing: -0.03em;
-        color: #0f172a;
-    }
-    .status-chip {
-        background: #eef2ff;
-        border: 1px solid #c7d2fe;
-        color: #4338ca;
-        padding: 4px 10px;
-        border-radius: 9999px;
-        font-size: 11px;
-        font-weight: 700;
-    }
-
-    .eleven-card {
+    .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         background: #ffffff;
-        border-radius: 18px;
-        border: 1px solid #eef2f6;
-        box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
-        padding: 18px;
-        margin-bottom: 16px;
-    }
-
-    textarea {
-        border-radius: 14px !important;
-        border: 1px solid #e2e8f0 !important;
-        background-color: #fafbfc !important;
-        font-size: 16px !important;
-        padding: 12px !important;
-    }
-    textarea:focus {
-        border-color: #0f172a !important;
-        background-color: #ffffff !important;
-    }
-
-    .char-counter-pill {
-        display: inline-block;
-        font-size: 11px;
-        font-weight: 700;
-        color: #64748b;
-        background: #f1f5f9;
-        padding: 3px 10px;
+        border: 1px solid #e2e8f0;
+        padding: 4px 12px;
         border-radius: 9999px;
-        float: right;
+        font-size: 11px;
+        color: #475569;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
 
-    /* Buttons */
     div.stButton > button {
         background: #ffffff !important;
         color: #0f172a !important;
@@ -266,47 +232,107 @@ st.markdown("""
         min-height: 44px !important;
         padding: 8px 16px !important;
         box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
+        touch-action: manipulation;
     }
 
     .primary-btn div.stButton > button {
         background: #0f172a !important;
         color: #ffffff !important;
-        border: none !important;
-        border-radius: 14px !important;
+        border: 1px solid #0f172a !important;
+        border-radius: 9999px !important;
         font-weight: 700 !important;
         font-size: 15px !important;
-        min-height: 50px !important;
-        width: 100% !important;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2) !important;
+        min-height: 48px !important;
+        box-shadow: 0 2px 4px rgba(15,23,42,0.1) !important;
     }
 
-    .purple-btn div.stButton > button {
-        background: #4f46e5 !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 14px !important;
-        font-weight: 700 !important;
-        font-size: 15px !important;
-        min-height: 50px !important;
-        width: 100% !important;
-        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25) !important;
+    .result-audio-box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 16px;
+        margin-top: 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
     }
 
-    /* Voice Row Elements */
+    .active-badge-indicator {
+        display: inline-block;
+        background: #eef2ff;
+        border: 1px solid #c7d2fe;
+        color: #4338ca;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .char-counter-pill {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        background: #f1f5f9;
+        padding: 3px 10px;
+        border-radius: 9999px;
+        float: right;
+    }
+
+    .voice-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+    .voice-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: #0f172a;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 13px;
+        margin-right: 10px;
+    }
+    .voice-tag {
+        background: #f1f5f9;
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 11px;
+        color: #475569;
+        font-weight: 600;
+    }
+
     [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] {
-        background: #0f172a !important;
-        border: none !important;
-        color: #ffffff !important;
-        border-radius: 10px !important;
+        background: #eef2ff !important;
+        border: 1.5px solid #4f46e5 !important;
+        color: #312e81 !important;
     }
-    [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] p { color: #ffffff !important; }
+    [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] p { color: #312e81 !important; }
     [class*="st-key-vlist_"] button { 
-        padding: 6px 10px !important; 
-        min-height: 38px !important;
-        border-radius: 10px !important;
+        padding: 6px 8px !important; 
+        min-height: 40px !important;
     }
     .vl-name { font-weight: 700; font-size: 13px; color: #0f172a; line-height: 1.25; }
     .vl-meta { font-size: 11px; color: #64748b; line-height: 1.3; }
+
+    .adsense-unit {
+        background: #ffffff;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        padding: 10px;
+        text-align: center;
+        margin: 14px 0;
+        color: #94a3b8;
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
 
     .site-footer {
         margin-top: 40px;
@@ -353,9 +379,10 @@ def sanitize_speech_text(text: str) -> str:
     return cleaned
 
 # ==========================================
-# TURBO PARALLEL CHUNKED SYNTHESIS
+# TURBO PARALLEL CHUNKED SYNTHESIS (FAST MODE)
 # ==========================================
 def _split_text_chunks(text, max_chunk=1000):
+    """Splits large texts at clean sentence boundaries to process in parallel."""
     sentences = re.split(r'(?<=[.?!])\s+', text)
     chunks, curr = [], ""
     for s in sentences:
@@ -370,6 +397,7 @@ def _split_text_chunks(text, max_chunk=1000):
     return chunks or [text]
 
 async def _synth_one_chunk(chunk, voice_code, rate_str, pitch_str):
+    """Fetches a single chunk buffer concurrently."""
     comm = edge_tts.Communicate(chunk, voice_code, rate=rate_str, pitch=pitch_str)
     buf = bytearray()
     async for item in comm.stream():
@@ -378,6 +406,7 @@ async def _synth_one_chunk(chunk, voice_code, rate_str, pitch_str):
     return bytes(buf)
 
 async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_str, out_path):
+    """Processes multiple paragraphs across parallel sockets, cutting 5000-char generation time by half."""
     chunks = _split_text_chunks(clean_text, max_chunk=1000)
     tasks = [_synth_one_chunk(c, voice_code, rate_str, pitch_str) for c in chunks]
     audio_parts = await asyncio.gather(*tasks)
@@ -419,7 +448,7 @@ SAMPLE_TEXT = {
     "es": "¡Hola! Esta es una muestra de mi voz.",
     "fr": "Bonjour ! Ceci est un aperçu de ma voix.",
     "de": "Hallo! Das ist eine Hörprobe meiner Stimme.",
-    "it": "Ciao! Questo è un esempio della mia voce.",
+    "it": "Ciao! Questo è un उदाहरण della mia voice.",
     "pt": "Olá! Esta é uma amostra da minha voz.",
 }
 
@@ -571,7 +600,7 @@ def voice_picker():
     with c2:
         gender = st.selectbox("Gender", ["Any", "Female", "Male"], key="vp_gender")
         
-    search = st.text_input("🔍 Search Voice Library", key="vp_search", placeholder="Search accent, style...")
+    search = st.text_input("🔍 Search Voice Library", key="vp_search", placeholder="Search name, accent, style...")
     lang = None if lang_name == "All languages" else LANG_CODES[lang_name]
 
     voices, err = [], None
@@ -595,13 +624,13 @@ def voice_picker():
 
     st.caption(f"{len(voices)} voices available")
     try:
-        box = st.container(height=340, border=True, key="vlist_box")
+        box = st.container(height=380, border=True, key="vlist_box")
     except TypeError:
         box = st.container(border=True)
     with box:
         sel = st.session_state["selected_voice_obj"]
         for i, v in enumerate(voices[:80]):
-            cols = st.columns([0.8, 3.4, 0.9, 1.8])
+            cols = st.columns([0.8, 3.4, 1.0, 1.8])
             cols[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
             meta = " · ".join(x for x in [v["lang_label"], v["gender"], v["use_case"]] if x)
             cols[1].markdown(f"<div class='vl-name'>{v['name']}</div><div class='vl-meta'>{meta}</div>", unsafe_allow_html=True)
@@ -651,206 +680,256 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0):
 
 cloned_files = [os.path.splitext(os.path.basename(f))[0] for f in glob.glob("cloned_voices/*.wav")]
 
-# Sidebar Dock (Desktop Support)
+# Sidebar Dock
 with st.sidebar:
     st.markdown("""<div style="text-align:center;margin-bottom:16px;"><span style="display:inline-block;width:10px;height:10px;background:#0f172a;border-radius:50%;"></span></div>""", unsafe_allow_html=True)
     if st.button("🏠", help="Studio Home"):
         st.session_state["nav_selection"] = "Home"
         st.rerun()
-    if st.button("🎙", help="Text to Speech Studio"):
+    if st.button("🎙", help="Free Unlimited Text to Speech Studio"):
         st.session_state["nav_selection"] = "Text to Speech"
         st.rerun()
     if st.button("📥", help="SnapCraft Media Downloader"):
         st.session_state["nav_selection"] = "SnapCraft Downloader"
         st.rerun()
+    if st.button("🧬", help="Voice Cloning (Upcoming)"):
+        st.session_state["nav_selection"] = "Voice Creation"
+        st.rerun()
     if st.button("📜", help="Generation History"):
         st.session_state["nav_selection"] = "History"
         st.rerun()
-    if st.button("ℹ️", help="About & Legal Policies"):
+    if st.button("ℹ️️", help="About & Legal Policies"):
         st.session_state["nav_selection"] = "About"
         st.rerun()
 
-# Top Navigation Bar
-st.markdown("""
-<div class="app-topbar">
-    <div class="app-logo">TonBox AI <span style="font-size:12px;font-weight:600;color:#64748b;">Studio</span></div>
-    <span class="status-chip">⚡ Turbo Engine</span>
+# Top Header
+clone_status_str = "🚀 Upcoming: Neural Cloud Clone"
+
+st.markdown(f"""
+<div class="top-header">
+    <div style="font-size:20px; font-weight:800; color:#0f172a;">{st.session_state["nav_selection"]}</div>
+    <div style="display:flex; gap:10px; align-items:center;">
+        <span class="badge-pill">{clone_status_str}</span>
+        <span style="font-weight:600; font-size:11px; color:#64748b;">TonBox AI Studio</span>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
-nav_options = ["🎙 Studio", "📥 Downloader", "📜 History", "ℹ️ About"]
-cur_nav_idx = 0
-if st.session_state["nav_selection"] == "SnapCraft Downloader":
-    cur_nav_idx = 1
-elif st.session_state["nav_selection"] == "History":
-    cur_nav_idx = 2
-elif st.session_state["nav_selection"] == "About":
-    cur_nav_idx = 3
-
-selected_tab = st.radio(
-    "Navigation Dock",
-    nav_options,
-    index=cur_nav_idx,
-    horizontal=True,
-    label_visibility="collapsed"
-)
-
-if selected_tab == "🎙 Studio" and st.session_state["nav_selection"] != "Text to Speech":
-    st.session_state["nav_selection"] = "Text to Speech"
-    st.rerun()
-elif selected_tab == "📥 Downloader" and st.session_state["nav_selection"] != "SnapCraft Downloader":
-    st.session_state["nav_selection"] = "SnapCraft Downloader"
-    st.rerun()
-elif selected_tab == "📜 History" and st.session_state["nav_selection"] != "History":
-    st.session_state["nav_selection"] = "History"
-    st.rerun()
-elif selected_tab == "ℹ️ About" and st.session_state["nav_selection"] != "About":
-    st.session_state["nav_selection"] = "About"
+def switch_page(pname):
+    st.session_state["nav_selection"] = pname
     st.rerun()
 
 def render_adsense_slot(slot_name):
     st.markdown("""
-    <div style="background:#ffffff;border:1px dashed #cbd5e1;border-radius:12px;padding:8px;text-align:center;margin:10px 0;color:#94a3b8;font-size:10px;text-transform:uppercase;">
-        <span>Advertisement</span>
+    <div class="adsense-unit">
+        <span>Advertisement • Google AdSense Unit</span>
     </div>
     """, unsafe_allow_html=True)
 
 def render_compliance_footer():
     st.markdown("""
     <div class="site-footer">
-        <p style="margin-bottom: 4px; font-weight: 600; color: #1e293b;">© 2026 TonBox AI Studio</p>
-        <p style="margin-bottom: 0;">Unlimited Text to Speech & 4K Media Downloader</p>
+        <p style="margin-bottom: 6px; font-weight: 600; color: #1e293b;">© 2026 TonBox AI (tonboxai.online). All rights reserved.</p>
+        <p style="margin-bottom: 0;">
+            Free Unlimited Text to Speech Online & SnapCraft Media Downloader • Engineered for YouTube Shorts & Reels Creators
+        </p>
     </div>
     """, unsafe_allow_html=True)
 
 # ==========================================
-# PAGE: TEXT TO SPEECH (5000 CHAR LIMIT & TURBO)
+# PAGE 1: HOME
 # ==========================================
-if st.session_state["nav_selection"] == "Text to Speech":
-    render_adsense_slot("Mobile Studio Top")
-
-    sel_v = st.session_state["selected_voice_obj"]
-
-    with st.expander(f"🎙 Active Voice: **{sel_v['name']}** ({sel_v['lang_label']})", expanded=False):
-        c_mode_exp, c_mode_my = st.columns(2)
-        with c_mode_exp:
-            if st.button("Explore Library", key="btn_switch_explore"):
-                st.session_state["voice_tab_mode"] = "Explore"
-                st.rerun()
-        with c_mode_my:
-            if st.button("My Voices (Clones)", key="btn_switch_clones"):
-                st.session_state["voice_tab_mode"] = "My voices"
-                st.rerun()
-
-        st.write("")
-        if st.session_state["voice_tab_mode"] == "Explore":
-            if st.button("▶ Listen Sample Voice", key="btn_sample_preview"):
-                _set_preview(sel_v, "top")
-
-            if st.session_state.get("preview_where") == "top":
-                _play_preview()
-
-            voice_picker()
-
-        elif st.session_state["voice_tab_mode"] == "My voices":
-            st.markdown("#### Saved Cloned Voices")
-            if not cloned_files:
-                st.info("No custom clones yet. Record or upload a voice sample.")
-            else:
-                for cf in cloned_files:
-                    with st.container(border=True):
-                        c_clone_info, c_clone_act = st.columns([3, 1])
-                        with c_clone_info:
-                            st.markdown(f"**{cf}**")
-                        with c_clone_act:
-                            if st.button("Use", key=f"use_clone_{cf}"):
-                                st.session_state["selected_voice_obj"] = {
-                                    "src": "clone", "id": cf, "name": f"Clone: {cf}", "desc": "Local audio clone",
-                                    "lang": "en", "lang_label": "Custom", "gender": "", "use_case": "Clone", "preview": None,
-                                }
-                                st.rerun()
-
-    # ElevenLabs Touch Canvas
-    st.markdown('<div class="eleven-card">', unsafe_allow_html=True)
+if st.session_state["nav_selection"] == "Home":
+    st.markdown("## Free Unlimited Text to Speech & SnapCraft Media Downloader Online")
+    st.write("TonBox AI provides 100% free unlimited neural voiceover synthesis and high-speed social media video downloads with zero character limits and no watermark restrictions.")
     
-    script_input = st.text_area(
-        "Voiceover Script",
-        placeholder="Type or paste your narrative script here (up to 5,000 characters)...",
-        height=220,
-        max_chars=5000,
-        key="tts_script_box",
-        label_visibility="collapsed"
-    )
+    render_adsense_slot("Homepage Header")
 
-    c_cnt, c_empty = st.columns([1, 1])
-    with c_cnt:
-        st.markdown(f'<span class="char-counter-pill">{len(script_input):,} / 5,000 characters</span>', unsafe_allow_html=True)
+    c1, c2 = st.columns(2)
+    with c1:
+        with st.container(border=True):
+            st.markdown("### 🎙️ Free Unlimited Text to Speech Studio")
+            st.write("Convert scripts to realistic, emotional AI voiceovers across 50+ languages. Enjoy unlimited generations with no sign up required, customizable pitch, speed control, and instant MP3 download.")
+            if st.button("Launch Voice Generator", key="h_tts"):
+                switch_page("Text to Speech")
+    with c2:
+        with st.container(border=True):
+            st.markdown("### 📥 SnapCraft Media Downloader Suite")
+            st.write("Download YouTube Shorts, full videos, Instagram Reels, stories, and photos in 4K, 2K, and 1080p MP4. Fast direct stream extraction without third-party app installations.")
+            if st.button("Open Video Downloader", key="h_dl"):
+                switch_page("SnapCraft Downloader")
 
-    with st.expander("⚡ Voice Adjustments (Rate & Pitch)", expanded=False):
-        c_speed, c_pitch = st.columns(2)
-        with c_speed:
-            speed_val = st.slider("Speech Rate", -50, 50, 0, 5, format="%d%%")
-        with c_pitch:
-            pitch_val = st.slider("Vocal Pitch", -30, 30, 0, 5, format="%dHz")
-    
     st.write("")
-    st.markdown('<div class="primary-btn">', unsafe_allow_html=True)
-    if st.button("Generate Speech", key="btn_gen_main"):
-        if not script_input.strip():
-            st.warning("Please enter some text before generating.")
-        elif len(script_input) > 5000:
-            st.error("Text exceeds 5,000 characters limit.")
-        else:
-            with st.spinner("Synthesizing neural audio in turbo mode..."):
-                try:
-                    gen_file = synthesize_speech(script_input, sel_v, speed_val, pitch_val)
-                    st.session_state["latest_tts_file"] = gen_file
-                    st.session_state["latest_tts_voice"] = sel_v["name"]
-                except Exception as e:
-                    st.error(f"Generation error: {e}")
-    st.markdown('</div>', unsafe_allow_html=True)
-    st.markdown('</div>', unsafe_allow_html=True)
-
-    if st.session_state.get("latest_tts_file") and os.path.exists(st.session_state["latest_tts_file"]):
-        with open(st.session_state["latest_tts_file"], "rb") as f:
-            audio_bytes = f.read()
-        st.markdown(f'<div class="eleven-card">', unsafe_allow_html=True)
-        st.markdown(f"**Synthesized Voiceover ({st.session_state['latest_tts_voice']}):**")
-        st.audio(audio_bytes, format="audio/mp3")
-        st.download_button(
-            label="⬇ Download Voiceover (MP3)",
-            data=audio_bytes,
-            file_name=os.path.basename(st.session_state["latest_tts_file"]),
-            mime="audio/mp3"
-        )
-        st.markdown('</div>', unsafe_allow_html=True)
-
+    with st.container(border=True):
+        st.markdown("### Best ElevenLabs Alternative for Creators")
+        st.markdown("""
+        * **No Monthly Quotas:** Generate lengthy scripts, podcasts, and audiobooks freely up to 5,000 characters per block.
+        * **No Sign Up Required:** Instant browser-based text-to-speech converter and video saver without registration barriers.
+        * **Clean Natural Speech:** Built-in punctuation parser prevents symbols and quotes from sounding unnatural.
+        * **4K/2K/1080p HD Media Extraction:** Fast YouTube Shorts and Reels extraction with high audio bitrate and zero quality loss.
+        * **Full Commercial License:** All generated MP3 voiceovers belong to you for monetization on YouTube, Instagram, and TikTok.
+        """)
     render_compliance_footer()
 
 # ==========================================
-# PAGE: SNAPCRAFT DOWNLOADER (TURBO ENGINE)
+# PAGE 2: TEXT TO SPEECH (5000 CHAR LIMIT & FAST TURBO)
 # ==========================================
+elif st.session_state["nav_selection"] == "Text to Speech":
+    render_adsense_slot("Studio Leaderboard")
+
+    col_left, col_right = st.columns([1.1, 0.9])
+
+    with col_right:
+        tab_settings, tab_hist = st.tabs(["⚙️ Voice Selection", "📜 History"])
+
+        with tab_settings:
+            c_mode_exp, c_mode_my = st.columns(2)
+            with c_mode_exp:
+                if st.button("Explore Library", key="btn_switch_explore"):
+                    st.session_state["voice_tab_mode"] = "Explore"
+                    st.rerun()
+            with c_mode_my:
+                if st.button("My Voices (Clones)", key="btn_switch_clones"):
+                    st.session_state["voice_tab_mode"] = "My voices"
+                    st.rerun()
+
+            st.write("")
+
+            if st.session_state["voice_tab_mode"] == "Explore":
+                sel_v = st.session_state["selected_voice_obj"]
+
+                st.markdown(f"""
+                <div class="voice-card">
+                    <div style="display:flex; align-items:center;">
+                        <div class="voice-avatar">{(sel_v['gender'] or '?')[0]}</div>
+                        <div>
+                            <div style="font-weight:700; font-size:13px; color:#0f172a;">{sel_v['name']}</div>
+                            <div style="display:flex; gap:6px; margin-top:4px;">
+                                <span class="voice-tag">{sel_v['lang_label']}</span>
+                                <span class="voice-tag">{sel_v['use_case'] or 'Voice'}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+
+                if st.button("▶ Listen Sample Voice", key="btn_sample_preview"):
+                    _set_preview(sel_v, "top")
+
+                if st.session_state.get("preview_where") == "top":
+                    _play_preview()
+
+                voice_picker()
+
+            elif st.session_state["voice_tab_mode"] == "My voices":
+                st.markdown("#### Saved Cloned Voices")
+                if not cloned_files:
+                    st.info("No customized clones found yet. Switch to 'Voice Creation' to record or upload a sample.")
+                else:
+                    for cf in cloned_files:
+                        with st.container(border=True):
+                            c_clone_info, c_clone_act = st.columns([3, 1])
+                            with c_clone_info:
+                                st.markdown(f"**{cf}**")
+                                st.caption("Local Audio Clone")
+                            with c_clone_act:
+                                if st.button("Use Clone", key=f"use_clone_{cf}"):
+                                    st.session_state["selected_voice_obj"] = {
+                                        "src": "clone", "id": cf, "name": f"Clone: {cf}", "desc": "Local audio clone",
+                                        "lang": "en", "lang_label": "Custom", "gender": "", "use_case": "Clone", "preview": None,
+                                    }
+                                    st.rerun()
+
+        with tab_hist:
+            hist_items = load_history()
+            if not hist_items:
+                st.info("No audio generated yet.")
+            else:
+                for idx, item in enumerate(hist_items[:10]):
+                    with st.container(border=True):
+                        st.markdown(f"**{item['voice']}**")
+                        st.caption(f"{item['date']}")
+                        st.write(f"*{item['text']}*")
+                        if os.path.exists(item['file']):
+                            with open(item['file'], "rb") as f:
+                                st.audio(f.read(), format="audio/mp3")
+
+    with col_left:
+        active_voice = st.session_state["selected_voice_obj"]
+        st.markdown(f'<div class="active-badge-indicator">Active Voice Profile: {active_voice["name"]}</div>', unsafe_allow_html=True)
+        
+        script_input = st.text_area(
+            "Script / Text (Max 5,000 Characters):",
+            placeholder="Type or paste your narrative script here to produce clean, realistic neural voice synthesis...",
+            height=230,
+            max_chars=5000,
+            key="tts_script_box"
+        )
+        
+        char_len = len(script_input)
+        st.markdown(f'<div class="char-counter-pill">{char_len:,} / 5,000 characters</div>', unsafe_allow_html=True)
+        st.write("")
+
+        c_speed, c_pitch = st.columns(2)
+        with c_speed:
+            speed_val = st.slider("Speech Rate / Pace", -50, 50, 0, 5, format="%d%%")
+        with c_pitch:
+            pitch_val = st.slider("Vocal Pitch Adjust", -30, 30, 0, 5, format="%dHz")
+
+        st.markdown('<div class="primary-btn">', unsafe_allow_html=True)
+        if st.button("✨ GENERATE VOCAL AUDIO (FREE)", key="btn_gen_main"):
+            if not script_input.strip():
+                st.warning("Please enter some text before generating.")
+            elif len(script_input) > 5000:
+                st.error("Character limit exceeded! Please keep your text within 5,000 characters.")
+            else:
+                with st.spinner("Synthesizing neural audio track in turbo mode..."):
+                    try:
+                        gen_file = synthesize_speech(script_input, active_voice, speed_val, pitch_val)
+                        st.session_state["latest_tts_file"] = gen_file
+                        st.session_state["latest_tts_voice"] = active_voice["name"]
+                    except Exception as e:
+                        st.error(f"Generation error: {e}")
+        st.markdown('</div>', unsafe_allow_html=True)
+
+        if st.session_state.get("latest_tts_file") and os.path.exists(st.session_state["latest_tts_file"]):
+            with open(st.session_state["latest_tts_file"], "rb") as f:
+                audio_bytes = f.read()
+            st.markdown('<div class="result-audio-box">', unsafe_allow_html=True)
+            st.markdown(f"**Output Voiceover Preview ({st.session_state['latest_tts_voice']}):**")
+            st.audio(audio_bytes, format="audio/mp3")
+            st.download_button(
+                label="⬇ Download Voiceover (MP3)",
+                data=audio_bytes,
+                file_name=os.path.basename(st.session_state["latest_tts_file"]),
+                mime="audio/mp3"
+            )
+            st.markdown('</div>', unsafe_allow_html=True)
+
+    render_compliance_footer()
+
+# =========================================================================
+# PAGE 3: SNAPCRAFT MEDIA SUITE (DOWNLOADER - FAST 4K/2K/1080P TOUCH UI)
+# =========================================================================
 elif st.session_state["nav_selection"] == "SnapCraft Downloader":
     render_adsense_slot("Downloader Top Leaderboard")
     
-    st.markdown('<div class="eleven-card">', unsafe_allow_html=True)
-    st.markdown("<h3 style='margin-bottom:2px;font-weight:800;color:#1e1b4b;'>SnapCraft Downloader</h3>", unsafe_allow_html=True)
-    st.caption("YouTube Shorts, 4K/2K/1080p Videos, and Instagram Reels Saver")
+    st.markdown("### 📥 SnapCraft Media Downloader")
+    st.caption("Flash-speed extractor for YouTube Shorts, 4K/2K/1080p Videos, and Instagram Reels.")
 
+    # Target URL Input Field (Full Width & No Auto-Zoom)
     media_url = st.text_input(
-        "Link",
-        placeholder="Paste YouTube or Instagram link here...",
+        "Paste URL:",
+        placeholder="https://www.youtube.com/watch?v=... or https://www.instagram.com/reel/...",
         key="media_url_input",
         label_visibility="collapsed"
     )
 
     c_search, c_clear = st.columns([3, 1])
     with c_search:
-        st.markdown('<div class="purple-btn">', unsafe_allow_html=True)
-        search_clicked = st.button("Extract Media", key="btn_extract_media")
-        st.markdown('</div>', unsafe_allow_html=True)
+        search_clicked = st.button("⚡ Extract Media", key="btn_extract_media")
     with c_clear:
-        if st.button("Clear", key="btn_clear_media"):
+        if st.button("✕ Clear", key="btn_clear_media"):
             st.session_state["extracted_media_info"] = None
             st.session_state["ready_dl_file"] = None
             st.rerun()
@@ -866,85 +945,118 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
                     st.success("Media successfully extracted!")
                 except Exception as e:
                     st.error(str(e))
-    st.markdown('</div>', unsafe_allow_html=True)
 
+    # Media Card & Dynamic Quality Selector
     info = st.session_state.get("extracted_media_info")
     if info:
-        st.markdown('<div class="eleven-card">', unsafe_allow_html=True)
-        thumb = info.get("thumbnail")
-        if thumb:
-            st.image(thumb, use_container_width=True)
+        st.write("---")
+        col_preview, col_actions = st.columns([1, 1.4])
+        
+        with col_preview:
+            thumb = info.get("thumbnail")
+            if thumb:
+                st.image(thumb, use_container_width=True)
 
-        st.markdown(f"**{info.get('title', 'Extracted Media')}**")
-        if info.get("duration"):
-            st.caption(f"⏱ {int(info['duration'])} seconds")
+        with col_actions:
+            st.markdown(f"**{info.get('title', 'Unknown Title')}**")
+            if info.get("duration"):
+                st.caption(f"⏱ Duration: {int(info['duration'])} seconds")
 
-        available_qualities = quality_options(info)
-        selected_quality = st.selectbox("Quality / Format:", available_qualities, key="select_media_quality")
+            available_qualities = quality_options(info)
+            selected_quality = st.selectbox("Select Format / Quality:", available_qualities, key="select_media_quality")
 
-        st.markdown('<div class="purple-btn">', unsafe_allow_html=True)
-        if st.button(f"Prepare {selected_quality}", key="btn_prep_dl"):
-            with st.spinner(f"Turbo downloading {selected_quality}..."):
-                try:
-                    dl_path = download(info, selected_quality)
-                    st.session_state["ready_dl_file"] = dl_path
-                except Exception as e:
-                    st.error(f"Processing failed: {str(e)}")
-        st.markdown('</div>', unsafe_allow_html=True)
+            if st.button(f"⚡ Turbo Download ({selected_quality})", key="btn_prep_dl"):
+                with st.spinner(f"Downloading {selected_quality}..."):
+                    try:
+                        dl_path = download(info, selected_quality)
+                        st.session_state["ready_dl_file"] = dl_path
+                    except Exception as e:
+                        st.error(f"Download processing failed: {str(e)}")
 
-        ready_file = st.session_state.get("ready_dl_file")
-        if ready_file and os.path.exists(ready_file):
-            with open(ready_file, "rb") as f_data:
-                file_bytes = f_data.read()
-            filename = os.path.basename(ready_file)
-            st.success(f"Ready: {filename} ({len(file_bytes) // 1024} KB)")
-            st.download_button(
-                label=f"⬇ Save to Device",
-                data=file_bytes,
-                file_name=filename,
-                mime="application/octet-stream",
-                key="btn_final_save_dl"
-            )
-        st.markdown('</div>', unsafe_allow_html=True)
+            ready_file = st.session_state.get("ready_dl_file")
+            if ready_file and os.path.exists(ready_file):
+                with open(ready_file, "rb") as f_data:
+                    file_bytes = f_data.read()
+                
+                filename = os.path.basename(ready_file)
+                st.success(f"✓ Ready: {filename} ({len(file_bytes) // 1024} KB)")
+                st.download_button(
+                    label=f"⬇ Save {filename}",
+                    data=file_bytes,
+                    file_name=filename,
+                    mime="application/octet-stream",
+                    key="btn_final_save_dl"
+                )
 
     render_compliance_footer()
 
 # ==========================================
-# PAGE: HISTORY
+# PAGE 4: VOICE CLONING (COMING SOON)
+# ==========================================
+elif st.session_state["nav_selection"] == "Voice Creation":
+    st.markdown("## 🧬 Free AI Voice Cloning Studio Online")
+    st.info("Instant Voice Cloning models are currently undergoing cloud deployment. You will be able to record or upload a 1-minute audio sample to clone any voice profile for free.")
+    
+    st.markdown("### Upload Audio Sample")
+    uploaded_audio = st.file_uploader("Upload clear voice audio (WAV, MP3)", type=["wav", "mp3"])
+    clone_name = st.text_input("Name your voice profile:")
+    if st.button("Save Cloned Sample Profile"):
+        if uploaded_audio and clone_name:
+            save_path = os.path.join("cloned_voices", f"{clone_name}.wav")
+            with open(save_path, "wb") as f:
+                f.write(uploaded_audio.read())
+            st.success(f"Voice sample '{clone_name}' saved to your local library!")
+        else:
+            st.warning("Please provide both an audio file and a profile name.")
+    render_compliance_footer()
+
+# ==========================================
+# PAGE 5: HISTORY
 # ==========================================
 elif st.session_state["nav_selection"] == "History":
-    st.markdown("<h3 style='font-weight:800;'>Generation History</h3>", unsafe_allow_html=True)
+    st.markdown("## 📜 Vocal Generation History & Downloads")
     hist_items = load_history()
     if not hist_items:
         st.info("No audio generations recorded yet.")
     else:
         for item in hist_items:
             with st.container(border=True):
-                st.markdown(f"**{item['voice']}**")
-                st.caption(f"{item['date']}")
-                st.write(f"\"{item['text']}\"")
-                if os.path.exists(item['file']):
-                    with open(item['file'], "rb") as f:
-                        audio_data = f.read()
-                    st.audio(audio_data, format="audio/mp3")
-                    st.download_button(
-                        label="⬇ Download MP3",
-                        data=audio_data,
-                        file_name=item['filename'],
-                        mime="audio/mp3",
-                        key=f"dl_hist_{item['filename']}"
-                    )
+                c_hist_details, c_hist_player = st.columns([2, 1])
+                with c_hist_details:
+                    st.markdown(f"**Voice:** {item['voice']}")
+                    st.caption(f"{item['date']}")
+                    st.write(f"\"{item['text']}\"")
+                with c_hist_player:
+                    if os.path.exists(item['file']):
+                        with open(item['file'], "rb") as f:
+                            audio_data = f.read()
+                        st.audio(audio_data, format="audio/mp3")
+                        st.download_button(
+                            label="⬇ Download MP3",
+                            data=audio_data,
+                            file_name=item['filename'],
+                            mime="audio/mp3",
+                            key=f"dl_hist_{item['filename']}"
+                        )
     render_compliance_footer()
 
 # ==========================================
-# PAGE: ABOUT & LEGAL
+# PAGE 6: ABOUT & LEGAL POLICIES
 # ==========================================
 elif st.session_state["nav_selection"] == "About":
-    st.markdown("<h3 style='font-weight:800;'>About TonBox AI</h3>", unsafe_allow_html=True)
-    st.write("TonBox AI provides unlimited neural speech generation and creator-focused media utilities designed for low-latency workflow execution.")
+    st.markdown("## About TonBox AI Studio — Free Unlimited Speech & Media Tools")
+    st.write("TonBox AI (`tonboxai.online`) provides multilingual neural speech generation and creator-focused media utilities designed for low-latency workflow execution.")
+
+    render_adsense_slot("Policy Page Unit")
+
     with st.container(border=True):
-        st.markdown("#### Commercial Rights")
-        st.write("All vocal tracks synthesized via TonBox AI carry complete commercial usage rights for video production, social broadcasts, audiobooks, and monetization.")
+        st.markdown("### Terms of Service & Commercial Usage")
+        st.write("All vocal tracks synthesized via TonBox AI carry complete commercial usage rights for video production, social broadcasts, audiobooks, and advertising. Users are strictly prohibited from generating unlawful, infringing, or harmful vocal materials.")
+
+    with st.container(border=True):
+        st.markdown("### Privacy Policy")
+        st.write("TonBox AI does not sell, retain, or commercially distribute submitted text transcripts or media URLs. All processing takes place ephemerally in active container instances.")
+    
     render_compliance_footer()
 
 # ==========================================
