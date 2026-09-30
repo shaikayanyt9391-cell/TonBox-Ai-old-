@@ -1,4 +1,3 @@
-"""SnapCraft core: Aggressive single-pass TV client extractor to bypass 360p locks and timeouts."""
 import os
 import re
 import copy
@@ -36,7 +35,7 @@ def _opts(fast=False, **extra):
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
-        "socket_timeout": 7 if fast else 30,  # 7-second strict timeout, no 70-second hanging
+        "socket_timeout": 7 if fast else 30,  # 7-second strict timeout to prevent hanging
         "retries": 0 if fast else 3,
         # Force 'tv' then 'web'. Bypasses 'android' which locks datacenter IPs to 360p.
         "extractor_args": {"youtube": {"player_client": ["tv", "web"]}},
