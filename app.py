@@ -106,11 +106,6 @@ components.html(
     width=0,
 )
 
-query_params = st.query_params
-if query_params.get("raw") == "ads.txt":
-    st.text("google.com, pub-9661156632839522, DIRECT, f08c47fec0942fa0")
-    st.stop()
-
 # ==========================================
 # 1. CORE CONFIG & DIRECTORIES
 # ==========================================
@@ -777,7 +772,7 @@ def render_compliance_footer():
 # ==========================================
 if st.session_state["nav_selection"] == "Home":
     st.markdown("## Free Unlimited Text to Speech & SnapCraft Media Downloader Online")
-    st.write("TonBox AI provides 100% free unlimited neural voiceover synthesis and high-speed social media video downloads with zero character limits and no watermark restrictions.")
+    st.write("TonBox AI provides free unlimited neural voiceover synthesis and high-speed social media video downloads with zero character limits.")
     
     render_adsense_slot("Homepage Header")
 
@@ -803,7 +798,6 @@ if st.session_state["nav_selection"] == "Home":
         * **No Sign Up Required:** Instant browser-based text-to-speech converter and video saver without registration barriers.
         * **Clean Natural Speech:** Built-in punctuation parser prevents symbols and quotes from sounding unnatural.
         * **4K/2K/1080p HD Media Extraction:** Fast YouTube Shorts and Reels extraction with high audio bitrate and zero quality loss.
-        * **Full Commercial License:** All generated MP3 voiceovers belong to you for monetization on YouTube, Instagram, and TikTok.
         """)
     render_compliance_footer()
 
@@ -1143,8 +1137,8 @@ elif st.session_state["nav_selection"] == "About":
     render_adsense_slot("Policy Page Unit")
 
     with st.container(border=True):
-        st.markdown("### Terms of Service & Commercial Usage")
-        st.write("All vocal tracks synthesized via TonBox AI carry complete commercial usage rights for video production, social broadcasts, audiobooks, and advertising. Users are strictly prohibited from generating unlawful, infringing, or harmful vocal materials.")
+        st.markdown("### Terms of Service & Usage")
+        st.write("All vocal tracks synthesized via TonBox AI are intended for video production, social broadcasts, audiobooks, and general content creation. Users are strictly prohibited from generating unlawful, infringing, or harmful vocal materials.")
 
     with st.container(border=True):
         st.markdown("### Privacy Policy")
@@ -1162,8 +1156,7 @@ st.markdown("""
 
 #### Core Platform Capabilities:
 - **Free Unlimited AI Text to Speech:** Convert long scripts and audiobooks into natural human-like voiceovers with **no character limit**, **no sign-up required**, and zero hidden fees.
-- **Top ElevenLabs Free Alternative:** Produce emotional, lifelike voiceovers using neural voice engines across US, UK, and Indian accents in English, Hindi, and Telugu.
+- **Top ElevenLabs Alternative:** Produce emotional, lifelike voiceovers using neural voice engines across US, UK, and Indian accents in English, Hindi, and Telugu.
 - **High-Speed YouTube Shorts Downloader:** Extract and save YouTube Shorts and full videos to HD 1080p MP4 format instantly.
 - **Instagram Reels & Story Saver:** Download public Instagram Reels, videos, audio tracks, and profile pictures directly in full resolution.
-- **Full Commercial Rights:** Downloaded audio tracks (MP3) and media assets are 100% royalty-free and ready for monetization on YouTube Shorts, TikTok, and Instagram Reels.
 """)
