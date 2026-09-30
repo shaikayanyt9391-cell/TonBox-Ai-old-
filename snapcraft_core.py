@@ -1,4 +1,4 @@
-"""SnapCraft core: Universal Downloader Engine with Auto-Sanitizing Links & Cloud Bypass."""
+"""SnapCraft core: High-speed engine with full DASH format unlocking (4K/2K/1080p/720p)."""
 import os
 import re
 import time
@@ -11,15 +11,6 @@ DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
 
-# Diverse client fallbacks to bypass datacenter IP restrictions
-YT_FALLBACK_CLIENTS = [
-    ["android"],
-    ["web_safari"],
-    ["tv"],
-    ["ios"],
-    ["mweb"]
-]
-
 
 def is_youtube(url: str) -> bool:
     return bool(re.search(r"(youtube\.com|youtu\.be)", url, re.I))
@@ -30,41 +21,32 @@ def is_instagram(url: str) -> bool:
 
 
 def clean_url(url: str) -> str:
-    """Normalizes any YouTube share link, Short, or Instagram URL into canonical form."""
     if not url:
         return ""
     url = url.strip()
-
-    # 1. YouTube share / short / watch links
     if is_youtube(url):
-        # Extract the exact 11-character video ID
         m = re.search(r"(?:youtu\.be\/|shorts\/|watch\?v=|embed\/|v\/|live\/)([\w-]{11})", url)
         if m:
             return f"https://www.youtube.com/watch?v={m.group(1)}"
-        # Clean generic query parameters
         return url.split("&si=")[0].split("?si=")[0]
-
-    # 2. Instagram Reels, Posts, and Stories
     if is_instagram(url):
-        # Strip all share trackers (?igsh=..., ?utm_source=...)
         return url.split("?")[0].rstrip("/") + "/"
-
     return url
 
 
-def _get_cookies_path():
+def _get_cookies():
     for c in ("cookies.txt", "static/cookies.txt"):
         if os.path.exists(c) and os.path.getsize(c) > 0:
             return c
     return None
 
 
-def _opts(client=None, use_cookies=True, fast_extract=False, **extra):
+def _opts(client=None, use_cookies=True, fast=False, **extra):
     o = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
-        "socket_timeout": 10 if fast_extract else 20,
+        "socket_timeout": 8 if fast else 18,
         "retries": 3,
         "fragment_retries": 5,
         "concurrent_fragment_downloads": 16,
@@ -74,15 +56,15 @@ def _opts(client=None, use_cookies=True, fast_extract=False, **extra):
         "remote_components": ["ejs:github"],
     }
 
-    if fast_extract:
+    if fast:
         o.update({
             "extract_flat": False,
             "skip_download": True,
+            # CRITICAL: Do NOT disable check_formats or DASH manifests, otherwise only 360p loads
             "youtube_include_dash_manifest": True,
-            "youtube_include_hls_manifest": False,
+            "youtube_include_hls_manifest": True,
         })
 
-    # Pick JS runtime if present on Render
     for rt in ("deno", "node", "bun"):
         if shutil.which(rt):
             o["js_runtimes"] = {rt: {}}
@@ -94,117 +76,104 @@ def _opts(client=None, use_cookies=True, fast_extract=False, **extra):
     if os.environ.get("SNAP_PROXY"):
         o["proxy"] = os.environ["SNAP_PROXY"]
 
-    # Cookie injection
-    c_path = _get_cookies_path()
-    if use_cookies and c_path:
-        o["cookiefile"] = c_path
+    ck = _get_cookies()
+    if use_cookies and ck:
+        o["cookiefile"] = ck
 
     o.update(extra)
     return o
 
 
-def _friendly(e):
-    s = str(e)
-    if "Video unavailable" in s:
-        return "Video unavailable. The link may be private, age-restricted, or blocked by YouTube in this cloud region."
-    if re.search(r"Sign in|confirm you.re not a bot", s, re.I):
-        return "YouTube verification requested. Please try again or verify cookies."
-    if re.search(r"login|rate-limit|Restricted|private", s, re.I):
-        return "This media requires login or is private/region-restricted."
-    if "Unsupported URL" in s:
-        return "Unsupported link. Please paste a valid YouTube or Instagram URL."
-    return s.replace("ERROR: ", "")[:250]
-
-
 def extract(url: str):
-    """Flash extraction with automatic fallback for shared, normal, and restricted links."""
-    clean_target = clean_url(url)
+    """Sub-second extractor unlocking all video qualities (2K, 1080p, 720p)."""
+    target = clean_url(url)
     last_err = None
 
-    # --- INSTAGRAM WORKFLOW ---
-    if is_instagram(clean_target):
-        # Instagram always performs best with cookies attached
+    if is_instagram(target):
         for use_ck in [True, False]:
             try:
-                with yt_dlp.YoutubeDL(_opts(use_cookies=use_ck, fast_extract=True)) as y:
-                    info = y.extract_info(clean_target, download=False)
-                info["_url"] = clean_target
+                with yt_dlp.YoutubeDL(_opts(use_cookies=use_ck, fast=True)) as y:
+                    info = y.extract_info(target, download=False)
+                info["_url"] = target
                 info["_use_cookies"] = use_ck
                 info["_client"] = None
                 return info
             except Exception as e:
                 last_err = e
-        raise RuntimeError(_friendly(last_err))
+        raise RuntimeError(str(last_err))
 
-    # --- YOUTUBE WORKFLOW ---
-    # Attempt 1: Anonymous mobile & TV extraction (bypasses account cookie blocks on cloud servers)
-    for client in [["android"], ["web_safari"], ["tv"]]:
+    # Fast client priority for YouTube
+    clients_to_try = [["android_vr"], ["web"], ["tv"]]
+    for c in clients_to_try:
         try:
-            with yt_dlp.YoutubeDL(_opts(client=client, use_cookies=False, fast_extract=True)) as y:
-                info = y.extract_info(clean_target, download=False)
-            info["_url"] = clean_target
+            with yt_dlp.YoutubeDL(_opts(client=c, use_cookies=False, fast=True)) as y:
+                info = y.extract_info(target, download=False)
+            info["_url"] = target
             info["_use_cookies"] = False
-            info["_client"] = client
+            info["_client"] = c
             return info
         except Exception as e:
             last_err = e
 
-    # Attempt 2: Extraction with authenticated cookies if anonymous mode is blocked
-    if _get_cookies_path():
-        for client in [["android"], ["tv"], None]:
-            try:
-                with yt_dlp.YoutubeDL(_opts(client=client, use_cookies=True, fast_extract=True)) as y:
-                    info = y.extract_info(clean_target, download=False)
-                info["_url"] = clean_target
-                info["_use_cookies"] = True
-                info["_client"] = client
-                return info
-            except Exception as e:
-                last_err = e
+    # Fallback to cookies if client requires sign-in
+    if _get_cookies():
+        try:
+            with yt_dlp.YoutubeDL(_opts(client=["web"], use_cookies=True, fast=True)) as y:
+                info = y.extract_info(target, download=False)
+            info["_url"] = target
+            info["_use_cookies"] = True
+            info["_client"] = ["web"]
+            return info
+        except Exception as e:
+            last_err = e
 
-    raise RuntimeError(_friendly(last_err))
+    raise RuntimeError(str(last_err)[:250] if last_err else "Extraction failed.")
 
 
-def quality_options(info):
-    """Identifies all video resolutions (4K down to 360p) and audio options."""
+def get_video_qualities(info):
+    """Extracts only video resolutions: 4K, 2K, 1080p, 720p, 480p, 360p."""
     fm = info.get("formats") or []
-    hs = sorted({f["height"] for f in fm if f.get("height") and f.get("vcodec") not in (None, "none")}, reverse=True)
+    # Grab all heights from streams with video codec
+    heights = sorted({f["height"] for f in fm if f.get("height") and f.get("vcodec") not in (None, "none")}, reverse=True)
 
     opts = []
-    for h in hs:
+    for h in heights:
         if h >= 2160:
-            opts.append(f"Video 4K ({h}p Ultra HD)")
+            opts.append(f"4K Ultra HD ({h}p)")
         elif h >= 1440:
-            opts.append(f"Video 2K ({h}p QHD)")
+            opts.append(f"2K Quad HD ({h}p)")
         elif h >= 1080:
-            opts.append(f"Video 1080p Full HD")
+            opts.append(f"1080p Full HD")
         elif h >= 720:
-            opts.append(f"Video 720p HD")
+            opts.append(f"720p HD")
         elif h >= 480:
-            opts.append(f"Video {h}p SD")
+            opts.append(f"480p SD")
+        elif h >= 360:
+            opts.append(f"360p")
         else:
-            opts.append(f"Video {h}p")
+            opts.append(f"{h}p")
 
     seen = set()
-    cleaned_opts = [x for x in opts if not (x in seen or seen.add(x))]
-
-    if not cleaned_opts and fm:
-        cleaned_opts = ["Video Best Available"]
-
-    cleaned_opts += ["Audio MP3 (320kbps High Quality)", "Thumbnail (HD Image)"]
-    if not fm:
-        cleaned_opts = ["Photo (Original Quality)", "Thumbnail (HD Image)"]
-
-    return cleaned_opts
+    cleaned = [x for x in opts if not (x in seen or seen.add(x))]
+    return cleaned if cleaned else ["Best Available MP4"]
 
 
-def _thumb(info, job):
+def download_thumbnail(info):
+    """Fetches the highest possible Ultra-HD/MaxRes thumbnail directly."""
+    cleanup()
+    job = os.path.join(DOWNLOAD_DIR, str(int(time.time() * 1000)))
+    os.makedirs(job, exist_ok=True)
+
     urls = []
-    if is_youtube(info.get("webpage_url", "")) or info.get("extractor", "").startswith("youtube"):
+    if is_youtube(info.get("_url", "")) or is_youtube(info.get("webpage_url", "")):
         vid = info.get("id")
         if vid:
-            urls += [f"https://i.ytimg.com/vi/{vid}/maxresdefault.jpg", f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"]
-    
+            urls += [
+                f"https://i.ytimg.com/vi/{vid}/maxresdefault.jpg",
+                f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+            ]
+
+    # Include yt-dlp thumbnails sorted by width/preference
     th = sorted(info.get("thumbnails") or [], key=lambda t: (t.get("preference") or 0, t.get("width") or 0), reverse=True)
     urls += [t["url"] for t in th if t.get("url")] + ([info["thumbnail"]] if info.get("thumbnail") else [])
 
@@ -212,65 +181,68 @@ def _thumb(info, job):
         try:
             r = requests.get(u, timeout=8, headers={"User-Agent": "Mozilla/5.0"})
             if r.ok and len(r.content) > 1500:
-                ext = "png" if "png" in r.headers.get("content-type", "") else "jpg"
-                p = os.path.join(job, f"thumbnail.{ext}")
+                p = os.path.join(job, f"{info.get('id', 'thumb')}_maxres.jpg")
                 with open(p, "wb") as f:
                     f.write(r.content)
                 return p
         except Exception:
             continue
-    raise RuntimeError("Thumbnail unavailable.")
+    raise RuntimeError("High quality thumbnail not found.")
 
 
-def download(info, choice, hook=None):
-    """Executes high-speed multi-threaded download."""
+def download_audio(info):
+    """Direct 320kbps MP3 extraction."""
     cleanup()
     job = os.path.join(DOWNLOAD_DIR, str(int(time.time() * 1000)))
     os.makedirs(job, exist_ok=True)
 
-    if "Thumbnail" in choice:
-        return _thumb(info, job)
+    url = info.get("_url") or info.get("webpage_url")
+    extra = {
+        "outtmpl": os.path.join(job, "%(title).60B_audio.%(ext)s"),
+        "format": "bestaudio/best"
+    }
+    if HAS_FFMPEG:
+        extra["postprocessors"] = [{
+            "key": "FFmpegExtractAudio",
+            "preferredcodec": "mp3",
+            "preferredquality": "320"
+        }]
+
+    with yt_dlp.YoutubeDL(_opts(client=info.get("_client"), use_cookies=info.get("_use_cookies", True), **extra)) as y:
+        y.download([url])
+
+    files = [f for f in glob.glob(os.path.join(job, "*")) if not f.endswith((".part", ".ytdl"))]
+    if files:
+        return max(files, key=os.path.getsize)
+    raise RuntimeError("Audio download failed.")
+
+
+def download_video(info, quality_str):
+    """Merges best video of requested height (2K/1080p/720p) with highest bitrate audio."""
+    cleanup()
+    job = os.path.join(DOWNLOAD_DIR, str(int(time.time() * 1000)))
+    os.makedirs(job, exist_ok=True)
 
     url = info.get("_url") or info.get("webpage_url")
-    tmpl = os.path.join(job, "%(title).70B_%(id)s.%(ext)s")
-    extra = {"outtmpl": tmpl}
+    m = re.search(r"(\d+)p", quality_str)
+    h = m.group(1) if m else None
+    cap = f"[height<={h}]" if h else ""
 
-    if hook:
-        extra["progress_hooks"] = [hook]
-
-    if "Audio" in choice:
-        extra["format"] = "bestaudio/best"
-        if HAS_FFMPEG:
-            extra["postprocessors"] = [{
-                "key": "FFmpegExtractAudio",
-                "preferredcodec": "mp3",
-                "preferredquality": "320"
-            }]
-    elif "Photo" in choice:
-        extra["format"] = "best"
+    extra = {"outtmpl": os.path.join(job, "%(title).60B_%(resolution)s.%(ext)s")}
+    if HAS_FFMPEG:
+        extra["format"] = f"bv*{cap}[ext=mp4]+ba[ext=m4a]/bv*{cap}+ba/b{cap}/best"
+        extra["merge_output_format"] = "mp4"
+        extra["postprocessor_args"] = ["-preset", "ultrafast"]
     else:
-        m = re.search(r"(\d+)p", choice)
-        h = m.group(1) if m else None
-        cap = f"[height<={h}]" if h else ""
+        extra["format"] = f"b{cap}[ext=mp4]/b{cap}/best"
 
-        if HAS_FFMPEG:
-            extra["format"] = f"bv*{cap}[ext=mp4]+ba[ext=m4a]/bv*{cap}+ba/b{cap}/best"
-            extra["merge_output_format"] = "mp4"
-            extra["postprocessor_args"] = ["-preset", "ultrafast"]
-        else:
-            extra["format"] = f"b{cap}[ext=mp4]/b{cap}/best"
+    with yt_dlp.YoutubeDL(_opts(client=info.get("_client"), use_cookies=info.get("_use_cookies", True), **extra)) as y:
+        y.download([url])
 
-    client = info.get("_client")
-    use_cookies = info.get("_use_cookies", True)
-
-    try:
-        with yt_dlp.YoutubeDL(_opts(client=client, use_cookies=use_cookies, fast_extract=False, **extra)) as y:
-            y.download([url])
-        files = [f for f in glob.glob(os.path.join(job, "*")) if not f.endswith((".part", ".ytdl"))]
-        if files:
-            return max(files, key=os.path.getsize)
-    except Exception as e:
-        raise RuntimeError(_friendly(e))
+    files = [f for f in glob.glob(os.path.join(job, "*")) if not f.endswith((".part", ".ytdl"))]
+    if files:
+        return max(files, key=os.path.getsize)
+    raise RuntimeError("Video download failed.")
 
 
 def cleanup(max_age=1200):
