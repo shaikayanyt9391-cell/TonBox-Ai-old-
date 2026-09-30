@@ -156,8 +156,8 @@ st.markdown("""
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     
     html, body, [class*="css"], .stApp {
-        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif !important;
-        background-color: #fcfcfd !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        background-color: #f7f9fb !important;
         color: #0f172a !important;
         -webkit-tap-highlight-color: transparent;
         touch-action: manipulation;
@@ -168,13 +168,14 @@ st.markdown("""
     }
 
     .block-container {
-        padding-top: 1.5rem !important;
-        padding-bottom: 3rem !important;
+        padding-top: 1.2rem !important;
+        padding-bottom: 4rem !important;
         padding-left: 1rem !important;
         padding-right: 1rem !important;
         max-width: 100% !important;
     }
 
+    /* Minimal Compact Desktop Dock */
     section[data-testid="stSidebar"] {
         width: 76px !important;
         min-width: 76px !important;
@@ -199,30 +200,63 @@ st.markdown("""
         box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
     }
 
-    .top-header {
+    .app-topbar {
         display: flex;
-        flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: 8px;
-        padding-bottom: 12px;
+        padding: 4px 2px 14px 2px;
         border-bottom: 1px solid #e2e8f0;
         margin-bottom: 16px;
     }
-    .badge-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        padding: 4px 12px;
+    .app-logo {
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: #0f172a;
+    }
+    .status-chip {
+        background: #eef2ff;
+        border: 1px solid #c7d2fe;
+        color: #4338ca;
+        padding: 4px 10px;
         border-radius: 9999px;
         font-size: 11px;
-        color: #475569;
-        font-weight: 600;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        font-weight: 700;
     }
 
+    .eleven-card {
+        background: #ffffff;
+        border-radius: 18px;
+        border: 1px solid #eef2f6;
+        box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
+        padding: 18px;
+        margin-bottom: 16px;
+    }
+
+    textarea {
+        border-radius: 14px !important;
+        border: 1px solid #e2e8f0 !important;
+        background-color: #fafbfc !important;
+        font-size: 16px !important;
+        padding: 12px !important;
+    }
+    textarea:focus {
+        border-color: #0f172a !important;
+        background-color: #ffffff !important;
+    }
+
+    .char-counter-pill {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748b;
+        background: #f1f5f9;
+        padding: 3px 10px;
+        border-radius: 9999px;
+        float: right;
+    }
+
+    /* Buttons */
     div.stButton > button {
         background: #ffffff !important;
         color: #0f172a !important;
@@ -232,107 +266,47 @@ st.markdown("""
         min-height: 44px !important;
         padding: 8px 16px !important;
         box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
-        touch-action: manipulation;
     }
 
     .primary-btn div.stButton > button {
         background: #0f172a !important;
         color: #ffffff !important;
-        border: 1px solid #0f172a !important;
-        border-radius: 9999px !important;
+        border: none !important;
+        border-radius: 14px !important;
         font-weight: 700 !important;
         font-size: 15px !important;
-        min-height: 48px !important;
-        box-shadow: 0 2px 4px rgba(15,23,42,0.1) !important;
+        min-height: 50px !important;
+        width: 100% !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2) !important;
     }
 
-    .result-audio-box {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 16px;
-        margin-top: 16px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    .purple-btn div.stButton > button {
+        background: #4f46e5 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 14px !important;
+        font-weight: 700 !important;
+        font-size: 15px !important;
+        min-height: 50px !important;
+        width: 100% !important;
+        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25) !important;
     }
 
-    .active-badge-indicator {
-        display: inline-block;
-        background: #eef2ff;
-        border: 1px solid #c7d2fe;
-        color: #4338ca;
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-size: 12px;
-        font-weight: 700;
-        margin-bottom: 10px;
-    }
-
-    .char-counter-pill {
-        display: inline-block;
-        font-size: 12px;
-        font-weight: 600;
-        color: #64748b;
-        background: #f1f5f9;
-        padding: 3px 10px;
-        border-radius: 9999px;
-        float: right;
-    }
-
-    .voice-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 10px 14px;
-        margin-bottom: 8px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-    }
-    .voice-avatar {
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
-        background: #0f172a;
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: 13px;
-        margin-right: 10px;
-    }
-    .voice-tag {
-        background: #f1f5f9;
-        padding: 2px 6px;
-        border-radius: 6px;
-        font-size: 11px;
-        color: #475569;
-        font-weight: 600;
-    }
-
+    /* Voice Row Elements */
     [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] {
-        background: #eef2ff !important;
-        border: 1.5px solid #4f46e5 !important;
-        color: #312e81 !important;
+        background: #0f172a !important;
+        border: none !important;
+        color: #ffffff !important;
+        border-radius: 10px !important;
     }
-    [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] p { color: #312e81 !important; }
+    [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] p { color: #ffffff !important; }
     [class*="st-key-vlist_"] button { 
-        padding: 6px 8px !important; 
-        min-height: 40px !important;
+        padding: 6px 10px !important; 
+        min-height: 38px !important;
+        border-radius: 10px !important;
     }
     .vl-name { font-weight: 700; font-size: 13px; color: #0f172a; line-height: 1.25; }
     .vl-meta { font-size: 11px; color: #64748b; line-height: 1.3; }
-
-    .adsense-unit {
-        background: #ffffff;
-        border: 1px dashed #cbd5e1;
-        border-radius: 10px;
-        padding: 10px;
-        text-align: center;
-        margin: 14px 0;
-        color: #94a3b8;
-        font-size: 11px;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-    }
 
     .site-footer {
         margin-top: 40px;
@@ -382,7 +356,6 @@ def sanitize_speech_text(text: str) -> str:
 # TURBO PARALLEL CHUNKED SYNTHESIS (FAST MODE)
 # ==========================================
 def _split_text_chunks(text, max_chunk=1000):
-    """Splits large texts at clean sentence boundaries to process in parallel."""
     sentences = re.split(r'(?<=[.?!])\s+', text)
     chunks, curr = [], ""
     for s in sentences:
@@ -397,7 +370,6 @@ def _split_text_chunks(text, max_chunk=1000):
     return chunks or [text]
 
 async def _synth_one_chunk(chunk, voice_code, rate_str, pitch_str):
-    """Fetches a single chunk buffer concurrently."""
     comm = edge_tts.Communicate(chunk, voice_code, rate=rate_str, pitch=pitch_str)
     buf = bytearray()
     async for item in comm.stream():
@@ -406,7 +378,6 @@ async def _synth_one_chunk(chunk, voice_code, rate_str, pitch_str):
     return bytes(buf)
 
 async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_str, out_path):
-    """Processes multiple paragraphs across parallel sockets, cutting 5000-char generation time by half."""
     chunks = _split_text_chunks(clean_text, max_chunk=1000)
     tasks = [_synth_one_chunk(c, voice_code, rate_str, pitch_str) for c in chunks]
     audio_parts = await asyncio.gather(*tasks)
@@ -448,7 +419,7 @@ SAMPLE_TEXT = {
     "es": "¡Hola! Esta es una muestra de mi voz.",
     "fr": "Bonjour ! Ceci est un aperçu de ma voix.",
     "de": "Hallo! Das ist eine Hörprobe meiner Stimme.",
-    "it": "Ciao! Questo è un उदाहरण della mia voice.",
+    "it": "Ciao! Questo è un esempio della mia voce.",
     "pt": "Olá! Esta é uma amostra da minha voz.",
 }
 
@@ -600,7 +571,7 @@ def voice_picker():
     with c2:
         gender = st.selectbox("Gender", ["Any", "Female", "Male"], key="vp_gender")
         
-    search = st.text_input("🔍 Search Voice Library", key="vp_search", placeholder="Search name, accent, style...")
+    search = st.text_input("🔍 Search Voice Library", key="vp_search", placeholder="Search accent, style...")
     lang = None if lang_name == "All languages" else LANG_CODES[lang_name]
 
     voices, err = [], None
@@ -624,13 +595,13 @@ def voice_picker():
 
     st.caption(f"{len(voices)} voices available")
     try:
-        box = st.container(height=380, border=True, key="vlist_box")
+        box = st.container(height=340, border=True, key="vlist_box")
     except TypeError:
         box = st.container(border=True)
     with box:
         sel = st.session_state["selected_voice_obj"]
         for i, v in enumerate(voices[:80]):
-            cols = st.columns([0.8, 3.4, 1.0, 1.8])
+            cols = st.columns([0.8, 3.4, 0.9, 1.8])
             cols[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
             meta = " · ".join(x for x in [v["lang_label"], v["gender"], v["use_case"]] if x)
             cols[1].markdown(f"<div class='vl-name'>{v['name']}</div><div class='vl-meta'>{meta}</div>", unsafe_allow_html=True)
@@ -680,7 +651,7 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0):
 
 cloned_files = [os.path.splitext(os.path.basename(f))[0] for f in glob.glob("cloned_voices/*.wav")]
 
-# Sidebar Dock
+# Sidebar Dock (Desktop Support)
 with st.sidebar:
     st.markdown("""<div style="text-align:center;margin-bottom:16px;"><span style="display:inline-block;width:10px;height:10px;background:#0f172a;border-radius:50%;"></span></div>""", unsafe_allow_html=True)
     if st.button("🏠", help="Studio Home"):
@@ -698,7 +669,7 @@ with st.sidebar:
     if st.button("📜", help="Generation History"):
         st.session_state["nav_selection"] = "History"
         st.rerun()
-    if st.button("ℹ️️", help="About & Legal Policies"):
+    if st.button("ℹ", help="About & Legal Policies"):
         st.session_state["nav_selection"] = "About"
         st.rerun()
 
@@ -917,10 +888,9 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
     st.markdown("### 📥 SnapCraft Media Downloader")
     st.caption("Flash-speed extractor for YouTube Shorts, 4K/2K/1080p Videos, and Instagram Reels.")
 
-    # Target URL Input Field (Full Width & No Auto-Zoom)
     media_url = st.text_input(
         "Paste URL:",
-        placeholder="https://www.youtube.com/watch?v=... or https://www.instagram.com/reel/...",
+        placeholder="Paste YouTube or Instagram link here...",
         key="media_url_input",
         label_visibility="collapsed"
     )
@@ -941,12 +911,12 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
             with st.spinner("Analyzing media stream (Flash Engine)..."):
                 try:
                     st.session_state["ready_dl_file"] = None
-                    st.session_state["extracted_media_info"] = extract(media_url)
+                    clean_input = media_url.strip().split("&si=")[0]
+                    st.session_state["extracted_media_info"] = extract(clean_input)
                     st.success("Media successfully extracted!")
                 except Exception as e:
                     st.error(str(e))
 
-    # Media Card & Dynamic Quality Selector
     info = st.session_state.get("extracted_media_info")
     if info:
         st.write("---")
