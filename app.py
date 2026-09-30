@@ -15,12 +15,11 @@ import streamlit.components.v1 as components
 # ==========================================
 # AUTO-LOAD COOKIES FROM RENDER SECRETS / ENV
 # ==========================================
-# Safely writes Netscape cookies for snapcraft_core without exposing them on GitHub
 if os.environ.get("YT_COOKIES") and not os.path.exists("cookies.txt"):
     try:
         with open("cookies.txt", "w", encoding="utf-8") as f:
             f.write(os.environ["YT_COOKIES"].strip())
-    except Exception as e:
+    except Exception:
         pass
 
 # Core Downloader Engine Import
@@ -99,7 +98,6 @@ components.html(
     width=0,
 )
 
-# Render ads.txt directly if visited with query parameter or crawler probe
 query_params = st.query_params
 if query_params.get("raw") == "ads.txt":
     st.text("google.com, pub-9661156632839522, DIRECT, f08c47fec0942fa0")
@@ -142,7 +140,6 @@ if "nav_selection" not in st.session_state:
     st.session_state["nav_selection"] = "Text to Speech"
 if "voice_tab_mode" not in st.session_state:
     st.session_state["voice_tab_mode"] = "Explore"
-# >>> CHANGED: "selected_library_voice" (label string) replaced by "selected_voice_obj" (dict, set after the voice list is built below)
 if "latest_tts_file" not in st.session_state:
     st.session_state["latest_tts_file"] = None
 if "latest_tts_voice" not in st.session_state:
@@ -292,7 +289,6 @@ st.markdown("""
         font-weight: 600;
     }
 
-    /* >>> NEW: voice list rows (ElevenLabs-style) */
     [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] {
         background: #eef2ff !important;
         border: 1.5px solid #4f46e5 !important;
@@ -302,7 +298,6 @@ st.markdown("""
     [class*="st-key-vlist_"] button { padding: 6px 10px !important; }
     .vl-name { font-weight: 700; font-size: 13px; color: #0f172a; line-height: 1.25; }
     .vl-meta { font-size: 11px; color: #64748b; line-height: 1.3; }
-    /* <<< END NEW */
 
     .adsense-unit {
         background: #ffffff;
@@ -328,7 +323,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Multilingual Neural Voices  (kept as the "Featured" list)
+# Multilingual Neural Voices (Featured list)
 MULTILINGUAL_VOICES = {
     "🇺🇸 Ava - Expressive & Emotional (US)": {"code": "en-US-AvaMultilingualNeural", "gender": "Female", "lang": "English (US)", "tag": "Expressive / Emotion"},
     "🇺🇸 Andrew - Dynamic Storyteller (US)": {"code": "en-US-AndrewMultilingualNeural", "gender": "Male", "lang": "English (US)", "tag": "Warm / Narrative"},
@@ -367,9 +362,9 @@ async def generate_edge_speech(text, voice_code, rate_str, pitch_str, out_path):
     await communicate.save(out_path)
 
 # ==========================================
-# >>> NEW: VOICE LIBRARY (language filter + all voices + optional ElevenLabs)
+# VOICE LIBRARY & INLINE PLAYERS
 # ==========================================
-EL_KEY = os.environ.get("ELEVENLABS_API_KEY", "").strip()   # optional: set in Render env to unlock "ElevenLabs Library"
+EL_KEY = os.environ.get("ELEVENLABS_API_KEY", "").strip()
 EL_BASE = "https://api.elevenlabs.io/v1"
 
 LANG_CODES = {
@@ -392,7 +387,7 @@ LANG_CODES = {
     "Xhosa": "xh", "Yiddish": "yi", "Yoruba": "yo", "Zulu": "zu",
 }
 LANG_NAMES = list(LANG_CODES.keys())
-EDGE_LANG_ALIAS = {"no": "nb", "tl": "fil"}   # edge-tts uses different codes for these
+EDGE_LANG_ALIAS = {"no": "nb", "tl": "fil"}
 
 SAMPLE_TEXT = {
     "en": "Hello! This is a natural demonstration of my speech synthesis profile.",
@@ -404,7 +399,6 @@ SAMPLE_TEXT = {
     "pt": "Olá! Esta é uma amostra da minha voz.",
 }
 
-
 def _featured_voices():
     out = []
     for label, m in MULTILINGUAL_VOICES.items():
@@ -415,7 +409,6 @@ def _featured_voices():
             "gender": m["gender"], "use_case": m["tag"], "preview": None,
         })
     return out
-
 
 @st.cache_data(show_spinner=False)
 def edge_voices_full():
@@ -439,7 +432,6 @@ def edge_voices_full():
         })
     return sorted(out, key=lambda x: (x["lang_label"], x["name"]))
 
-
 def _apply_filters(voices, lang, gender, search):
     if lang:
         want = EDGE_LANG_ALIAS.get(lang, lang)
@@ -451,15 +443,12 @@ def _apply_filters(voices, lang, gender, search):
         voices = [v for v in voices if s in (v["name"] + " " + v["desc"] + " " + v["lang_label"] + " " + v["use_case"]).lower()]
     return voices
 
-
 def _el_check(r):
     if not r.ok:
         raise RuntimeError(f"ElevenLabs error {r.status_code}: {r.text[:300]}")
 
-
 @st.cache_data(ttl=600, show_spinner=False)
 def eleven_fetch_library(key, lang, gender, search):
-    """ElevenLabs public Voice Library (same list as the website)."""
     params = {"page_size": 60, "language": lang}
     if gender != "Any":
         params["gender"] = gender.lower()
@@ -482,9 +471,7 @@ def eleven_fetch_library(key, lang, gender, search):
         })
     return out
 
-
 def eleven_add_library_voice(v, key):
-    """Website '+' button: add a library voice to your account so it can be used for TTS."""
     if not v.get("owner"):
         return v["id"]
     r = requests.post(
@@ -496,10 +483,9 @@ def eleven_add_library_voice(v, key):
         _el_check(r)
     return r.json().get("voice_id", v["id"]) if r.ok else v["id"]
 
-
 def eleven_tts_bytes(text, voice_id, key):
     last = None
-    for model in ("eleven_v3", "eleven_multilingual_v2"):   # v3 = 70+ languages, v2 = fallback
+    for model in ("eleven_v3", "eleven_multilingual_v2"):
         r = requests.post(
             f"{EL_BASE}/text-to-speech/{voice_id}",
             headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
@@ -510,25 +496,25 @@ def eleven_tts_bytes(text, voice_id, key):
         last = r
     _el_check(last)
 
-
 def _avatar(name):
     h = sum(ord(c) for c in name) % 360
     return (f"<div style='width:36px;height:36px;border-radius:50%;"
             f"background:linear-gradient(135deg,hsl({h},70%,78%),hsl({(h + 70) % 360},70%,58%));'></div>")
 
-
 def _pick_voice(v):
     st.session_state["selected_voice_obj"] = v
 
-
-def _set_preview(v):
+def _set_preview(v, where="top"):
     st.session_state["active_preview_path"] = None
+    st.session_state["preview_where"] = where
+    st.session_state["preview_row"] = f"{v.get('src')}_{v.get('id')}"
+    st.session_state["preview_n"] = st.session_state.get("preview_n", 0) + 1
     if v.get("src") == "clone":
         return
-    if v.get("preview"):                      # ElevenLabs gives a ready preview URL
+    if v.get("preview"):
         st.session_state["active_preview_path"] = v["preview"]
         return
-    try:                                      # Microsoft voices: generate + cache a short sample
+    try:
         safe = re.sub(r"[^A-Za-z0-9_-]", "_", v["id"])
         prev_file = os.path.join("previews", f"{safe}.mp3")
         if not os.path.exists(prev_file):
@@ -538,9 +524,22 @@ def _set_preview(v):
     except Exception:
         st.session_state["active_preview_path"] = None
 
+def _play_preview():
+    """Sample player with autoplay. Fresh key on every click so it replays each time."""
+    prev = st.session_state.get("active_preview_path")
+    if not prev or not (str(prev).startswith("http") or os.path.exists(prev)):
+        return
+    try:
+        holder = st.container(key=f"vlist_play_{st.session_state.get('preview_n', 0)}")
+    except TypeError:
+        holder = st.container()
+    with holder:
+        try:
+            st.audio(prev, autoplay=True)
+        except TypeError:
+            st.audio(prev)
 
 def voice_picker():
-    """ElevenLabs-style voice list. Stores the choice in st.session_state['selected_voice_obj']."""
     sources = ["⭐ Featured", "All free voices"] + (["ElevenLabs Library"] if EL_KEY else [])
     src = st.radio("Voice source", sources, horizontal=True, key="vp_src", label_visibility="collapsed")
 
@@ -572,7 +571,7 @@ def voice_picker():
     st.caption(f"{len(voices)} voices" + (" — showing first 80, pick a language to narrow down" if len(voices) > 80 else ""))
     try:
         box = st.container(height=420, border=True, key="vlist_box")
-    except TypeError:                          # older Streamlit without height/key
+    except TypeError:
         box = st.container(border=True)
     with box:
         sel = st.session_state["selected_voice_obj"]
@@ -581,21 +580,25 @@ def voice_picker():
             cols[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
             meta = " · ".join(x for x in [v["lang_label"], v["gender"], v["use_case"]] if x)
             cols[1].markdown(f"<div class='vl-name'>{v['name']}</div><div class='vl-meta'>{meta}</div>", unsafe_allow_html=True)
-            cols[2].button("▶", key=f"vlist_pv_{v['src']}_{i}", on_click=_set_preview, args=(v,))
+            
+            cols[2].button("▶", key=f"vlist_pv_{v['src']}_{i}", on_click=_set_preview, args=(v, "row"))
+            
             is_sel = sel["src"] == v["src"] and sel["id"] == v["id"]
             cols[3].button(
                 "✓ Selected" if is_sel else "Select", key=f"vlist_pick_{v['src']}_{i}",
                 type="primary" if is_sel else "secondary",
                 on_click=_pick_voice, args=(v,),
             )
+            
+            if st.session_state.get("preview_where") == "row" and st.session_state.get("preview_row") == f"{v['src']}_{v['id']}":
+                _play_preview()
 
-# Default selected voice (Ava, same as before)
+# Default selected voice
 if "selected_voice_obj" not in st.session_state:
     st.session_state["selected_voice_obj"] = _featured_voices()[0]
-# <<< END NEW
 
-# >>> CHANGED: takes the selected voice dict (edge / ElevenLabs library / clone) instead of a label string
 def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0):
+    clean_text = sanitize_speech_text(text)
     out_name = f"speech_{int(time.time())}.mp3"
     out_file = os.path.join("outputs", out_name)
     rate_str = f"{int(speed_pct):+d}%"
@@ -607,14 +610,14 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0):
         if not EL_KEY:
             raise RuntimeError("ElevenLabs API key is not configured.")
         vid = eleven_add_library_voice(voice, EL_KEY)
-        audio = eleven_tts_bytes(sanitize_speech_text(text), vid, EL_KEY)
+        audio = eleven_tts_bytes(clean_text, vid, EL_KEY)
         with open(out_file, "wb") as f:
             f.write(audio)
     else:
-        asyncio.run(generate_edge_speech(text, voice["id"], rate_str, pitch_str, out_file))
+        asyncio.run(generate_edge_speech(clean_text, voice["id"], rate_str, pitch_str, out_file))
 
     save_history({
-        "text": text[:90] + ("..." if len(text) > 90 else ""),
+        "text": clean_text[:90] + ("..." if len(clean_text) > 90 else ""),
         "voice": voice["name"],
         "date": datetime.datetime.now().strftime("%B %d, %Y - %I:%M %p"),
         "file": out_file,
@@ -740,7 +743,6 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             st.write("")
 
             if st.session_state["voice_tab_mode"] == "Explore":
-                # >>> CHANGED: selected-voice card + preview now use the voice dict; the old 8-item card list is replaced by voice_picker()
                 sel_v = st.session_state["selected_voice_obj"]
 
                 st.markdown(f"""
@@ -759,14 +761,10 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 """, unsafe_allow_html=True)
 
                 if st.button("▶ Listen Sample Voice", key="btn_sample_preview"):
-                    _set_preview(sel_v)
+                    _set_preview(sel_v, "top")
 
-                prev = st.session_state.get("active_preview_path")
-                if prev:
-                    if str(prev).startswith("http"):
-                        st.audio(prev)
-                    elif os.path.exists(prev):
-                        st.audio(prev)
+                if st.session_state.get("preview_where") == "top":
+                    _play_preview()
 
                 voice_picker()
 
@@ -783,7 +781,6 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                                 st.caption("Local Audio Clone")
                             with c_clone_act:
                                 if st.button("Use Clone", key=f"use_clone_{cf}"):
-                                    # >>> CHANGED: stores a voice dict
                                     st.session_state["selected_voice_obj"] = {
                                         "src": "clone", "id": cf, "name": f"Clone: {cf}", "desc": "Local audio clone",
                                         "lang": "en", "lang_label": "Custom", "gender": "", "use_case": "Clone", "preview": None,
@@ -805,7 +802,6 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                                 st.audio(f.read(), format="audio/mp3")
 
     with col_left:
-        # >>> CHANGED: uses voice dict
         active_voice = st.session_state["selected_voice_obj"]
         st.markdown(f'<div class="active-badge-indicator">Active Voice Profile: {active_voice["name"]}</div>', unsafe_allow_html=True)
         
@@ -858,7 +854,7 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
     render_adsense_slot("Downloader Top Leaderboard")
     
     st.markdown("### SnapCraft Media Downloader — YouTube & Instagram Saver")
-    st.caption("Free online tool to download YouTube Shorts, full videos, Instagram Reels, Photos, Stories, and DP in HD with custom quality.")
+    st.caption("Free online tool to download YouTube Shorts, full videos, Instagram Reels, Photos, Stories, and DP in 4K, 2K, 1080p HD, and 320kbps MP3.")
 
     # Target URL Input
     media_url = st.text_input(
@@ -880,7 +876,7 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
         if not media_url.strip():
             st.warning("Please paste a valid media URL first.")
         else:
-            with st.spinner("Analyzing media stream and extracting formats..."):
+            with st.spinner("Analyzing media stream and extracting available formats..."):
                 try:
                     st.session_state["ready_dl_file"] = None
                     st.session_state["extracted_media_info"] = extract(media_url)
@@ -904,19 +900,17 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
             if info.get("duration"):
                 st.caption(f"Duration: {int(info['duration'])} seconds")
 
-            # Quality Options Dropdown
             available_qualities = quality_options(info)
             selected_quality = st.selectbox("Select Download Format / Quality:", available_qualities, key="select_media_quality")
 
             if st.button("⚡ Prepare Download File", key="btn_prep_dl"):
-                with st.spinner(f"Processing {selected_quality}..."):
+                with st.spinner(f"Turbo downloading {selected_quality}..."):
                     try:
                         dl_path = download(info, selected_quality)
                         st.session_state["ready_dl_file"] = dl_path
                     except Exception as e:
                         st.error(f"Download processing failed: {str(e)}")
 
-            # Deliver ready download button
             ready_file = st.session_state.get("ready_dl_file")
             if ready_file and os.path.exists(ready_file):
                 with open(ready_file, "rb") as f_data:
