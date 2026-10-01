@@ -1,0 +1,62 @@
+{
+  "Hindi Documentary": {
+    "file": "custom_voices/hindi_male_doc.mp3",
+    "transcript": "इतिहास के पन्नों में छुपे ऐसे कई अनसुलझे रहस्य हैं, जिन्हें आज तक कोई नहीं जान पाया।",
+    "lang": "Hindi"
+  },
+  "Hindi Viral Hook": {
+    "file": "custom_voices/hindi_fast_hook.mp3",
+    "transcript": "क्या आप जानते हैं कि दुनिया का सबसे अनोखा रिकॉर्ड किसने बनाया था? इस वीडियो को आखिर तक जरूर देखना!",
+    "lang": "Hindi"
+  },
+  "Hindi Casual": {
+    "file": "custom_voices/hindi_casual.mp3",
+    "transcript": "अगर आप भी नए कंटेंट आइडियाज ढूंढ रहे हैं, तो यह तरीका आपके बहुत काम आ सकता है।",
+    "lang": "Hindi"
+  },
+  "Hindi Calm Explainer": {
+    "file": "custom_voices/hindi_calm_edu.mp3",
+    "transcript": "आज के इस आसान ट्यूटोरियल में हम स्टेप बाई स्टेप समझेंगे कि यह पूरा सिस्टम कैसे काम करता है।",
+    "lang": "Hindi"
+  },
+  "English Tech Narrator": {
+    "file": "custom_voices/en_in_tech.mp3",
+    "transcript": "Welcome back. In this video, we will explore the best free tools every modern creator needs.",
+    "lang": "English"
+  },
+  "English Viral Hook": {
+    "file": "custom_voices/en_in_hype.mp3",
+    "transcript": "Stop scrolling right now! This single productivity workflow will change the way you produce videos.",
+    "lang": "English"
+  },
+  "English Storyteller": {
+    "file": "custom_voices/en_in_podcast.mp3",
+    "transcript": "Whenever you build something from scratch, the hardest part is getting your initial feedback.",
+    "lang": "English"
+  },
+  "English Guide": {
+    "file": "custom_voices/en_in_guide.mp3",
+    "transcript": "Follow these simple instructions carefully to set up your environment in less than two minutes.",
+    "lang": "English"
+  },
+  "Telugu Tech Host": {
+    "file": "custom_voices/te_tech_host.mp3",
+    "transcript": "హలో ఫ్రెండ్స్! ఈ రోజు వీడియోలో మనం కంటెంట్ క్రియేటర్స్ కోసం బెస్ట్ ఫ్రీ టూల్స్ గురించి తెలుసుకుందాం.",
+    "lang": "Telugu"
+  },
+  "Telugu Dramatic": {
+    "file": "custom_voices/te_story.mp3",
+    "transcript": "ప్రపంచ చరిత్రలో ఎవరికీ తెలియని ఎన్నో వింత రహస్యాలు ఇంకా దాగి ఉన్నాయి.",
+    "lang": "Telugu"
+  },
+  "Telugu Viral Hook": {
+    "file": "custom_voices/te_shorts_hook.mp3",
+    "transcript": "ఈ ఒక్క ట్రిక్ తెలిస్తే చాలు, మీ వీడియో ఎడిటింగ్ చాలా స్పీడ్‌గా పూర్తవుతుంది!",
+    "lang": "Telugu"
+  },
+  "Telugu Casual Guide": {
+    "file": "custom_voices/te_casual.mp3",
+    "transcript": "ఈ ప్రాసెస్ చేయడం చాలా తేలిక. ఇప్పుడు చెప్పబోయే ప్రతి స్టెప్‌ని జాగ్రత్తగా గమనించండి.",
+    "lang": "Telugu"
+  }
+}
