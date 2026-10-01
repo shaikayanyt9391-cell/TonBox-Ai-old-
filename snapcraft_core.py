@@ -5,12 +5,14 @@ import glob
 import urllib.parse
 import requests
 import yt_dlp
+import streamlit as st
 
 DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
+
 def clean_video_url(raw_url: str) -> str:
-    """Strips playlist parameters so yt-dlp queries only single videos without timing out."""
+    """Strips playlist and tracking parameters to prevent timeout errors and playlist bulk parsing."""
     if not raw_url:
         return ""
     url = raw_url.strip()
@@ -35,39 +37,72 @@ def clean_video_url(raw_url: str) -> str:
             return match.group(1)
     return url
 
+
 def get_base_ydl_opts():
+    """Returns resilient extraction options for cloud server environments."""
     cookie_file = "cookies.txt" if os.path.exists("cookies.txt") else None
     return {
         "quiet": True,
         "no_warnings": True,
-        "socket_timeout": 30,          # 30-second socket timeout to prevent Read timed out errors
+        "socket_timeout": 30,
         "extractor_retries": 3,
-        "noplaylist": True,            # Strictly disable playlist extraction
+        "noplaylist": True,
         "cookiefile": cookie_file,
         "http_headers": {
             "User-Agent": (
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                 "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/124.0.0.0 Safari/537.36"
+                "Chrome/128.0.0.0 Safari/537.36"
             ),
             "Accept-Language": "en-US,en;q=0.9",
         },
         "extractor_args": {
             "youtube": {
-                "player_client": ["mweb", "android", "web"],
+                "player_client": ["mweb", "tv_embedded", "web"],
             }
         },
     }
 
+
+@st.cache_data(ttl=3600, max_entries=300, show_spinner=False)
 def extract(url: str) -> dict:
+    """
+    Extracts and caches media metadata without downloading files.
+    Cached for 1 hour to eliminate redundant external calls to YouTube.
+    """
     cleaned_url = clean_video_url(url)
     opts = get_base_ydl_opts()
+    opts["skip_download"] = True
+
     with yt_dlp.YoutubeDL(opts) as ydl:
-        return ydl.extract_info(cleaned_url, download=False)
+        info = ydl.extract_info(cleaned_url, download=False)
+        
+        # Return a trimmed schema to keep memory utilization tiny
+        return {
+            "id": info.get("id"),
+            "title": info.get("title", "video"),
+            "duration": info.get("duration", 0),
+            "thumbnail": info.get("thumbnail"),
+            "webpage_url": info.get("webpage_url") or cleaned_url,
+            "formats": [
+                {
+                    "format_id": f.get("format_id"),
+                    "ext": f.get("ext"),
+                    "height": f.get("height"),
+                    "vcodec": f.get("vcodec", "none"),
+                    "acodec": f.get("acodec", "none"),
+                }
+                for f in info.get("formats", [])
+                if f.get("acodec") != "none" or f.get("vcodec") != "none"
+            ],
+        }
+
 
 def get_video_qualities(info: dict) -> list:
+    """Scans formats and returns available video resolutions."""
     formats = info.get("formats", [])
     available_heights = set()
+
     for f in formats:
         h = f.get("height")
         vcodec = f.get("vcodec", "none")
@@ -82,24 +117,31 @@ def get_video_qualities(info: dict) -> list:
         480: "SD (480p)",
         360: "Low (360p)",
     }
+
     qualities = []
     for h in sorted(available_heights, reverse=True):
         label = standard_map.get(h, f"{h}p")
         if label not in qualities:
             qualities.append(label)
+
     return qualities if qualities else ["Auto Best Quality (MP4)"]
+
 
 def _height_from_label(label: str) -> int:
     match = re.search(r"(\d+)p", label)
     return int(match.group(1)) if match else 1080
 
+
 def download_video(info: dict, quality_label: str) -> str:
+    """Downloads chosen video stream, merges best audio, and returns local file path."""
     cleanup(max_age_seconds=600)
-    webpage_url = info.get("webpage_url") or info.get("original_url")
+
+    webpage_url = info.get("webpage_url") or f"https://www.youtube.com/watch?v={info.get('id')}"
     title = re.sub(r'[^A-Za-z0-9_\-\. ]', '_', info.get("title", "video"))[:50].strip()
     out_template = os.path.join(DOWNLOAD_DIR, f"{title}_{int(time.time())}.%(ext)s")
 
     opts = get_base_ydl_opts()
+
     if "Auto" in quality_label:
         format_selector = "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"
     else:
@@ -109,11 +151,13 @@ def download_video(info: dict, quality_label: str) -> str:
             f"bestvideo[height<={target_h}]+bestaudio/"
             f"best[height<={target_h}]/best"
         )
+
     opts.update({
         "format": format_selector,
         "outtmpl": out_template,
         "merge_output_format": "mp4",
     })
+
     with yt_dlp.YoutubeDL(opts) as ydl:
         meta = ydl.extract_info(webpage_url, download=True)
         filename = ydl.prepare_filename(meta)
@@ -126,11 +170,15 @@ def download_video(info: dict, quality_label: str) -> str:
     matches = glob.glob(os.path.join(DOWNLOAD_DIR, f"{title}_*"))
     if matches:
         return matches[-1]
+
     raise RuntimeError("Failed to locate downloaded video output.")
 
+
 def download_audio(info: dict) -> str:
+    """Extracts and converts audio stream to a high-bitrate MP3."""
     cleanup(max_age_seconds=600)
-    webpage_url = info.get("webpage_url") or info.get("original_url")
+
+    webpage_url = info.get("webpage_url") or f"https://www.youtube.com/watch?v={info.get('id')}"
     title = re.sub(r'[^A-Za-z0-9_\-\. ]', '_', info.get("title", "audio"))[:50].strip()
     out_template = os.path.join(DOWNLOAD_DIR, f"{title}_{int(time.time())}.%(ext)s")
 
@@ -144,6 +192,7 @@ def download_audio(info: dict) -> str:
             "preferredquality": "320",
         }],
     })
+
     with yt_dlp.YoutubeDL(opts) as ydl:
         meta = ydl.extract_info(webpage_url, download=True)
         filename = ydl.prepare_filename(meta)
@@ -154,26 +203,31 @@ def download_audio(info: dict) -> str:
     matches = glob.glob(os.path.join(DOWNLOAD_DIR, f"{title}_*.mp3"))
     if matches:
         return matches[-1]
+
     raise RuntimeError("Failed to locate extracted MP3 audio.")
 
+
 def download_thumbnail(info: dict) -> str:
+    """Fetches the thumbnail image directly."""
     cleanup(max_age_seconds=600)
     thumb_url = info.get("thumbnail")
-    thumbnails = info.get("thumbnails", [])
-    if thumbnails:
-        thumb_url = thumbnails[-1].get("url", thumb_url)
     if not thumb_url:
         raise ValueError("No thumbnail image found for this media.")
 
     title = re.sub(r'[^A-Za-z0-9_\-\. ]', '_', info.get("title", "thumbnail"))[:50].strip()
     out_file = os.path.join(DOWNLOAD_DIR, f"{title}_{int(time.time())}.jpg")
+
     resp = requests.get(thumb_url, timeout=20)
     resp.raise_for_status()
+
     with open(out_file, "wb") as f:
         f.write(resp.content)
+
     return out_file
 
-def cleanup(max_age_seconds: int = 3600):
+
+def cleanup(max_age_seconds: int = 600):
+    """Purges leftover media files older than 10 minutes to protect ephemeral disk quota."""
     now = time.time()
     for root, _, files in os.walk(DOWNLOAD_DIR):
         for file in files:
