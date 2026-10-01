@@ -3,6 +3,7 @@ import re
 import time
 import json
 import glob
+import shutil
 import asyncio
 import datetime
 from pathlib import Path
@@ -11,6 +12,12 @@ import requests
 import edge_tts
 import streamlit as st
 import streamlit.components.v1 as components
+from gradio_client import Client, handle_file
+
+# ==========================================
+# COLAB GPU CLONING ENGINE CONFIG
+# ==========================================
+COLAB_ENDPOINT = "https://c4ee83c3002d0c4e21.gradio.live"
 
 # Import modular catalog & prosody tools
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
@@ -121,6 +128,7 @@ st.set_page_config(
 )
 
 os.makedirs("cloned_voices", exist_ok=True)
+os.makedirs("custom_voices", exist_ok=True)
 os.makedirs("outputs", exist_ok=True)
 os.makedirs("previews", exist_ok=True)
 os.makedirs("downloads", exist_ok=True)
@@ -395,6 +403,38 @@ def sanitize_speech_text(text: str) -> str:
     return cleaned
 
 # ==========================================
+# CUSTOM CLONED VOICES HELPER
+# ==========================================
+def load_custom_registry():
+    path = os.path.join("custom_voices", "voice_registry.json")
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return {}
+    return {}
+
+def synthesize_custom_clone_voice(voice_name, text_to_speak, destination_output_file):
+    registry = load_custom_registry()
+    if voice_name not in registry:
+        raise ValueError(f"Custom voice profile '{voice_name}' not found.")
+
+    vinfo = registry[voice_name]
+    ref_audio = vinfo["file"]
+    ref_transcript = vinfo["transcript"]
+
+    client = Client(COLAB_ENDPOINT)
+    result = client.predict(
+        ref_audio=handle_file(ref_audio),
+        ref_text=ref_transcript,
+        gen_text=text_to_speak,
+        api_name="/clone_voice"
+    )
+    shutil.copy(result, destination_output_file)
+    return destination_output_file
+
+# ==========================================
 # STUDIO SYNTHESIS WITH VOLUME PROSODY
 # ==========================================
 async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_str, out_path, volume_str="+0%"):
@@ -422,6 +462,13 @@ def _pick_voice(v):
 
 def _set_preview(v):
     st.session_state["active_preview_path"] = None
+    if v.get("type") == "custom":
+        # Custom cloned voice sample preview uses its source audio
+        reg = load_custom_registry()
+        if v["name"] in reg and os.path.exists(reg[v["name"]]["file"]):
+            st.session_state["active_preview_path"] = reg[v["name"]]["file"]
+        return
+
     try:
         safe = re.sub(r"[^A-Za-z0-9_-]", "_", f"{v['id']}_{v['name']}")
         prev_file = os.path.join("previews", f"{safe}.mp3")
@@ -435,16 +482,37 @@ def _set_preview(v):
         st.session_state["active_preview_path"] = None
 
 def voice_picker():
-    lang_choice = st.selectbox("Select Language Family:", list(VOICE_CATALOG.keys()), key="vp_lang_cat")
-    gender_choice = st.selectbox("Filter Voice Tone", ["Any", "Female", "Male"], key="vp_gender_cat")
-    
-    voices = VOICE_CATALOG.get(lang_choice, [])
-    if gender_choice != "Any":
-        voices = [v for v in voices if v["gender"].lower() == gender_choice.lower()]
+    custom_reg = load_custom_registry()
+    has_custom = len(custom_reg) > 0
 
-    st.caption(f"{len(voices)} realistic neural voices in this section")
-    
-    # Global player rendered cleanly outside loops: Prevents DuplicateElementKey crashes
+    catalog_options = ["🌐 Standard Neural Voices"]
+    if has_custom:
+        catalog_options.insert(0, "🌟 TonBox Cloned Profiles (Your Voices)")
+
+    cat_type = st.radio("Voice Engine Category:", catalog_options, horizontal=True)
+
+    if cat_type == "🌟 TonBox Cloned Profiles (Your Voices)":
+        st.caption(f"{len(custom_reg)} personal zero-shot cloned voice profiles loaded")
+        voices_list = [
+            {
+                "id": k,
+                "name": k,
+                "desc": f"{v.get('lang', 'Custom')} Profile",
+                "tag": "Cloned",
+                "gender": "Custom",
+                "type": "custom"
+            }
+            for k, v in custom_reg.items()
+        ]
+    else:
+        lang_choice = st.selectbox("Select Language Family:", list(VOICE_CATALOG.keys()), key="vp_lang_cat")
+        gender_choice = st.selectbox("Filter Voice Tone", ["Any", "Female", "Male"], key="vp_gender_cat")
+        
+        voices_list = VOICE_CATALOG.get(lang_choice, [])
+        if gender_choice != "Any":
+            voices_list = [v for v in voices_list if v["gender"].lower() == gender_choice.lower()]
+        st.caption(f"{len(voices_list)} realistic neural voices in this section")
+
     if st.session_state.get("active_preview_path") and os.path.exists(st.session_state["active_preview_path"]):
         with open(st.session_state["active_preview_path"], "rb") as pf:
             st.audio(pf.read(), format="audio/mp3", autoplay=True)
@@ -459,7 +527,7 @@ def voice_picker():
         default_voice = first_group[0] if first_group else {"id": "en-US-AndrewMultilingualNeural", "name": "Andrew"}
         sel = st.session_state.get("selected_voice_obj", default_voice)
 
-        for i, v in enumerate(voices):
+        for i, v in enumerate(voices_list):
             cols = st.columns([0.8, 3.4, 0.9, 1.8])
             cols[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
             meta = f"{v.get('desc', '')} · {v.get('gender', '')} · {v.get('tag', '')}"
@@ -487,8 +555,11 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
     out_name = f"speech_{int(time.time())}.mp3"
     out_file = os.path.join("outputs", out_name)
 
-    rate_str, pitch_str, vol_str = compose_prosody(voice, speed_pct, pitch_pct, emotion)
-    asyncio.run(generate_fast_parallel_speech(clean_text, voice["id"], rate_str, pitch_str, out_file, vol_str))
+    if voice.get("type") == "custom":
+        synthesize_custom_clone_voice(voice["name"], clean_text, out_file)
+    else:
+        rate_str, pitch_str, vol_str = compose_prosody(voice, speed_pct, pitch_pct, emotion)
+        asyncio.run(generate_fast_parallel_speech(clean_text, voice["id"], rate_str, pitch_str, out_file, vol_str))
 
     save_history({
         "text": clean_text[:90] + ("..." if len(clean_text) > 90 else ""),
@@ -513,7 +584,7 @@ with st.sidebar:
     if st.button("📥", help="SnapCraft Media Downloader"):
         st.session_state["nav_selection"] = "SnapCraft Downloader"
         st.rerun()
-    if st.button("🧬", help="Voice Cloning (Upcoming)"):
+    if st.button("🧬", help="Voice Cloning Studio"):
         st.session_state["nav_selection"] = "Voice Creation"
         st.rerun()
     if st.button("📜", help="Generation History"):
@@ -839,7 +910,7 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
 # ==========================================
 elif st.session_state["nav_selection"] == "Voice Creation":
     st.markdown("## 🧬 Free AI Voice Cloning Studio Online")
-    st.info("Instant Voice Cloning models are currently undergoing cloud deployment. You will be able to record or upload a 1-minute audio sample to clone any voice profile for free.")
+    st.info("Instant Voice Cloning models are powered by free GPU workers. You can record or upload audio samples to clone your voice profiles.")
     
     st.markdown("### Upload Audio Sample")
     uploaded_audio = st.file_uploader("Upload clear voice audio (WAV, MP3)", type=["wav", "mp3"])
