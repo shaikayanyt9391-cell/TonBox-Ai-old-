@@ -41,7 +41,7 @@ components.html(
     <script>
         (function() {
             var head = window.parent.document.getElementsByTagName('head')[0];
-            window.parent.document.title = "TonBox AI — Free Unlimited Text to Speech Online & HD Video Downloader";
+            window.parent.document.title = "TonBox AI: Free Hindi Text to Speech & AI Voice Generator";
 
             var vp = window.parent.document.querySelector('meta[name="viewport"]');
             if (!vp) {
@@ -61,14 +61,14 @@ components.html(
                 el.setAttribute('content', content);
             }
 
-            setMeta('name', 'description', 'Free unlimited text to speech online with realistic AI voices and no character limits. Fast free YouTube Shorts downloader and Instagram Reels saver with zero watermark.');
-            setMeta('name', 'keywords', 'free unlimited text to speech, text to speech without character limit free, free ai voice generator no sign up, realistic text to speech mp3 download free, elevenlabs free alternative unlimited, best free text to speech for youtube shorts, natural text to speech converter free unlimited, youtube video download for free online, free youtube shorts downloader no watermark, yt video download 1080p free online, instagram reels downloader free without login, download shorts video to mp4 free unlimited, online video downloader free without app, extract audio from youtube video free mp3, snapcraft media downloader, tonbox ai');
+            setMeta('name', 'description', 'Convert your scripts into natural, emotional voiceovers in Hindi and English. Free unlimited AI text to speech with no character limits or sign-ups.');
+            setMeta('name', 'keywords', 'free unlimited text to speech, text to speech without character limit free, free ai voice generator no sign up, realistic text to speech mp3 download free, elevenlabs free alternative unlimited, best free text to speech for youtube shorts, natural text to speech converter free unlimited, youtube video download for free online, free youtube shorts downloader no watermark, yt video download 1080p free online, instagram reels downloader free without login, download shorts video to mp4 free unlimited, snapcraft media downloader, tonbox ai');
             setMeta('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
 
-            setMeta('property', 'og:title', 'TonBox AI — Free Unlimited AI Voice Generator & Video Downloader');
-            setMeta('property', 'og:description', 'Generate realistic neural text-to-speech voiceovers with no limits and download YouTube & Instagram videos for free.');
+            setMeta('property', 'og:title', 'TonBox AI: Free Hindi Text to Speech & AI Voice Generator');
+            setMeta('property', 'og:description', 'Convert your scripts into natural, emotional voiceovers in Hindi and English with no character limits.');
             setMeta('property', 'og:url', 'https://tonboxai.online/');
             setMeta('property', 'og:type', 'website');
 
@@ -111,7 +111,7 @@ components.html(
 # 1. CORE CONFIG & DIRECTORIES
 # ==========================================
 st.set_page_config(
-    page_title="TonBox AI — Free Unlimited Text to Speech & Media Suite",
+    page_title="TonBox AI: Free Hindi Text to Speech & AI Voice Generator",
     page_icon="🎙️",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -139,7 +139,7 @@ def save_history(entry):
         json.dump(history, f, indent=2)
 
 if "nav_selection" not in st.session_state:
-    st.session_state["nav_selection"] = "Text to Speech"
+    st.session_state["nav_selection"] = "Home"
 if "latest_tts_file" not in st.session_state:
     st.session_state["latest_tts_file"] = None
 if "latest_tts_voice" not in st.session_state:
@@ -237,14 +237,26 @@ st.markdown("""
     }
 
     .primary-btn div.stButton > button {
+        background: #4f46e5 !important;
+        color: #ffffff !important;
+        border: 1px solid #4f46e5 !important;
+        border-radius: 12px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25) !important;
+    }
+    .primary-btn div.stButton > button:hover {
+        background: #4338ca !important;
+    }
+
+    .secondary-btn div.stButton > button {
         background: #0f172a !important;
         color: #ffffff !important;
         border: 1px solid #0f172a !important;
-        border-radius: 9999px !important;
+        border-radius: 12px !important;
         font-weight: 700 !important;
         box-shadow: 0 2px 4px rgba(15,23,42,0.1) !important;
     }
-    .primary-btn div.stButton > button:hover {
+    .secondary-btn div.stButton > button:hover {
         background: #1e293b !important;
     }
 
@@ -342,16 +354,6 @@ st.markdown("""
         float: right;
     }
 
-    [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] {
-        background: #eef2ff !important;
-        border: 1.5px solid #4f46e5 !important;
-        color: #312e81 !important;
-    }
-    [class*="st-key-vlist_"] button[data-testid="stBaseButton-primary"] p { color: #312e81 !important; }
-    [class*="st-key-vlist_"] button { padding: 6px 10px !important; }
-    .vl-name { font-weight: 700; font-size: 13px; color: #0f172a; line-height: 1.25; }
-    .vl-meta { font-size: 11px; color: #64748b; line-height: 1.3; }
-
     .adsense-unit {
         background: #ffffff;
         border: 1px dashed #cbd5e1;
@@ -363,6 +365,17 @@ st.markdown("""
         font-size: 11px;
         letter-spacing: 0.05em;
         text-transform: uppercase;
+    }
+
+    .notice-box {
+        background-color: #f8fafc;
+        border-left: 4px solid #4f46e5;
+        border-radius: 8px;
+        padding: 16px;
+        margin: 20px 0;
+        font-size: 13px;
+        color: #334155;
+        line-height: 1.6;
     }
 
     .site-footer {
@@ -512,10 +525,27 @@ with st.sidebar:
         st.session_state["nav_selection"] = "About"
         st.rerun()
 
-# Top Header
+# --- TOP HEADER WITH EMBEDDED LOGO ---
 st.markdown(f"""
 <div class="top-header">
-    <div style="font-size:20px; font-weight:800; color:#0f172a;">{st.session_state["nav_selection"]}</div>
+    <div style="display:flex; align-items:center; gap:12px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="36" height="36" style="flex-shrink:0;">
+          <defs>
+            <linearGradient id="tonboxGradHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4f46e5"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r="48" fill="url(#tonboxGradHeader)" stroke="#6366f1" stroke-width="3"/>
+          <rect x="25" y="44" width="6" height="14" rx="3" fill="#ffffff" opacity="0.8"/>
+          <rect x="35" y="34" width="6" height="34" rx="3" fill="#ffffff"/>
+          <rect x="47" y="24" width="6" height="52" rx="3" fill="#38bdf8"/>
+          <rect x="59" y="32" width="6" height="38" rx="3" fill="#ffffff"/>
+          <rect x="69" y="42" width="6" height="18" rx="3" fill="#ffffff" opacity="0.8"/>
+          <circle cx="50" cy="16" r="3" fill="#38bdf8"/>
+        </svg>
+        <div style="font-size:20px; font-weight:800; color:#0f172a;">{st.session_state["nav_selection"]}</div>
+    </div>
     <div style="display:flex; gap:10px; align-items:center;">
         <span class="badge-pill">⚡ High-Speed Neural Core</span>
         <span style="font-weight:600; font-size:11px; color:#64748b;">TonBox AI Studio</span>
@@ -545,37 +575,46 @@ def render_compliance_footer():
     """, unsafe_allow_html=True)
 
 # ==========================================
-# PAGE 1: HOME
+# PAGE 1: HOME (MATCHING YOUR SCREENSHOT)
 # ==========================================
 if st.session_state["nav_selection"] == "Home":
-    st.markdown("## Free Unlimited Text to Speech & SnapCraft Media Downloader Online")
-    st.write("TonBox AI provides free unlimited neural voiceover synthesis and high-speed social media video downloads with zero character limits.")
-    
-    render_adsense_slot("Homepage Header")
+    st.markdown("# Free Hindi Text to Speech & Realistic AI Voice Generator")
+    st.write("Convert your scripts into natural, expressive voiceovers across Hindi, Indian English, and global languages. Free unlimited neural text to speech online with zero character limits and no account required.")
 
-    c1, c2 = st.columns(2)
-    with c1:
-        with st.container(border=True):
-            st.markdown("### 🎙️ Free Unlimited Text to Speech Studio")
-            st.write("Convert scripts to realistic, emotional AI voiceovers across major languages including Hindi, Telugu, Urdu, English, Japanese, and Arabic (Iraq). Enjoy unlimited generations with no sign-up required.")
-            if st.button("Launch Voice Generator", key="h_tts"):
-                switch_page("Text to Speech")
-    with c2:
-        with st.container(border=True):
-            st.markdown("### 📥 SnapCraft Media Downloader Suite")
-            st.write("Download YouTube Shorts, full videos, Instagram Reels, stories, and photos in 4K, 2K, and 1080p MP4. Fast direct stream extraction without third-party app installations.")
-            if st.button("Open Video Downloader", key="h_dl"):
-                switch_page("SnapCraft Downloader")
+    st.markdown("""
+    <div class="notice-box">
+        <b>Official Notice:</b> TonBox AI (<code>tonboxai.online</code>) is an independent browser-based creator tool specialized in neural voice synthesis and media tools. <i>TonBox AI is not associated with TON (The Open Network) blockchain, Telegram crypto bots, or Web3 NFT tokens.</i>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # DUAL ACTION BUTTONS (VOICE STUDIO & DOWLOADER)
+    btn_col1, btn_col2, _ = st.columns([1.3, 1.4, 1.5])
+    with btn_col1:
+        st.markdown('<div class="primary-btn">', unsafe_allow_html=True)
+        if st.button("Launch Free Voice Studio 🎙️", key="btn_launch_tts"):
+            switch_page("Text to Speech")
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    with btn_col2:
+        st.markdown('<div class="secondary-btn">', unsafe_allow_html=True)
+        if st.button("Launch SnapCraft Downloader 📥", key="btn_launch_dl"):
+            switch_page("SnapCraft Downloader")
+        st.markdown('</div>', unsafe_allow_html=True)
 
     st.write("")
-    with st.container(border=True):
-        st.markdown("### Best ElevenLabs Alternative for Creators")
-        st.markdown("""
-        * **Hyper-Realistic Neural Intonation:** Human breath pauses and expressive punctuation cadence for YouTube Shorts and audiobooks.
-        * **Balanced Tone Portfolios:** Diverse narrator voices across Hindi, Telugu, Urdu, Japanese, Arabic, and English.
-        * **No Monthly Quotas:** Generate lengthy scripts freely up to 5,000 characters per block.
-        * **No Sign Up Required:** Instant browser-based text-to-speech converter and video saver without registration barriers.
-        """)
+    render_adsense_slot("Homepage Header")
+
+    st.markdown("### Top Free ElevenLabs Alternative for Content Creators")
+    st.write("Finding a natural-sounding voiceover tool that doesn't enforce restrictive paywalls after a few sentences shouldn't be difficult. TonBox AI is built for video creators, educators, and storytellers who need reliable, high-bitrate voiceovers without monthly subscription fees.")
+
+    st.markdown("#### Why Choose TonBox AI Voice Studio?")
+    st.markdown("""
+    * **No Character Restrictions:** Synthesize up to 5,000 characters per block with unlimited repeat runs. Built for full scripts and long-form narrations.
+    * **Hyper-Realistic Neural Intonation:** Human breath pauses and expressive punctuation cadence tailored for YouTube Shorts, Reels, and audiobooks.
+    * **Multilingual Portfolio:** High-fidelity male and female narrators across Hindi, Indian English, Telugu, Tamil, Urdu, and international accents.
+    * **SnapCraft Media Downloader Included:** Download YouTube Shorts, full videos, and Instagram Reels in HD 1080p, 2K, or 4K with clean MP3 audio extraction.
+    """)
+
     render_compliance_footer()
 
 # ==========================================
