@@ -17,7 +17,7 @@ from gradio_client import Client, handle_file
 # ==========================================
 # COLAB GPU CLONING ENGINE CONFIG
 # ==========================================
-COLAB_ENDPOINT = "https://c4ee83c3002d0c4e21.gradio.live"
+COLAB_ENDPOINT = "https://a1e255c51436794fe2.gradio.live"
 
 # Import modular catalog & prosody tools
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
