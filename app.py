@@ -9,6 +9,7 @@ import edge_tts
 import streamlit as st
 import streamlit.components.v1 as components
 
+from rate_limiter import check_rate_limit
 # Import your modular catalog & prosody tools
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
 VOICE_CATALOG = build_voice_catalog()
