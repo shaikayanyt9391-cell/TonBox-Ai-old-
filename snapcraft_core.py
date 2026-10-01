@@ -35,7 +35,7 @@ def clean_video_url(raw_url: str) -> str:
             
     return url
 
-def get_base_ydl_opts(player_clients=None):
+def get_base_ydl_opts(player_clients=None, use_cookies=True):
     """yt-dlp options. Do NOT force old player clients (android_music / tv_embedded
     no longer work and cause 'Failed to extract any player response')."""
     opts = {
@@ -57,28 +57,36 @@ def get_base_ydl_opts(player_clients=None):
     if os.environ.get("YT_PROXY"):
         opts["proxy"] = os.environ["YT_PROXY"]
 
-    if is_cookie_active():
+    if use_cookies and is_cookie_active():
         opts["cookiefile"] = "cookies.txt"
 
     return opts
 
 
-# Tried in order; first one that works wins. None = yt-dlp's own defaults.
-CLIENT_ATTEMPTS = [None, ["android_vr"], ["tv"], ["mweb"], ["web_safari"]]
+# (player clients, use cookies) - fastest / most likely first.
+# android_vr needs no cookies, no PO token and no JS, so it is quickest.
+CLIENT_ATTEMPTS = [
+    (["android_vr"], False),
+    (None, True),
+    (["tv"], True),
+    (["mweb"], True),
+    (["web_safari"], True),
+]
 
 
 def _extract_info(url: str, download: bool = False, extra: dict = None):
-    last_err = None
-    for clients in CLIENT_ATTEMPTS:
-        opts = get_base_ydl_opts(clients)
+    errors = []
+    for clients, cookies in CLIENT_ATTEMPTS:
+        opts = get_base_ydl_opts(clients, cookies)
         if extra:
             opts.update(extra)
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
                 return ydl, ydl.extract_info(url, download=download)
         except Exception as e:
-            last_err = e
-    raise last_err
+            errors.append(e)
+            print(f"[snapcraft] clients={clients} cookies={cookies} failed: {str(e)[:300]}", flush=True)
+    raise errors[-1]
 
 
 def friendly_error(e: Exception) -> str:

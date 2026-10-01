@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 
 import edge_tts
+import azure_tts
 
 # Engine default is fast for Hindi/Telugu. Slow everything down a bit.
 BASE_RATE = -12  # percent
@@ -128,6 +129,11 @@ def _pause_ms(sentence, para_end, mult):
     return int(base * mult)
 
 
+async def _synth_azure(text, meta, rate, pitch, vol, emotion, path, sem):
+    async with sem:
+        await asyncio.to_thread(azure_tts.synth_to_file, text, meta, path, rate, pitch, vol, emotion)
+
+
 async def _synth_one(text, voice, rate_s, pitch_s, vol_s, path, sem):
     async with sem:
         last = None
@@ -156,7 +162,7 @@ def _make_silence(ms, path):
     )
 
 
-async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion="neutral"):
+async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion="neutral", voice_meta=None):
     text = clean_text(text)
     if not text:
         raise ValueError("Empty script.")
@@ -170,7 +176,11 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
             rs, ps, vs = _sentence_prosody(sent, i, rate, pitch, volume, emo)
             p = os.path.join(tmp, f"s{i:04d}.mp3")
             paths.append(p)
-            tasks.append(_synth_one(sent, voice, rs, ps, vs, p, sem))
+            if voice_meta and voice_meta.get("provider") == "azure" and azure_tts.enabled():
+                tasks.append(_synth_azure(sent, voice_meta, parse_int(rs), parse_int(ps),
+                                          parse_int(vs), emotion, p, sem))
+            else:
+                tasks.append(_synth_one(sent, voice, rs, ps, vs, p, sem))
         await asyncio.gather(*tasks)
 
         if not _ffmpeg_ok():

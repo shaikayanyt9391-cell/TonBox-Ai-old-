@@ -16,6 +16,16 @@ from rate_limiter import check_rate_limit
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
 VOICE_CATALOG = build_voice_catalog()
 
+import azure_tts
+if azure_tts.enabled():
+    @st.cache_data(ttl=86400, show_spinner=False)
+    def _azure_catalog():
+        return azure_tts.build_catalog()
+    try:
+        VOICE_CATALOG = _azure_catalog()
+    except Exception:
+        pass  # keep the free edge-tts catalog
+
 # ==========================================
 # AUTO-LOAD COOKIES FROM RENDER SECRETS / ENV
 # ==========================================
@@ -401,11 +411,11 @@ st.markdown("""
 def sanitize_speech_text(text: str) -> str:
     return tts_engine.clean_text(text)
 
-async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_str, out_path, volume_str="+0%"):
+async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_str, out_path, volume_str="+0%", voice_meta=None):
     await tts_engine.render_async(
         clean_text, voice_code, out_path,
         rate=tts_engine.parse_int(rate_str), pitch=tts_engine.parse_int(pitch_str),
-        volume=tts_engine.parse_int(volume_str),
+        volume=tts_engine.parse_int(volume_str), voice_meta=voice_meta,
     )
 
 def _avatar(name):
@@ -425,7 +435,7 @@ def _set_preview(v):
             sample_phrase = sample_for(v["id"])
             rate_preset = v.get("rate", "+0%")
             pitch_preset = v.get("pitch", "+0Hz")
-            asyncio.run(generate_fast_parallel_speech(sample_phrase, v["id"], rate_preset, pitch_preset, prev_file, "+0%"))
+            asyncio.run(generate_fast_parallel_speech(sample_phrase, v["id"], rate_preset, pitch_preset, prev_file, "+0%", v))
         st.session_state["active_preview_path"] = prev_file
     except Exception:
         st.session_state["active_preview_path"] = None
@@ -486,7 +496,7 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
     tts_engine.render(
         clean_text, voice["id"], out_file,
         rate=speed_pct + min(preset_rate, 0), pitch=pitch_pct + preset_pitch,
-        emotion=emotion,
+        emotion=emotion, voice_meta=voice,
     )
 
     save_history({
