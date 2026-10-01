@@ -138,11 +138,8 @@ def save_history(entry):
     with open(HISTORY_FILE, "w") as f:
         json.dump(history, f, indent=2)
 
-# Session State Initializers
 if "nav_selection" not in st.session_state:
     st.session_state["nav_selection"] = "Text to Speech"
-if "voice_tab_mode" not in st.session_state:
-    st.session_state["voice_tab_mode"] = "Explore"
 if "latest_tts_file" not in st.session_state:
     st.session_state["latest_tts_file"] = None
 if "latest_tts_voice" not in st.session_state:
@@ -156,7 +153,7 @@ if "dl_audio_file" not in st.session_state:
 if "dl_thumb_file" not in st.session_state:
     st.session_state["dl_thumb_file"] = None
 
-# Custom ElevenLabs Desktop & Mobile Styling
+# Custom Modern Interface Styling
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -379,28 +376,103 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Multilingual Neural Voices
-MULTILINGUAL_VOICES = {
-    "🇺🇸 Ava - Expressive & Emotional (US)": {"code": "en-US-AvaMultilingualNeural", "gender": "Female", "lang": "English (US)", "tag": "Expressive / Emotion"},
-    "🇺🇸 Andrew - Dynamic Storyteller (US)": {"code": "en-US-AndrewMultilingualNeural", "gender": "Male", "lang": "English (US)", "tag": "Warm / Narrative"},
-    "🇺🇸 Brian - Smooth Conversational (US)": {"code": "en-US-BrianMultilingualNeural", "gender": "Male", "lang": "English (US)", "tag": "Conversational"},
-    "🇺🇸 Emma - Cheerful & Vibrant (US)": {"code": "en-US-EmmaMultilingualNeural", "gender": "Female", "lang": "English (US)", "tag": "Vibrant / Youth"},
-    "🇺🇸 Christopher - Deep & Dramatic Narrator (US)": {"code": "en-US-ChristopherNeural", "gender": "Male", "lang": "English (US)", "tag": "Dramatic / Deep"},
-    "🇺🇸 Jenny - Warm & Engaging (US)": {"code": "en-US-JennyNeural", "gender": "Female", "lang": "English (US)", "tag": "Warm / Host"},
-    "🇺🇸 Guy - Casual & Friendly (US)": {"code": "en-US-GuyNeural", "gender": "Male", "lang": "English (US)", "tag": "Casual / Social"},
-    "🇬🇧 Ryan - Professional British Host (UK)": {"code": "en-GB-RyanNeural", "gender": "Male", "lang": "English (UK)", "tag": "Documentary"},
-    "🇬🇧 Sonia - Soft & Empathetic (UK)": {"code": "en-GB-SoniaNeural", "gender": "Female", "lang": "English (UK)", "tag": "Gentle / Caring"},
-    "🇮🇳 Neerja - Articulate & Warm Indian English": {"code": "en-IN-NeerjaExpressiveNeural", "gender": "Female", "lang": "English (IN)", "tag": "Articulate / Warm"},
-    "🇮🇳 Prabhat - Grounded Indian English": {"code": "en-IN-PrabhatNeural", "gender": "Male", "lang": "English (IN)", "tag": "Conversational"},
-    "🇮🇳 Madhur - Deep Emotional Hindi Narrator": {"code": "hi-IN-MadhurNeural", "gender": "Male", "lang": "Hindi (IN)", "tag": "Storyteller / Deep"},
-    "🇮🇳 Swara - Calm & Empathetic Hindi": {"code": "hi-IN-SwaraNeural", "gender": "Female", "lang": "Hindi (IN)", "tag": "Meditation / Soft"},
-    "🇫🇷 Henri - Cinematic French Narrator": {"code": "fr-FR-HenriNeural", "gender": "Male", "lang": "French (FR)", "tag": "Cinematic"},
-    "🇩🇪 Conrad - Powerful German Baritone": {"code": "de-DE-ConradNeural", "gender": "Male", "lang": "German (DE)", "tag": "Audiobook"},
-    "🇪🇸 Alvaro - Passionate Spanish Narrator": {"code": "es-ES-AlvaroNeural", "gender": "Male", "lang": "Spanish (ES)", "tag": "Expressive"}
+# =========================================================================
+# POPULAR & HIGH-POPULATION LANGUAGES: EXACTLY 6 TO 10 VOICES FOR EACH
+# =========================================================================
+VOICE_CATALOG = {
+    "🇮🇳 Hindi & Indian Regional (1.4B+ Population)": [
+        {"id": "hi-IN-MadhurNeural", "name": "Madhur", "gender": "Male", "desc": "Deep Hindi Narrator", "tag": "Shorts / Story"},
+        {"id": "hi-IN-SwaraNeural", "name": "Swara", "gender": "Female", "desc": "Warm & Empathetic Hindi", "tag": "Conversational"},
+        {"id": "te-IN-MohanNeural", "name": "Mohan", "gender": "Male", "desc": "Telugu Clear Narrator", "tag": "Regional Story"},
+        {"id": "te-IN-ShrutiNeural", "name": "Shruti", "gender": "Female", "desc": "Telugu Expressive Female", "tag": "Warm / Natural"},
+        {"id": "ta-IN-ValluvarNeural", "name": "Valluvar", "gender": "Male", "desc": "Tamil Formal Narrator", "tag": "Documentary"},
+        {"id": "ta-IN-PallaviNeural", "name": "Pallavi", "gender": "Female", "desc": "Tamil Melodic Voice", "tag": "Audiobook"},
+        {"id": "bn-IN-BashkarNeural", "name": "Bashkar", "gender": "Male", "desc": "Bengali Clear Narrator", "tag": "Narrative"},
+        {"id": "bn-IN-TanishaaNeural", "name": "Tanishaa", "gender": "Female", "desc": "Bengali Expressive Female", "tag": "Warm"},
+        {"id": "mr-IN-ManoharNeural", "name": "Manohar", "gender": "Male", "desc": "Marathi Resonant Male", "tag": "Shorts"},
+        {"id": "mr-IN-AarohiNeural", "name": "Aarohi", "gender": "Female", "desc": "Marathi Expressive Female", "tag": "Conversational"},
+    ],
+    "🇺🇸 English (Global & Indian Accents)": [
+        {"id": "en-US-AndrewMultilingualNeural", "name": "Andrew", "gender": "Male", "desc": "US Dynamic Storyteller", "tag": "Narrative / Shorts"},
+        {"id": "en-US-AvaMultilingualNeural", "name": "Ava", "gender": "Female", "desc": "US Emotional & Expressive", "tag": "Modern / Commercial"},
+        {"id": "en-US-BrianMultilingualNeural", "name": "Brian", "gender": "Male", "desc": "US Smooth Conversational", "tag": "Podcast / Casual"},
+        {"id": "en-US-EmmaMultilingualNeural", "name": "Emma", "gender": "Female", "desc": "US Cheerful & Clear", "tag": "Youth / Social"},
+        {"id": "en-US-ChristopherNeural", "name": "Christopher", "gender": "Male", "desc": "US Deep Baritone", "tag": "Dramatic / Trailer"},
+        {"id": "en-GB-RyanNeural", "name": "Ryan", "gender": "Male", "desc": "British Formal Host", "tag": "Documentary / News"},
+        {"id": "en-GB-SoniaNeural", "name": "Sonia", "gender": "Female", "desc": "British Gentle & Soft", "tag": "Audiobook / Story"},
+        {"id": "en-IN-NeerjaExpressiveNeural", "name": "Neerja", "gender": "Female", "desc": "Indian English Articulate", "tag": "Podcast / Professional"},
+        {"id": "en-IN-PrabhatNeural", "name": "Prabhat", "gender": "Male", "desc": "Indian English Grounded", "tag": "Conversational"},
+        {"id": "en-AU-WilliamNeural", "name": "William", "gender": "Male", "desc": "Australian Casual Male", "tag": "Commercial"},
+    ],
+    "🇪🇸 Spanish (550M+ Population)": [
+        {"id": "es-ES-AlvaroNeural", "name": "Alvaro", "gender": "Male", "desc": "Spain Expressive Narrator", "tag": "Dynamic"},
+        {"id": "es-ES-ElviraNeural", "name": "Elvira", "gender": "Female", "desc": "Spain Warm Female", "tag": "Storytelling"},
+        {"id": "es-MX-DaliaNeural", "name": "Dalia", "gender": "Female", "desc": "Mexican Conversational", "tag": "Reels / Shorts"},
+        {"id": "es-MX-JorgeNeural", "name": "Jorge", "gender": "Male", "desc": "Mexican Classic Male", "tag": "Commercial"},
+        {"id": "es-AR-TomasNeural", "name": "Tomas", "gender": "Male", "desc": "Argentine Grounded", "tag": "Narrative"},
+        {"id": "es-CO-GonzaloNeural", "name": "Gonzalo", "gender": "Male", "desc": "Colombian Friendly", "tag": "Casual"},
+        {"id": "es-US-AlonsoNeural", "name": "Alonso", "gender": "Male", "desc": "US Spanish Narrator", "tag": "Modern"},
+    ],
+    "🇸🇦 Arabic (400M+ Population)": [
+        {"id": "ar-SA-HamedNeural", "name": "Hamed", "gender": "Male", "desc": "Saudi Clear Narrator", "tag": "Formal / News"},
+        {"id": "ar-SA-ZariyahNeural", "name": "Zariyah", "gender": "Female", "desc": "Saudi Warm Female", "tag": "Documentary"},
+        {"id": "ar-EG-ShakirNeural", "name": "Shakir", "gender": "Male", "desc": "Egyptian Resonant Male", "tag": "Storyteller"},
+        {"id": "ar-EG-SalmaNeural", "name": "Salma", "gender": "Female", "desc": "Egyptian Conversational", "tag": "Commercial"},
+        {"id": "ar-AE-HamdanNeural", "name": "Hamdan", "gender": "Male", "desc": "Emirati Natural Male", "tag": "Modern"},
+        {"id": "ar-AE-FatimaNeural", "name": "Fatima", "gender": "Female", "desc": "Emirati Expressive Female", "tag": "Podcast"},
+        {"id": "ar-QA-MoazNeural", "name": "Moaz", "gender": "Male", "desc": "Qatari Formal Host", "tag": "Documentary"},
+    ],
+    "🇨🇳 Chinese Mandarin (1.1B+ Population)": [
+        {"id": "zh-CN-YunxiNeural", "name": "Yunxi", "gender": "Male", "desc": "Mandarin Casual / Shorts", "tag": "Trending / Viral"},
+        {"id": "zh-CN-XiaoxiaoNeural", "name": "Xiaoxiao", "gender": "Female", "desc": "Mandarin Warm & Emotional", "tag": "Audiobook"},
+        {"id": "zh-CN-YunjianNeural", "name": "Yunjian", "gender": "Male", "desc": "Mandarin Deep Documentary", "tag": "Narrative"},
+        {"id": "zh-CN-XiaoyiNeural", "name": "Xiaoyi", "gender": "Female", "desc": "Mandarin Energetic Female", "tag": "Commercial"},
+        {"id": "zh-TW-YunJheNeural", "name": "YunJhe", "gender": "Male", "desc": "Taiwan Mandarin Natural", "tag": "Casual"},
+        {"id": "zh-HK-WanLungNeural", "name": "WanLung", "gender": "Male", "desc": "Cantonese Clear Narrator", "tag": "Traditional"},
+    ],
+    "🇧🇷 Portuguese (260M+ Population)": [
+        {"id": "pt-BR-AntonioNeural", "name": "Antonio", "gender": "Male", "desc": "Brazilian Engaging Male", "tag": "Reels / TikTok"},
+        {"id": "pt-BR-FranciscaNeural", "name": "Francisca", "gender": "Female", "desc": "Brazilian Warm Female", "tag": "Conversational"},
+        {"id": "pt-BR-ThalitaNeural", "name": "Thalita", "gender": "Female", "desc": "Brazilian Youth Host", "tag": "Vibrant"},
+        {"id": "pt-PT-DuarteNeural", "name": "Duarte", "gender": "Male", "desc": "European Portuguese Host", "tag": "Formal"},
+        {"id": "pt-PT-RaquelNeural", "name": "Raquel", "gender": "Female", "desc": "European Portuguese Clear", "tag": "Documentary"},
+        {"id": "pt-BR-FabioNeural", "name": "Fabio", "gender": "Male", "desc": "Brazilian Dynamic Male", "tag": "Storyteller"},
+    ],
+    "🇯🇵 Japanese (125M+ Population)": [
+        {"id": "ja-JP-KeitaNeural", "name": "Keita", "gender": "Male", "desc": "Japanese Modern Narrator", "tag": "Anime / Shorts"},
+        {"id": "ja-JP-NanamiNeural", "name": "Nanami", "gender": "Female", "desc": "Japanese Sweet Female", "tag": "Casual / Friendly"},
+        {"id": "ja-JP-DaichiNeural", "name": "Daichi", "gender": "Male", "desc": "Japanese Energetic Male", "tag": "Commercial"},
+        {"id": "ja-JP-AoiNeural", "name": "Aoi", "gender": "Female", "desc": "Japanese Expressive Voice", "tag": "Storytelling"},
+        {"id": "ja-JP-MayuNeural", "name": "Mayu", "gender": "Female", "desc": "Japanese Calm Female", "tag": "Meditation"},
+        {"id": "ja-JP-NaokiNeural", "name": "Naoki", "gender": "Male", "desc": "Japanese Deep Male", "tag": "Documentary"},
+    ],
+    "🇩🇪 German (130M+ Population)": [
+        {"id": "de-DE-ConradNeural", "name": "Conrad", "gender": "Male", "desc": "German Deep Baritone", "tag": "Audiobook"},
+        {"id": "de-DE-KatjaNeural", "name": "Katja", "gender": "Female", "desc": "German Natural Female", "tag": "Narrative"},
+        {"id": "de-DE-KillianNeural", "name": "Killian", "gender": "Male", "desc": "German Modern Host", "tag": "Podcast"},
+        {"id": "de-DE-AmalaNeural", "name": "Amala", "gender": "Female", "desc": "German Conversational", "tag": "Social"},
+        {"id": "de-AT-JonasNeural", "name": "Jonas", "gender": "Male", "desc": "Austrian German Male", "tag": "Clear"},
+        {"id": "de-CH-JanNeural", "name": "Jan", "gender": "Male", "desc": "Swiss German Narrator", "tag": "Documentary"},
+    ],
+    "🇫🇷 French (300M+ Population)": [
+        {"id": "fr-FR-HenriNeural", "name": "Henri", "gender": "Male", "desc": "French Cinematic Baritone", "tag": "Narrative"},
+        {"id": "fr-FR-DeniseNeural", "name": "Denise", "gender": "Female", "desc": "French Elegant Female", "tag": "Audiobook"},
+        {"id": "fr-FR-EloiseNeural", "name": "Eloise", "gender": "Female", "desc": "French Young Host", "tag": "Social / Shorts"},
+        {"id": "fr-CA-AntoineNeural", "name": "Antoine", "gender": "Male", "desc": "Canadian French Male", "tag": "Commercial"},
+        {"id": "fr-CA-SylvieNeural", "name": "Sylvie", "gender": "Female", "desc": "Canadian French Female", "tag": "Warm"},
+        {"id": "fr-BE-GerardNeural", "name": "Gerard", "gender": "Male", "desc": "Belgian French Narrator", "tag": "Documentary"},
+    ],
+    "🇷🇺 Russian (250M+ Population)": [
+        {"id": "ru-RU-DmitryNeural", "name": "Dmitry", "gender": "Male", "desc": "Russian Resonant Narrator", "tag": "Storyteller"},
+        {"id": "ru-RU-SvetlanaNeural", "name": "Svetlana", "gender": "Female", "desc": "Russian Melodic Female", "tag": "Audiobook"},
+        {"id": "ru-RU-DariyaNeural", "name": "Dariya", "gender": "Female", "desc": "Russian Natural Conversational", "tag": "Commercial"},
+        {"id": "ru-RU-PavelNeural", "name": "Pavel", "gender": "Male", "desc": "Russian Formal Host", "tag": "Documentary"},
+        {"id": "ru-RU-TatyanaNeural", "name": "Tatyana", "gender": "Female", "desc": "Russian Soft Voice", "tag": "Podcast"},
+        {"id": "ru-RU-MikhailNeural", "name": "Mikhail", "gender": "Male", "desc": "Russian Deep Voice", "tag": "Trailers"},
+    ]
 }
 
 def sanitize_speech_text(text: str) -> str:
-    """Strips brackets, symbols, and quotes so speech synthesis does not read them out loud."""
     if not text:
         return ""
     cleaned = re.sub(r'[<>{}\[\]\\\/]', ' ', text)
@@ -412,9 +484,7 @@ def sanitize_speech_text(text: str) -> str:
     cleaned = re.sub(r'\s+', ' ', cleaned).strip()
     return cleaned
 
-# ==========================================
-# TURBO PARALLEL CHUNKED SYNTHESIS (FAST MODE)
-# ==========================================
+# Parallel Synthesis Engine
 def _split_text_chunks(text, max_chunk=1000):
     sentences = re.split(r'(?<=[.?!])\s+', text)
     chunks, curr = [], ""
@@ -445,140 +515,6 @@ async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_
         for part in audio_parts:
             f.write(part)
 
-# ==========================================
-# VOICE LIBRARY (ALL 70+ LANGUAGES & ELEVENLABS)
-# ==========================================
-EL_KEY = os.environ.get("ELEVENLABS_API_KEY", "").strip()
-EL_BASE = "https://api.elevenlabs.io/v1"
-
-LANG_CODES = {
-    "Afrikaans": "af", "Arabic": "ar", "Armenian": "hy", "Assamese": "as", "Azerbaijani": "az",
-    "Belarusian": "be", "Bengali": "bn", "Bosnian": "bs", "Bulgarian": "bg", "Catalan": "ca",
-    "Cebuano": "ceb", "Chichewa": "ny", "Chinese": "zh", "Croatian": "hr", "Czech": "cs",
-    "Danish": "da", "Dutch": "nl", "English": "en", "Estonian": "et", "Filipino": "fil",
-    "Finnish": "fi", "French": "fr", "Galician": "gl", "Georgian": "ka", "German": "de",
-    "Greek": "el", "Gujarati": "gu", "Hausa": "ha", "Hebrew": "he", "Hindi": "hi",
-    "Hungarian": "hu", "Icelandic": "is", "Indonesian": "id", "Irish": "ga", "Italian": "it",
-    "Japanese": "ja", "Javanese": "jv", "Kannada": "kn", "Kazakh": "kk", "Khmer": "km",
-    "Korean": "ko", "Lao": "lo", "Latvian": "lv", "Lithuanian": "lt", "Macedonian": "mk",
-    "Malay": "ms", "Malayalam": "ml", "Maltese": "mt", "Marathi": "mr", "Mongolian": "mn",
-    "Myanmar (Burmese)": "my", "Nepali": "ne", "Norwegian": "no", "Pashto": "ps", "Persian": "fa",
-    "Polish": "pl", "Portuguese": "pt", "Punjabi": "pa", "Romanian": "ro", "Russian": "ru",
-    "Serbian": "sr", "Sinhala": "si", "Slovak": "sk", "Slovenian": "sl", "Somali": "so",
-    "Spanish": "es", "Sundanese": "su", "Swahili": "sw", "Swedish": "sv", "Tagalog": "tl",
-    "Tajik": "tg", "Tamil": "ta", "Telugu": "te", "Thai": "th", "Turkish": "tr",
-    "Ukrainian": "uk", "Urdu": "ur", "Uzbek": "uz", "Vietnamese": "vi", "Welsh": "cy",
-    "Xhosa": "xh", "Yiddish": "yi", "Yoruba": "yo", "Zulu": "zu",
-}
-LANG_NAMES = list(LANG_CODES.keys())
-EDGE_LANG_ALIAS = {"no": "nb", "tl": "fil"}
-
-SAMPLE_TEXT = {
-    "en": "Hello! This is a natural demonstration of my speech synthesis profile.",
-    "hi": "नमस्ते! यह मेरी आवाज़ का एक छोटा सा नमूना है।",
-    "es": "¡Hola! Esta es una muestra de mi voz.",
-    "fr": "Bonjour ! Ceci est un aperçu de ma voix.",
-    "de": "Hallo! Das ist eine Hörprobe meiner Stimme.",
-    "it": "Ciao! Questo è un esempio della mia voce.",
-    "pt": "Olá! Esta é uma amostra da minha voz.",
-}
-
-def _featured_voices():
-    out = []
-    for label, m in MULTILINGUAL_VOICES.items():
-        head, _, tail = label.partition(" - ")
-        out.append({
-            "src": "edge", "id": m["code"], "name": head, "desc": tail,
-            "lang": m["code"].split("-")[0], "lang_label": m["lang"],
-            "gender": m["gender"], "use_case": m["tag"], "preview": None,
-        })
-    return out
-
-@st.cache_data(show_spinner=False)
-def edge_voices_full():
-    try:
-        raw = asyncio.run(edge_tts.list_voices())
-    except Exception:
-        return []
-    out = []
-    for v in raw:
-        short = v["ShortName"]
-        out.append({
-            "src": "edge", "id": short,
-            "name": short.split("-", 2)[-1].replace("Neural", ""),
-            "desc": "Free Microsoft neural voice",
-            "lang": v["Locale"].split("-")[0],
-            "lang_label": v.get("FriendlyName", "").split(" - ")[-1] or v["Locale"],
-            "gender": v.get("Gender", ""),
-            "use_case": ", ".join(v.get("VoiceTag", {}).get("VoicePersonalities", [])) or "General",
-            "preview": None,
-        })
-    return sorted(out, key=lambda x: (x["lang_label"], x["name"]))
-
-def _apply_filters(voices, lang, gender, search):
-    if lang:
-        want = EDGE_LANG_ALIAS.get(lang, lang)
-        voices = [v for v in voices if v["lang"] == want]
-    if gender != "Any":
-        voices = [v for v in voices if v["gender"].lower() == gender.lower()]
-    s = search.strip().lower()
-    if s:
-        voices = [v for v in voices if s in (v["name"] + " " + v["desc"] + " " + v["lang_label"] + " " + v["use_case"]).lower()]
-    return voices
-
-def _el_check(r):
-    if not r.ok:
-        raise RuntimeError(f"ElevenLabs error {r.status_code}: {r.text[:300]}")
-
-@st.cache_data(ttl=600, show_spinner=False)
-def eleven_fetch_library(key, lang, gender, search):
-    params = {"page_size": 60, "language": lang}
-    if gender != "Any":
-        params["gender"] = gender.lower()
-    if search.strip():
-        params["search"] = search.strip()
-    r = requests.get(f"{EL_BASE}/shared-voices", headers={"xi-api-key": key}, params=params, timeout=40)
-    _el_check(r)
-    out = []
-    for v in r.json().get("voices", []):
-        label = (v.get("language") or lang).upper()
-        if v.get("accent"):
-            label += f' · {v["accent"]}'
-        out.append({
-            "src": "lib", "id": v["voice_id"], "owner": v.get("public_owner_id"),
-            "name": v.get("name", "Voice"), "desc": v.get("description") or "",
-            "lang": lang, "lang_label": label,
-            "gender": (v.get("gender") or "").title(),
-            "use_case": (v.get("use_case") or "").replace("_", " ").title(),
-            "preview": v.get("preview_url"),
-        })
-    return out
-
-def eleven_add_library_voice(v, key):
-    if not v.get("owner"):
-        return v["id"]
-    r = requests.post(
-        f"{EL_BASE}/voices/add/{v['owner']}/{v['id']}",
-        headers={"xi-api-key": key, "Content-Type": "application/json"},
-        json={"new_name": v["name"]}, timeout=60,
-    )
-    if not r.ok and "already" not in r.text.lower():
-        _el_check(r)
-    return r.json().get("voice_id", v["id"]) if r.ok else v["id"]
-
-def eleven_tts_bytes(text, voice_id, key):
-    last = None
-    for model in ("eleven_v3", "eleven_multilingual_v2"):
-        r = requests.post(
-            f"{EL_BASE}/text-to-speech/{voice_id}",
-            headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
-            json={"text": text, "model_id": model}, timeout=240,
-        )
-        if r.ok:
-            return r.content
-        last = r
-    _el_check(last)
-
 def _avatar(name):
     h = sum(ord(c) for c in name) % 360
     return (f"<div style='width:32px;height:32px;border-radius:50%;flex-shrink:0;"
@@ -590,19 +526,28 @@ def _pick_voice(v):
 def _set_preview(v, where="top"):
     st.session_state["active_preview_path"] = None
     st.session_state["preview_where"] = where
-    st.session_state["preview_row"] = f"{v.get('src')}_{v.get('id')}"
+    st.session_state["preview_row"] = f"{v.get('id')}"
     st.session_state["preview_n"] = st.session_state.get("preview_n", 0) + 1
-    if v.get("src") == "clone":
-        return
-    if v.get("preview"):
-        st.session_state["active_preview_path"] = v["preview"]
-        return
     try:
         safe = re.sub(r"[^A-Za-z0-9_-]", "_", v["id"])
         prev_file = os.path.join("previews", f"{safe}.mp3")
         if not os.path.exists(prev_file):
-            sample = SAMPLE_TEXT.get(v["lang"], SAMPLE_TEXT["en"])
-            asyncio.run(generate_fast_parallel_speech(sample, v["id"], "+0%", "+0Hz", prev_file))
+            sample_phrase = "Hello! This is a high quality demonstration of my speech synthesis profile."
+            if "hi-IN" in v["id"]: sample_phrase = "नमस्ते! यह मेरी आवाज़ का एक छोटा सा नमूना है।"
+            elif "te-IN" in v["id"]: sample_phrase = "నమస్కారం! ఇది నా గొంతు యొక్క ఆడియో నమూనా."
+            elif "ta-IN" in v["id"]: sample_phrase = "வணக்கம்! இது என் குரலின் மாதிரி பதிவு."
+            elif "bn-IN" in v["id"]: sample_phrase = "নমস্কার! এটি আমার কণ্ঠস্বরের একটি নমুনা।"
+            elif "mr-IN" in v["id"]: sample_phrase = "नमस्कार! हा माझ्या आवाजाचा एक नमुना आहे."
+            elif "es-" in v["id"]: sample_phrase = "¡Hola! Esta es una muestra de mi voz."
+            elif "ar-" in v["id"]: sample_phrase = "مرحبا! هذا نموذج لصوتي الطبيعي."
+            elif "zh-" in v["id"]: sample_phrase = "你好！这是我的语音合成示例。"
+            elif "pt-" in v["id"]: sample_phrase = "Olá! Esta é uma demonstração da minha voz."
+            elif "ja-" in v["id"]: sample_phrase = "こんにちは！これは私の音声サンプルのデモです。"
+            elif "de-" in v["id"]: sample_phrase = "Hallo! Das ist eine Hörprobe meiner Stimme."
+            elif "fr-" in v["id"]: sample_phrase = "Bonjour ! Ceci est un aperçu de ma voix."
+            elif "ru-" in v["id"]: sample_phrase = "Здравствуйте! Это образец моего синтеза речи."
+
+            asyncio.run(generate_fast_parallel_speech(sample_phrase, v["id"], "+0%", "+0Hz", prev_file))
         st.session_state["active_preview_path"] = prev_file
     except Exception:
         st.session_state["active_preview_path"] = None
@@ -622,64 +567,40 @@ def _play_preview():
             st.audio(prev)
 
 def voice_picker():
-    sources = ["⭐ Featured", "All free voices"] + (["ElevenLabs Library"] if EL_KEY else [])
-    src = st.radio("Voice source", sources, horizontal=True, key="vp_src", label_visibility="collapsed")
+    lang_choice = st.selectbox("Select Language Category (6–10 Voices Each):", list(VOICE_CATALOG.keys()), key="vp_lang_cat")
+    gender_choice = st.selectbox("Filter Gender", ["Any", "Female", "Male"], key="vp_gender_cat")
+    
+    voices = VOICE_CATALOG[lang_choice]
+    if gender_choice != "Any":
+        voices = [v for v in voices if v["gender"].lower() == gender_choice.lower()]
 
-    c1, c2 = st.columns([1, 1])
-    with c1:
-        lang_name = st.selectbox("Language", ["All languages"] + LANG_NAMES, key="vp_lang")
-    with c2:
-        gender = st.selectbox("Gender", ["Any", "Female", "Male"], key="vp_gender")
-        
-    search = st.text_input("🔍 Search Voice Library", key="vp_search", placeholder="Search name, accent, style...")
-    lang = None if lang_name == "All languages" else LANG_CODES[lang_name]
-
-    voices, err = [], None
-    if src.startswith("⭐"):
-        voices = _apply_filters(_featured_voices(), lang, gender, search)
-    elif src.startswith("All free"):
-        voices = _apply_filters(edge_voices_full(), lang, gender, search)
-        if not voices and lang:
-            err = f"No free Microsoft voices for {lang_name}."
-    else:
-        try:
-            voices = eleven_fetch_library(EL_KEY, lang or "en", gender, search)
-        except Exception as e:
-            err = str(e)
-    if not voices and not err:
-        err = "No voices match this filter."
-
-    if err:
-        st.info(err)
-        return
-
-    st.caption(f"{len(voices)} voices available")
+    st.caption(f"{len(voices)} high-quality voices available in this group")
     try:
         box = st.container(height=340, border=True, key="vlist_box")
     except TypeError:
         box = st.container(border=True)
     with box:
-        sel = st.session_state["selected_voice_obj"]
-        for i, v in enumerate(voices[:80]):
+        sel = st.session_state.get("selected_voice_obj", VOICE_CATALOG["🇮🇳 Hindi & Indian Regional (1.4B+ Population)"][0])
+        for i, v in enumerate(voices):
             cols = st.columns([0.8, 3.4, 0.9, 1.8])
             cols[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
-            meta = " · ".join(x for x in [v["lang_label"], v["gender"], v["use_case"]] if x)
+            meta = f"{v['desc']} · {v['gender']} · {v['tag']}"
             cols[1].markdown(f"<div class='vl-name'>{v['name']}</div><div class='vl-meta'>{meta}</div>", unsafe_allow_html=True)
             
-            cols[2].button("▶", key=f"vlist_pv_{v['src']}_{i}", on_click=_set_preview, args=(v, "row"))
+            cols[2].button("▶", key=f"vlist_pv_{v['id']}_{i}", on_click=_set_preview, args=(v, "row"))
             
-            is_sel = sel["src"] == v["src"] and sel["id"] == v["id"]
+            is_sel = sel.get("id") == v["id"]
             cols[3].button(
-                "✓ Selected" if is_sel else "Select", key=f"vlist_pick_{v['src']}_{i}",
+                "✓ Active" if is_sel else "Select", key=f"vlist_pick_{v['id']}_{i}",
                 type="primary" if is_sel else "secondary",
                 on_click=_pick_voice, args=(v,),
             )
             
-            if st.session_state.get("preview_where") == "row" and st.session_state.get("preview_row") == f"{v['src']}_{v['id']}":
+            if st.session_state.get("preview_where") == "row" and st.session_state.get("preview_row") == f"{v['id']}":
                 _play_preview()
 
 if "selected_voice_obj" not in st.session_state:
-    st.session_state["selected_voice_obj"] = _featured_voices()[0]
+    st.session_state["selected_voice_obj"] = VOICE_CATALOG["🇮🇳 Hindi & Indian Regional (1.4B+ Population)"][0]
 
 def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0):
     clean_text = sanitize_speech_text(text)
@@ -688,17 +609,7 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0):
     rate_str = f"{int(speed_pct):+d}%"
     pitch_str = f"{int(pitch_pct):+d}Hz"
 
-    if voice["src"] == "clone":
-        raise RuntimeError("Voice cloning is not live yet. Please pick a library voice for now.")
-    elif voice["src"] == "lib":
-        if not EL_KEY:
-            raise RuntimeError("ElevenLabs API key is not configured.")
-        vid = eleven_add_library_voice(voice, EL_KEY)
-        audio = eleven_tts_bytes(clean_text, vid, EL_KEY)
-        with open(out_file, "wb") as f:
-            f.write(audio)
-    else:
-        asyncio.run(generate_fast_parallel_speech(clean_text, voice["id"], rate_str, pitch_str, out_file))
+    asyncio.run(generate_fast_parallel_speech(clean_text, voice["id"], rate_str, pitch_str, out_file))
 
     save_history({
         "text": clean_text[:90] + ("..." if len(clean_text) > 90 else ""),
@@ -780,7 +691,7 @@ if st.session_state["nav_selection"] == "Home":
     with c1:
         with st.container(border=True):
             st.markdown("### 🎙️ Free Unlimited Text to Speech Studio")
-            st.write("Convert scripts to realistic, emotional AI voiceovers across 50+ languages. Enjoy unlimited generations with no sign up required, customizable pitch, speed control, and instant MP3 download.")
+            st.write("Convert scripts to realistic, emotional AI voiceovers across major global languages with balanced male and female options for each. Enjoy unlimited generations with no sign-up required.")
             if st.button("Launch Voice Generator", key="h_tts"):
                 switch_page("Text to Speech")
     with c2:
@@ -794,15 +705,15 @@ if st.session_state["nav_selection"] == "Home":
     with st.container(border=True):
         st.markdown("### Best ElevenLabs Alternative for Creators")
         st.markdown("""
+        * **6 to 10 Voices Per Language:** Every high-population language includes an optimal selection of narration and dialogue voices.
         * **No Monthly Quotas:** Generate lengthy scripts, podcasts, and audiobooks freely up to 5,000 characters per block.
         * **No Sign Up Required:** Instant browser-based text-to-speech converter and video saver without registration barriers.
-        * **Clean Natural Speech:** Built-in punctuation parser prevents symbols and quotes from sounding unnatural.
         * **4K/2K/1080p HD Media Extraction:** Fast YouTube Shorts and Reels extraction with high audio bitrate and zero quality loss.
         """)
     render_compliance_footer()
 
 # ==========================================
-# PAGE 2: TEXT TO SPEECH (5000 CHAR LIMIT & FAST TURBO)
+# PAGE 2: TEXT TO SPEECH (6 TO 10 VOICES PER LANGUAGE)
 # ==========================================
 elif st.session_state["nav_selection"] == "Text to Speech":
     render_adsense_slot("Studio Leaderboard")
@@ -813,62 +724,30 @@ elif st.session_state["nav_selection"] == "Text to Speech":
         tab_settings, tab_hist = st.tabs(["⚙️ Voice Selection", "📜 History"])
 
         with tab_settings:
-            c_mode_exp, c_mode_my = st.columns(2)
-            with c_mode_exp:
-                if st.button("Explore Library", key="btn_switch_explore"):
-                    st.session_state["voice_tab_mode"] = "Explore"
-                    st.rerun()
-            with c_mode_my:
-                if st.button("My Voices (Clones)", key="btn_switch_clones"):
-                    st.session_state["voice_tab_mode"] = "My voices"
-                    st.rerun()
+            sel_v = st.session_state["selected_voice_obj"]
 
-            st.write("")
-
-            if st.session_state["voice_tab_mode"] == "Explore":
-                sel_v = st.session_state["selected_voice_obj"]
-
-                st.markdown(f"""
-                <div class="voice-card">
-                    <div style="display:flex; align-items:center;">
-                        <div class="voice-avatar">{(sel_v['gender'] or '?')[0]}</div>
-                        <div>
-                            <div style="font-weight:700; font-size:13px; color:#0f172a;">{sel_v['name']}</div>
-                            <div style="display:flex; gap:6px; margin-top:4px;">
-                                <span class="voice-tag">{sel_v['lang_label']}</span>
-                                <span class="voice-tag">{sel_v['use_case'] or 'Voice'}</span>
-                            </div>
+            st.markdown(f"""
+            <div class="voice-card">
+                <div style="display:flex; align-items:center;">
+                    <div class="voice-avatar">{(sel_v.get('gender') or '?')[0]}</div>
+                    <div>
+                        <div style="font-weight:700; font-size:13px; color:#0f172a;">{sel_v['name']}</div>
+                        <div style="display:flex; gap:6px; margin-top:4px;">
+                            <span class="voice-tag">{sel_v.get('desc', 'Narrator')}</span>
+                            <span class="voice-tag">{sel_v.get('tag', 'Voice')}</span>
                         </div>
                     </div>
                 </div>
-                """, unsafe_allow_html=True)
+            </div>
+            """, unsafe_allow_html=True)
 
-                if st.button("▶ Listen Sample Voice", key="btn_sample_preview"):
-                    _set_preview(sel_v, "top")
+            if st.button("▶ Listen Sample Voice", key="btn_sample_preview"):
+                _set_preview(sel_v, "top")
 
-                if st.session_state.get("preview_where") == "top":
-                    _play_preview()
+            if st.session_state.get("preview_where") == "top":
+                _play_preview()
 
-                voice_picker()
-
-            elif st.session_state["voice_tab_mode"] == "My voices":
-                st.markdown("#### Saved Cloned Voices")
-                if not cloned_files:
-                    st.info("No customized clones found yet. Switch to 'Voice Creation' to record or upload a sample.")
-                else:
-                    for cf in cloned_files:
-                        with st.container(border=True):
-                            c_clone_info, c_clone_act = st.columns([3, 1])
-                            with c_clone_info:
-                                st.markdown(f"**{cf}**")
-                                st.caption("Local Audio Clone")
-                            with c_clone_act:
-                                if st.button("Use Clone", key=f"use_clone_{cf}"):
-                                    st.session_state["selected_voice_obj"] = {
-                                        "src": "clone", "id": cf, "name": f"Clone: {cf}", "desc": "Local audio clone",
-                                        "lang": "en", "lang_label": "Custom", "gender": "", "use_case": "Clone", "preview": None,
-                                    }
-                                    st.rerun()
+            voice_picker()
 
         with tab_hist:
             hist_items = load_history()
@@ -886,7 +765,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
 
     with col_left:
         active_voice = st.session_state["selected_voice_obj"]
-        st.markdown(f'<div class="active-badge-indicator">Active Voice Profile: {active_voice["name"]}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="active-badge-indicator">Active Voice Profile: {active_voice["name"]} ({active_voice.get("desc", "")})</div>', unsafe_allow_html=True)
         
         script_input = st.text_area(
             "Script / Text (Max 5,000 Characters):",
