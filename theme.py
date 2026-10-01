@@ -14,7 +14,6 @@ import streamlit as st
 _HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO_PATH = os.path.join(_HERE, "assets", "logo.png")
 
-# fallback monogram if assets/logo.png is missing
 _FALLBACK = (
     "data:image/svg+xml;base64,"
     + base64.b64encode(
@@ -30,8 +29,6 @@ _FALLBACK = (
 
 @st.cache_data(show_spinner=False)
 def logo_src() -> str:
-    """Logo as a data-URI. Works even though the GitHub repo is private
-    (raw.githubusercontent.com links 404 for private repos)."""
     try:
         with open(LOGO_PATH, "rb") as f:
             return "data:image/png;base64," + base64.b64encode(f.read()).decode()
@@ -130,7 +127,6 @@ html, body, [class*="css"], .stApp{
 }
 .stApp{ background:#f5f6fb !important; position:relative; overflow-x:hidden; }
 
-/* animated background orbs */
 .stApp::before,.stApp::after{
   content:""; position:fixed; z-index:0; pointer-events:none; border-radius:50%; filter:blur(70px); opacity:.55;
 }
@@ -145,13 +141,10 @@ html, body, [class*="css"], .stApp{
 #MainMenu, footer{ visibility:hidden; }
 [data-testid="stMainBlockContainer"], .block-container{ position:relative; z-index:1; padding-top:2.2rem !important; max-width:1180px; }
 
-/* page-in animation */
-@keyframes fadeUp{ from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
-[data-testid="stElementContainer"]{ animation:fadeUp .45s ease both; }
+[data-testid="stElementContainer"]{ opacity: 1 !important; }
 
 .ic{ vertical-align:-0.18em; flex-shrink:0; }
 
-/* ---------- sidebar ---------- */
 section[data-testid="stSidebar"]{
   width:84px !important; min-width:84px !important; max-width:84px !important;
   background:rgba(255,255,255,.78) !important; backdrop-filter:blur(14px);
@@ -178,7 +171,6 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]{
   box-shadow:0 8px 20px rgba(109,94,252,.38) !important;
 }
 
-/* ---------- logo ---------- */
 .logo-ring{
   position:relative; display:inline-flex; align-items:center; justify-content:center; border-radius:50%;
   background:conic-gradient(from 0deg,#6d5efc,#22d3ee,#ff6bd6,#6d5efc); padding:3px; animation:spin 8s linear infinite;
@@ -187,7 +179,6 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]{
 @keyframes spin{ to{transform:rotate(360deg)} }
 @keyframes spinBack{ to{transform:rotate(-360deg)} }
 
-/* ---------- header ---------- */
 .top-header{
   display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
   padding:14px 18px; margin-bottom:26px; border-radius:20px;
@@ -204,13 +195,11 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]{
 .pill .dot{ width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 0 0 rgba(34,197,94,.6); animation:pulse 1.8s infinite; }
 @keyframes pulse{ 70%{box-shadow:0 0 0 8px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
 
-/* ---------- headings ---------- */
 h1{
   font-weight:800 !important; letter-spacing:-1px !important; line-height:1.12 !important;
   background:linear-gradient(110deg,#0b1020 20%,#6d5efc 50%,#22b8d3 80%); background-size:220% auto;
-  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:shine 7s linear infinite;
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
 }
-@keyframes shine{ to{ background-position:220% center } }
 h2,h3,h4{ font-weight:800 !important; letter-spacing:-.4px !important; }
 .hero-badge{
   display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700;
@@ -222,7 +211,6 @@ h2,h3,h4{ font-weight:800 !important; letter-spacing:-.4px !important; }
 .sec-h{ font-size:22px; font-weight:800; letter-spacing:-.4px; }
 .sec-sub{ font-size:13px; color:var(--muted); font-weight:500; }
 
-/* ---------- buttons ---------- */
 div.stButton > button, [data-testid="stDownloadButton"] button{
   border-radius:14px !important; font-weight:700 !important; border:1px solid var(--line) !important;
   background:#fff !important; color:var(--ink) !important; padding:.55rem 1.1rem !important;
@@ -237,15 +225,9 @@ button[kind="primary"], button[data-testid="stBaseButton-primary"], .st-key-btn_
   position:relative; overflow:hidden; background:var(--grad) !important; color:#fff !important; border:none !important;
   box-shadow:0 10px 24px rgba(109,94,252,.38) !important;
 }
-button[kind="primary"]::after, .st-key-btn_launch_tts button::after, .st-key-btn_gen_main button::after{
-  content:""; position:absolute; top:0; left:-60%; width:40%; height:100%;
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent); transform:skewX(-20deg); animation:sweep 3.2s ease-in-out infinite;
-}
-@keyframes sweep{ 0%{left:-60%} 60%,100%{left:140%} }
 .st-key-btn_launch_dl button{ background:#0b1020 !important; color:#fff !important; border:none !important; box-shadow:0 10px 24px rgba(11,16,32,.30) !important; }
 .st-key-btn_launch_tts button p, .st-key-btn_launch_dl button p, .st-key-btn_gen_main button p{ color:#fff !important; font-weight:700 !important; }
 
-/* ---------- inputs ---------- */
 [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div{
   border-radius:14px !important; background:#fff !important; border:1px solid var(--line) !important;
   transition:box-shadow .2s ease, border-color .2s ease;
@@ -255,33 +237,29 @@ button[kind="primary"]::after, .st-key-btn_launch_tts button::after, .st-key-btn
 }
 [data-testid="stTextInput"] input, textarea{ background:transparent !important; font-weight:500; }
 
-/* tabs */
 [data-baseweb="tab-list"]{ gap:6px; background:rgba(255,255,255,.7); padding:5px; border-radius:14px; border:1px solid var(--line); }
 [data-baseweb="tab"]{ border-radius:10px !important; font-weight:700 !important; }
 [data-baseweb="tab-highlight"]{ background:var(--grad) !important; border-radius:10px !important; opacity:.14; }
 [data-baseweb="tab-border"]{ display:none !important; }
 
-/* alerts, expanders, images */
-[data-testid="stAlert"]{ border-radius:16px !important; border:1px solid var(--line) !important; box-shadow:var(--shadow); animation:fadeUp .35s ease both; }
+[data-testid="stAlert"]{ border-radius:16px !important; border:1px solid var(--line) !important; box-shadow:var(--shadow); }
 [data-testid="stExpander"]{ border-radius:16px !important; border:1px solid var(--line) !important; background:var(--glass); }
 [data-testid="stImage"] img{ border-radius:16px; box-shadow:var(--shadow); }
 [data-testid="stAudio"] audio, audio{ border-radius:14px; width:100%; }
 [data-testid="stVerticalBlockBorderWrapper"]{ border-radius:18px !important; border-color:var(--line) !important; background:var(--glass); }
 
-/* ---------- cards & boxes ---------- */
 .fgrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin:22px 0 8px; }
 .fcard{
   position:relative; padding:20px 18px; border-radius:20px; background:var(--glass); backdrop-filter:blur(12px);
-  border:1px solid var(--line); box-shadow:var(--shadow); animation:fadeUp .6s ease both;
+  border:1px solid var(--line); box-shadow:var(--shadow);
   transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
 .fcard:hover{ transform:translateY(-6px); border-color:rgba(109,94,252,.45); box-shadow:0 18px 38px rgba(109,94,252,.22); }
 .fcard-ic{ width:48px; height:48px; border-radius:15px; display:flex; align-items:center; justify-content:center; color:#fff;
-  background:var(--grad); box-shadow:0 8px 18px rgba(109,94,252,.35); margin-bottom:12px; animation:bob 4s ease-in-out infinite; }
-.fcard:nth-child(2) .fcard-ic{ background:linear-gradient(135deg,#0ea5e9,#22d3ee); animation-delay:.4s; }
-.fcard:nth-child(3) .fcard-ic{ background:linear-gradient(135deg,#ec4899,#ff6bd6); animation-delay:.8s; }
-.fcard:nth-child(4) .fcard-ic{ background:linear-gradient(135deg,#f59e0b,#fb7185); animation-delay:1.2s; }
-@keyframes bob{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+  background:var(--grad); box-shadow:0 8px 18px rgba(109,94,252,.35); margin-bottom:12px; }
+.fcard:nth-child(2) .fcard-ic{ background:linear-gradient(135deg,#0ea5e9,#22d3ee); }
+.fcard:nth-child(3) .fcard-ic{ background:linear-gradient(135deg,#ec4899,#ff6bd6); }
+.fcard:nth-child(4) .fcard-ic{ background:linear-gradient(135deg,#f59e0b,#fb7185); }
 .fcard-h{ font-size:15.5px; font-weight:800; margin-bottom:4px; }
 .fcard-p{ font-size:13px; color:var(--muted); line-height:1.55; font-weight:500; }
 
@@ -302,10 +280,10 @@ button[kind="primary"]::after, .st-key-btn_launch_tts button::after, .st-key-btn
   .top-header{ padding:12px 14px; } .th-title{ font-size:17px; } .fgrid{ grid-template-columns:1fr 1fr; gap:10px; }
   .fcard{ padding:15px 13px; } .fcard-p{ font-size:12px; }
 }
-@media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
 </style>
 """
 
 
 def inject():
     st.markdown(CSS, unsafe_allow_html=True)
+    
