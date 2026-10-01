@@ -7,6 +7,7 @@ import datetime
 import requests
 import edge_tts
 import tts_engine
+import theme
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -202,7 +203,7 @@ components.html(
 # ==========================================
 st.set_page_config(
     page_title="TonBox AI: Free Text to Speech, YouTube & Instagram Downloader",
-    page_icon=LOGO_URL,
+    page_icon=(theme.LOGO_PATH if os.path.exists(theme.LOGO_PATH) else "🎙️"),
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -243,173 +244,8 @@ if "dl_audio_file" not in st.session_state:
 if "dl_thumb_file" not in st.session_state:
     st.session_state["dl_thumb_file"] = None
 
-# Custom CSS styling
-st.markdown("""
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    
-    html, body, [class*="css"], .stApp {
-        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif !important;
-        background-color: #fcfcfd !important;
-        color: #0f172a !important;
-    }
-
-    /* NORMAL CLEAN SIDEBAR (NO BLACK BACKGROUND OVERLAY) */
-    section[data-testid="stSidebar"] {
-        width: 82px !important;
-        min-width: 82px !important;
-        max-width: 82px !important;
-        background-color: #f8fafc !important;
-        border-right: 1px solid #e2e8f0 !important;
-    }
-    section[data-testid="stSidebar"] > div:first-child {
-        padding: 16px 8px !important;
-        background-color: #f8fafc !important;
-    }
-    section[data-testid="stSidebar"] div.stButton > button {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #e2e8f0 !important;
-        border-radius: 12px !important;
-        font-size: 19px !important;
-        padding: 10px 0 !important;
-        width: 100% !important;
-        margin-bottom: 8px !important;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important;
-        transition: all 0.2s ease !important;
-    }
-    section[data-testid="stSidebar"] div.stButton > button:hover {
-        background: #0f172a !important;
-        color: #ffffff !important;
-        border-color: #0f172a !important;
-    }
-
-    /* HIGH-CONTRAST DUAL LAUNCH BUTTONS */
-    div[data-testid="stButton"] button[key="btn_launch_tts"],
-    div.stButton > button:has(div:contains("Launch Free Voice Studio")) {
-        background: #4f46e5 !important;
-        color: #ffffff !important;
-        border: 1px solid #4338ca !important;
-        border-radius: 12px !important;
-        font-weight: 700 !important;
-        font-size: 15px !important;
-        padding: 12px 24px !important;
-        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35) !important;
-        transition: all 0.2s ease !important;
-    }
-    div[data-testid="stButton"] button[key="btn_launch_tts"]:hover {
-        background: #4338ca !important;
-    }
-
-    div[data-testid="stButton"] button[key="btn_launch_dl"],
-    div.stButton > button:has(div:contains("Launch Free HD Video Downloader")) {
-        background: #0f172a !important;
-        color: #ffffff !important;
-        border: 1px solid #1e293b !important;
-        border-radius: 12px !important;
-        font-weight: 700 !important;
-        font-size: 15px !important;
-        padding: 12px 24px !important;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25) !important;
-        transition: all 0.2s ease !important;
-    }
-    div[data-testid="stButton"] button[key="btn_launch_dl"]:hover {
-        background: #1e293b !important;
-    }
-
-    .top-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding-bottom: 14px;
-        border-bottom: 1px solid #e2e8f0;
-        margin-bottom: 22px;
-    }
-    .badge-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        padding: 5px 14px;
-        border-radius: 9999px;
-        font-size: 11px;
-        color: #475569;
-        font-weight: 600;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-
-    .notice-box {
-        background-color: #f8fafc;
-        border-left: 4px solid #4f46e5;
-        border-radius: 8px;
-        padding: 16px 20px;
-        margin: 22px 0;
-        font-size: 13.5px;
-        color: #334155;
-        line-height: 1.6;
-    }
-
-    .action-box {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 18px;
-        margin-bottom: 16px;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.02);
-    }
-
-    .status-badge {
-        display: inline-block;
-        padding: 4px 12px;
-        border-radius: 9999px;
-        font-size: 11px;
-        font-weight: 700;
-        margin-bottom: 10px;
-    }
-    .status-active {
-        background: #dcfce7;
-        color: #15803d;
-        border: 1px solid #86efac;
-    }
-    .status-idle {
-        background: #f1f5f9;
-        color: #64748b;
-        border: 1px solid #cbd5e1;
-    }
-
-    .seo-keyword-grid {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 20px;
-        margin-top: 30px;
-        font-size: 12px;
-        color: #64748b;
-        line-height: 1.8;
-    }
-
-    .seo-keyword-tag {
-        display: inline-block;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 6px;
-        padding: 2px 8px;
-        margin: 3px;
-        font-size: 11px;
-        color: #334155;
-    }
-
-    .site-footer {
-        margin-top: 40px;
-        padding: 26px 14px;
-        border-top: 1px solid #e2e8f0;
-        text-align: center;
-        font-size: 13px;
-        color: #64748b;
-    }
-</style>
-""", unsafe_allow_html=True)
+# Premium theme (CSS, animations, icons)
+theme.inject()
 
 def sanitize_speech_text(text: str) -> str:
     return tts_engine.clean_text(text)
@@ -512,37 +348,22 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
     return out_file
 
 # SIDEBAR NAVIGATION
-with st.sidebar:
-    st.markdown(f"""<div style="text-align:center;margin-bottom:16px;"><img src="{LOGO_URL}" width="38" height="38" style="border-radius:50%;" /></div>""", unsafe_allow_html=True)
-    if st.button("🏠", help="Studio Home"):
-        st.session_state["nav_selection"] = "Home"
-        st.rerun()
-    if st.button("🎙️", help="Text to Speech Studio"):
-        st.session_state["nav_selection"] = "Text to Speech"
-        st.rerun()
-    if st.button("📥", help="SnapCraft Media Downloader"):
-        st.session_state["nav_selection"] = "SnapCraft Downloader"
-        st.rerun()
-    if st.button("📜", help="Generation History"):
-        st.session_state["nav_selection"] = "History"
-        st.rerun()
-    if st.button("ℹ️", help="About & Legal Policies"):
-        st.session_state["nav_selection"] = "About"
+def _nav_btn(key, icon_name, page, tip):
+    active = st.session_state["nav_selection"] == page
+    if st.button("\u200b", key=key, icon=icon_name, help=tip, type="primary" if active else "secondary"):
+        st.session_state["nav_selection"] = page
         st.rerun()
 
-# TOP HEADER (RENDERED AS A SINGLE CLEAN HTML ELEMENT)
-cookie_status = "🍪 Cookie Mode: Active" if is_cookie_active() else "🌐 Guest Mode (Standard)"
-header_html = f"""<div class="top-header">
-    <div style="display:flex; align-items:center; gap:12px;">
-        <img src="{LOGO_URL}" width="38" height="38" style="border-radius:50%;" />
-        <div style="font-size:22px; font-weight:800; color:#0f172a;">{st.session_state["nav_selection"]}</div>
-    </div>
-    <div style="display:flex; gap:10px; align-items:center;">
-        <span class="badge-pill">⚡ Neural Core</span>
-        <span class="badge-pill">{cookie_status}</span>
-    </div>
-</div>"""
-st.markdown(header_html, unsafe_allow_html=True)
+with st.sidebar:
+    st.markdown(f'<div class="side-logo">{theme.logo_html(40)}</div>', unsafe_allow_html=True)
+    _nav_btn("nav_home", ":material/home:", "Home", "Studio Home")
+    _nav_btn("nav_tts", ":material/mic:", "Text to Speech", "Text to Speech Studio")
+    _nav_btn("nav_dl", ":material/download:", "SnapCraft Downloader", "SnapCraft Media Downloader")
+    _nav_btn("nav_hist", ":material/history:", "History", "Generation History")
+    _nav_btn("nav_about", ":material/info:", "About", "About & Legal Policies")
+
+# TOP HEADER
+st.markdown(theme.header_html(st.session_state["nav_selection"], is_cookie_active()), unsafe_allow_html=True)
 
 def switch_page(pname):
     st.session_state["nav_selection"] = pname
@@ -562,6 +383,7 @@ def render_compliance_footer():
 # PAGE 1: HOME (WITH DUAL HIGH-CONTRAST BUTTONS & 100+ KEYWORDS)
 # ==========================================
 if st.session_state["nav_selection"] == "Home":
+    st.markdown(theme.hero_badge("Free creator studio"), unsafe_allow_html=True)
     st.markdown("# Free Text to Speech & YouTube / Instagram Reels Downloader")
     st.write("Convert your scripts into natural, emotional voiceovers in Hindi, Telugu, and English with zero character limits. Download YouTube 1080p Videos, Shorts, Thumbnails, and Instagram Reels & DP directly online without watermark.")
 
@@ -581,6 +403,7 @@ if st.session_state["nav_selection"] == "Home":
         if st.button("Launch Free HD Video Downloader 📥", key="btn_launch_dl"):
             switch_page("SnapCraft Downloader")
 
+    st.markdown(theme.feature_cards(), unsafe_allow_html=True)
     st.write("")
     st.markdown("### Top Free ElevenLabs Alternative & Media Downloader for Creators")
     st.write("TonBox AI provides high-bitrate neural text to speech and high-speed media downloading tools under one unified studio.")
@@ -724,8 +547,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
 # PAGE 3: SNAPCRAFT MEDIA SUITE
 # ==========================================
 elif st.session_state["nav_selection"] == "SnapCraft Downloader":
-    st.markdown("### 📥 SnapCraft Media Downloader")
-    st.caption("Sub-second analysis for YouTube Shorts, 4K/2K/1080p/720p Videos, and Instagram Reels.")
+    st.markdown(theme.section_title("download", "SnapCraft Media Downloader", "Sub-second analysis for YouTube Shorts, 4K/2K/1080p/720p Videos, and Instagram Reels."), unsafe_allow_html=True)
 
     if is_cookie_active():
         st.markdown('<span class="status-badge status-active">🍪 Authenticated Cookie Active</span>', unsafe_allow_html=True)
