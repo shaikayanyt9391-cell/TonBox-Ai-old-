@@ -556,22 +556,7 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
     out_file = os.path.join("outputs", out_name)
 
     if voice.get("type") == "custom":
-        try:
-            synthesize_custom_clone_voice(voice["name"], clean_text, out_file)
-        except Exception as e:
-            # Colab is disconnected or sleeping: Seamless neural fallback
-            st.warning("⚡ Primary GPU worker is offline. Generated using high-speed neural engine.")
-            vname = voice["name"].lower()
-            if "hindi" in vname:
-                fallback_code = "hi-IN-MadhurNeural"
-            elif "telugu" in vname:
-                fallback_code = "te-IN-MohanNeural"
-            else:
-                fallback_code = "en-IN-PrabhatNeural"
-
-            fallback_voice = {"id": fallback_code, "name": voice["name"], "rate": "+0%", "pitch": "+0Hz"}
-            rate_str, pitch_str, vol_str = compose_prosody(fallback_voice, speed_pct, pitch_pct, emotion)
-            asyncio.run(generate_fast_parallel_speech(clean_text, fallback_code, rate_str, pitch_str, out_file, vol_str))
+        synthesize_custom_clone_voice(voice["name"], clean_text, out_file)
     else:
         rate_str, pitch_str, vol_str = compose_prosody(voice, speed_pct, pitch_pct, emotion)
         asyncio.run(generate_fast_parallel_speech(clean_text, voice["id"], rate_str, pitch_str, out_file, vol_str))
@@ -584,7 +569,6 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
         "filename": out_name
     })
     return out_file
-
 cloned_files = [os.path.splitext(os.path.basename(f))[0] for f in glob.glob("cloned_voices/*.wav")]
 
 # Sidebar Dock (Desktop & Navigation)
