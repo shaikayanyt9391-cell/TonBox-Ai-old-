@@ -9,7 +9,7 @@ import edge_tts
 import streamlit as st
 import streamlit.components.v1 as components
 
-# Import modular catalog & prosody tools
+# Import your modular catalog & prosody tools
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
 VOICE_CATALOG = build_voice_catalog()
 
@@ -62,7 +62,7 @@ components.html(
             }
 
             setMeta('name', 'description', 'Convert your scripts into natural, emotional voiceovers in Hindi and English. Free unlimited AI text to speech with no character limits or sign-ups.');
-            setMeta('name', 'keywords', 'free unlimited text to speech, text to speech without character limit free, free ai voice generator no sign up, realistic text to speech mp3 download free, elevenlabs free alternative unlimited, best free text to speech for youtube shorts, natural text to speech converter free unlimited, youtube video download for free online, free youtube shorts downloader no watermark, yt video download 1080p free online, instagram reels downloader free without login, download shorts video to mp4 free unlimited, snapcraft media downloader, tonbox ai');
+            setMeta('name', 'keywords', 'free unlimited text to speech, text to speech without character limit free, free ai voice generator no sign up, realistic text to speech mp3 download free, elevenlabs free alternative unlimited, best free text to speech for youtube shorts, snapcraft media downloader, tonbox ai');
             setMeta('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
@@ -389,9 +389,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ==========================================
-# NATURAL HUMAN CADENCE PREPROCESSOR
-# ==========================================
+# Natural human cadence text sanitizer
 def sanitize_speech_text(text: str) -> str:
     if not text:
         return ""
@@ -403,9 +401,6 @@ def sanitize_speech_text(text: str) -> str:
     cleaned = re.sub(r'\s+', ' ', cleaned).strip()
     return cleaned
 
-# ==========================================
-# STUDIO SYNTHESIS WITH VOLUME PROSODY
-# ==========================================
 async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_str, out_path, volume_str="+0%"):
     paragraphs = [p.strip() for p in clean_text.split("\n") if p.strip()]
     if not paragraphs:
@@ -575,7 +570,7 @@ def render_compliance_footer():
     """, unsafe_allow_html=True)
 
 # ==========================================
-# PAGE 1: HOME (MATCHING YOUR SCREENSHOT)
+# PAGE 1: HOME (HERO SECTION & DUAL CTAS)
 # ==========================================
 if st.session_state["nav_selection"] == "Home":
     st.markdown("# Free Hindi Text to Speech & Realistic AI Voice Generator")
@@ -587,7 +582,7 @@ if st.session_state["nav_selection"] == "Home":
     </div>
     """, unsafe_allow_html=True)
 
-    # DUAL ACTION BUTTONS (VOICE STUDIO & DOWLOADER)
+    # DUAL ACTION BUTTONS (VOICE STUDIO & DOWNLOADER)
     btn_col1, btn_col2, _ = st.columns([1.3, 1.4, 1.5])
     with btn_col1:
         st.markdown('<div class="primary-btn">', unsafe_allow_html=True)
@@ -912,7 +907,7 @@ elif st.session_state["nav_selection"] == "About":
     render_compliance_footer()
 
 # ==========================================
-# FOOTER: HIGH-DENSITY SEO DOCUMENTATION (INDEXED BY GOOGLEBOT)
+# FOOTER: HIGH-DENSITY SEO DOCUMENTATION
 # ==========================================
 st.divider()
 st.markdown("""
