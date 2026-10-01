@@ -1,5 +1,5 @@
 # Lightweight Python base image
-FROM python:3.10-slim
+FROM python:3.12-slim
 
 # Prevent Python from writing .pyc files and enable immediate logging
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -9,7 +9,12 @@ ENV PYTHONUNBUFFERED=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     curl \
+    unzip \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+
+# Deno: JavaScript runtime that yt-dlp needs to solve YouTube challenges
+RUN curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/usr/local sh
 
 # Set working directory inside container
 WORKDIR /app
@@ -19,7 +24,8 @@ COPY requirements.txt .
 
 # Install dependencies without local caching to save container space
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+    pip install --no-cache-dir -r requirements.txt && \
+    pip install --no-cache-dir -U yt-dlp yt-dlp-ejs
 
 # Copy all project files into the container
 COPY . .
