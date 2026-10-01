@@ -11,9 +11,20 @@ import theme
 import streamlit as st
 import streamlit.components.v1 as components
 
+# ==========================================
+# 1. CORE STREAMLIT CONFIGURATION (MUST BE FIRST)
+# ==========================================
+st.set_page_config(
+    page_title="TonBox AI: Free Text to Speech, YouTube & Instagram Downloader",
+    page_icon=(theme.LOGO_PATH if os.path.exists(theme.LOGO_PATH) else "🎙️"),
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+theme.inject()
+
 from rate_limiter import check_rate_limit
 
-# Import modular catalog & prosody tools
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
 VOICE_CATALOG = build_voice_catalog()
 
@@ -28,11 +39,8 @@ if azure_tts and azure_tts.enabled():
     try:
         VOICE_CATALOG = _azure_catalog()
     except Exception:
-        pass  # keep the free edge-tts catalog
+        pass
 
-# ==========================================
-# AUTO-LOAD COOKIES FROM RENDER SECRETS / ENV
-# ==========================================
 if os.environ.get("YT_COOKIES"):
     try:
         raw_cookies = os.environ["YT_COOKIES"].strip()
@@ -43,7 +51,6 @@ if os.environ.get("YT_COOKIES"):
     except Exception:
         pass
 
-# Core Downloader Engine Import
 from snapcraft_core import (
     extract,
     get_video_qualities,
@@ -55,9 +62,6 @@ from snapcraft_core import (
     friendly_error,
 )
 
-# ==========================================
-# 0. ADVANCED SEO, 100+ KEYWORDS & PNG LOGO
-# ==========================================
 LOGO_URL = "https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.png"
 
 components.html(
@@ -66,7 +70,6 @@ components.html(
         (function() {{
             var head = window.parent.document.getElementsByTagName('head')[0];
             
-            // 1. UPDATED SEARCH TITLE
             var pageTitle = "TonBox AI: Free Text to Speech, YouTube 1080p & Instagram Reels Downloader";
             window.parent.document.title = pageTitle;
 
@@ -88,12 +91,9 @@ components.html(
                 el.setAttribute('content', content);
             }}
 
-            // 2. SEARCH META DESCRIPTION FOR GOOGLE SNIPPET
             setMeta('name', 'description', 'Free unlimited Hindi & English AI Text to Speech. Download YouTube 1080p/4K Videos, Shorts, Ultra HD Thumbnails, and Instagram Reels & DP fast without watermark or login.');
             
-            // 100+ HIGH INTENT SEARCH KEYWORDS (50+ TTS + 50+ DOWNLOADER)
             var allKeywords = [
-                // 50+ Text to Speech Keywords
                 "free unlimited text to speech", "text to speech without character limit free", "free ai voice generator no sign up",
                 "realistic text to speech mp3 download free", "elevenlabs free alternative unlimited", "best free text to speech for youtube shorts",
                 "natural text to speech converter free unlimited", "hindi text to speech online free", "free hindi ai voice generator",
@@ -110,7 +110,6 @@ components.html(
                 "female ai voice generator free", "male ai voice generator free", "realistic speech synthesis online",
                 "fast text to speech generator", "browser text to speech no registration", "unlimited tts generator free",
                 "free tts software online", "best tts for instagram reels", "ai voice studio online free",
-                // 50+ Media Downloader Keywords
                 "youtube video download for free online", "free youtube shorts downloader no watermark", "yt video download 1080p free online",
                 "download shorts video to mp4 free unlimited", "youtube 4k video downloader free", "youtube 2k video downloader online",
                 "youtube to mp3 converter 320kbps free", "download high quality audio from youtube", "youtube video audio extractor free",
@@ -135,7 +134,6 @@ components.html(
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
 
-            // Open Graph (WhatsApp, Telegram & Social Previews)
             var logoPngUrl = "{LOGO_URL}";
             setMeta('property', 'og:title', 'TonBox AI: Free Text to Speech & Media Downloader');
             setMeta('property', 'og:description', 'Convert scripts into natural voices in Hindi/English & download YouTube 1080p videos, thumbnails, and Instagram Reels.');
@@ -143,7 +141,6 @@ components.html(
             setMeta('property', 'og:type', 'website');
             setMeta('property', 'og:image', logoPngUrl);
 
-            // 3. LOGO & FAVICON INJECTIONS (PNG ONLY)
             function setFavicon(rel, href, type, sizes) {{
                 var link = window.parent.document.querySelector('link[rel="' + rel + '"]');
                 if (!link) {{
@@ -160,7 +157,6 @@ components.html(
             setFavicon('shortcut icon', logoPngUrl, 'image/png', '192x192');
             setFavicon('apple-touch-icon', logoPngUrl, 'image/png', '180x180');
 
-            // Google AdSense loader
             if (!window.parent.document.querySelector('script[src*="pagead2.googlesyndication.com"]')) {{
                 var script = window.parent.document.createElement('script');
                 script.async = true;
@@ -169,7 +165,6 @@ components.html(
                 head.appendChild(script);
             }}
 
-            // 4. STRUCTURED DATA SCHEMA FOR GOOGLE CRAWLER
             if (!window.parent.document.querySelector('#seo-schema-jsonld')) {{
                 var schemaScript = window.parent.document.createElement('script');
                 schemaScript.id = 'seo-schema-jsonld';
@@ -196,16 +191,6 @@ components.html(
     """,
     height=0,
     width=0,
-)
-
-# ==========================================
-# 1. CORE CONFIG & DIRECTORIES
-# ==========================================
-st.set_page_config(
-    page_title="TonBox AI: Free Text to Speech, YouTube & Instagram Downloader",
-    page_icon=(theme.LOGO_PATH if os.path.exists(theme.LOGO_PATH) else "🎙️"),
-    layout="wide",
-    initial_sidebar_state="expanded"
 )
 
 os.makedirs("outputs", exist_ok=True)
@@ -243,9 +228,6 @@ if "dl_audio_file" not in st.session_state:
     st.session_state["dl_audio_file"] = None
 if "dl_thumb_file" not in st.session_state:
     st.session_state["dl_thumb_file"] = None
-
-# Premium theme (CSS, animations, icons)
-theme.inject()
 
 def sanitize_speech_text(text: str) -> str:
     return tts_engine.clean_text(text)
@@ -347,7 +329,6 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
     })
     return out_file
 
-# SIDEBAR NAVIGATION
 def _nav_btn(key, icon_name, page, tip):
     active = st.session_state["nav_selection"] == page
     if st.button("\u200b", key=key, icon=icon_name, help=tip, type="primary" if active else "secondary"):
@@ -362,7 +343,6 @@ with st.sidebar:
     _nav_btn("nav_hist", ":material/history:", "History", "Generation History")
     _nav_btn("nav_about", ":material/info:", "About", "About & Legal Policies")
 
-# TOP HEADER
 st.markdown(theme.header_html(st.session_state["nav_selection"], is_cookie_active()), unsafe_allow_html=True)
 
 def switch_page(pname):
@@ -380,7 +360,7 @@ def render_compliance_footer():
     """, unsafe_allow_html=True)
 
 # ==========================================
-# PAGE 1: HOME (WITH DUAL HIGH-CONTRAST BUTTONS & 100+ KEYWORDS)
+# PAGE 1: HOME
 # ==========================================
 if st.session_state["nav_selection"] == "Home":
     st.markdown(theme.hero_badge("Free creator studio"), unsafe_allow_html=True)
@@ -393,7 +373,6 @@ if st.session_state["nav_selection"] == "Home":
     </div>
     """, unsafe_allow_html=True)
 
-    # TWO HIGH CONTRAST CTAS SIDE-BY-SIDE
     btn_col1, btn_col2, _ = st.columns([1.6, 1.9, 1.2])
     with btn_col1:
         if st.button("Launch Free Voice Studio 🎙️", key="btn_launch_tts"):
@@ -417,7 +396,6 @@ if st.session_state["nav_selection"] == "Home":
     * **High-Bitrate MP3 Extractor:** Extract clean 320kbps MP3 audio from any video in seconds.
     """)
 
-    # 100+ KEYWORDS DIRECTLY INDEXABLE BY GOOGLEBOT
     st.markdown("""
     <div class="seo-keyword-grid">
         <b>Popular Keyword Directory:</b><br/>
@@ -606,7 +584,6 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
 
         st.write("")
 
-        # VIDEO DOWNLOADER
         st.markdown('<div class="action-box">', unsafe_allow_html=True)
         st.markdown("#### 🎬 Video Options (All Qualities)")
         vid_qualities = get_video_qualities(info)
@@ -631,7 +608,6 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
             )
         st.markdown('</div>', unsafe_allow_html=True)
 
-        # AUDIO EXTRACTOR
         st.markdown('<div class="action-box">', unsafe_allow_html=True)
         st.markdown("#### 🎵 Audio Extractor")
         st.caption("320kbps High-Quality Direct MP3")
@@ -655,7 +631,6 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
             )
         st.markdown('</div>', unsafe_allow_html=True)
 
-        # THUMBNAIL DOWNLOADER
         st.markdown('<div class="action-box">', unsafe_allow_html=True)
         st.markdown("#### 🖼️ Thumbnail Saver")
         if st.button("Prepare Ultra HD Thumbnail", key="btn_prep_thumb"):
