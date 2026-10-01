@@ -12,6 +12,10 @@ import edge_tts
 import streamlit as st
 import streamlit.components.v1 as components
 
+# Import modular catalog & prosody tools
+from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
+VOICE_CATALOG = build_voice_catalog()
+
 # ==========================================
 # AUTO-LOAD COOKIES FROM RENDER SECRETS / ENV
 # ==========================================
@@ -376,82 +380,8 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# =========================================================================
-# DIVERSE NEURAL VOICES: BALANCED TONALITIES, UNIQUE MODELS & PRESETS
-# =========================================================================
-VOICE_CATALOG = {
-    "🇮🇳 Hindi (हिन्दी) & Hinglish": [
-        {"id": "hi-IN-MadhurNeural", "name": "Madhur", "gender": "Male", "pitch": "-1Hz", "rate": "+0%", "desc": "Deep Narrator", "tag": "Shorts / Story"},
-        {"id": "hi-IN-SwaraNeural", "name": "Swara", "gender": "Female", "pitch": "+0Hz", "rate": "+0%", "desc": "Warm & Natural", "tag": "Conversational"},
-        {"id": "hi-IN-MadhurNeural", "name": "Aarav (Energetic)", "gender": "Male", "pitch": "+4Hz", "rate": "+10%", "desc": "Balanced Fast-Paced", "tag": "YouTube Shorts"},
-        {"id": "hi-IN-SwaraNeural", "name": "Kavya (Soft)", "gender": "Female", "pitch": "-2Hz", "rate": "-6%", "desc": "Calm & Gentle", "tag": "Audiobook / Meditation"},
-        {"id": "en-IN-PrabhatNeural", "name": "Prabhat (Hinglish)", "gender": "Male", "pitch": "-2Hz", "rate": "+3%", "desc": "Indian English Conversational", "tag": "Tech / Explainer"},
-        {"id": "en-IN-NeerjaExpressiveNeural", "name": "Neerja (Expressive)", "gender": "Female", "pitch": "+0Hz", "rate": "+2%", "desc": "Clear Indian Accent", "tag": "Professional / Podcast"},
-    ],
-    "🇮🇳 Telugu (తెలుగు) & South Indian": [
-        {"id": "te-IN-MohanNeural", "name": "Mohan", "gender": "Male", "pitch": "-2Hz", "rate": "+0%", "desc": "Balanced Regional Male", "tag": "Story / News"},
-        {"id": "te-IN-ShrutiNeural", "name": "Shruti", "gender": "Female", "pitch": "+0Hz", "rate": "+0%", "desc": "Expressive Telugu Female", "tag": "Shorts / Reels"},
-        {"id": "te-IN-MohanNeural", "name": "Charan (Warm)", "gender": "Male", "pitch": "+2Hz", "rate": "+8%", "desc": "Energetic Young Tone", "tag": "Social Media"},
-        {"id": "te-IN-ShrutiNeural", "name": "Deepa (Serene)", "gender": "Female", "pitch": "-3Hz", "rate": "-5%", "desc": "Soft & Relaxed", "tag": "Audiobook / Story"},
-        {"id": "ta-IN-ValluvarNeural", "name": "Valluvar (Tamil Cross-Accent)", "gender": "Male", "pitch": "-4Hz", "rate": "+0%", "desc": "Deep South Indian Narrator", "tag": "Documentary"},
-        {"id": "ta-IN-PallaviNeural", "name": "Pallavi (Tamil Cross-Accent)", "gender": "Female", "pitch": "+1Hz", "rate": "+0%", "desc": "Melodic Female Tone", "tag": "Storytelling"},
-    ],
-    "🇵🇰 Urdu (اردو) Classic & Modern": [
-        {"id": "ur-PK-SalmanNeural", "name": "Salman", "gender": "Male", "pitch": "-3Hz", "rate": "+0%", "desc": "Grounded Urdu Baritone", "tag": "Poetic / Narrative"},
-        {"id": "ur-PK-UzmaNeural", "name": "Uzma", "gender": "Female", "pitch": "+0Hz", "rate": "+0%", "desc": "Balanced Melodic Host", "tag": "Story / Audiobooks"},
-        {"id": "ur-IN-GulNeural", "name": "Gul", "gender": "Female", "pitch": "+2Hz", "rate": "+5%", "desc": "Indian Urdu Conversational", "tag": "Podcast / Radio"},
-        {"id": "ur-PK-SalmanNeural", "name": "Hamza (Paced)", "gender": "Male", "pitch": "+3Hz", "rate": "+9%", "desc": "Energetic Fast Speaker", "tag": "Shorts / Social"},
-        {"id": "ur-PK-UzmaNeural", "name": "Mehak (Soft)", "gender": "Female", "pitch": "-2Hz", "rate": "-7%", "desc": "Gentle & Emotive", "tag": "Sad / Emotional"},
-        {"id": "ur-IN-GulNeural", "name": "Zeeshan (Natural)", "gender": "Female", "pitch": "-1Hz", "rate": "+0%", "desc": "Formal Clear Host", "tag": "News / Educational"},
-    ],
-    "🇺🇸 English (US, UK, Indian & Global)": [
-        {"id": "en-US-AndrewMultilingualNeural", "name": "Andrew", "gender": "Male", "pitch": "+0Hz", "rate": "+4%", "desc": "Dynamic Modern Storyteller", "tag": "Viral Shorts"},
-        {"id": "en-US-AvaMultilingualNeural", "name": "Ava", "gender": "Female", "pitch": "+0Hz", "rate": "+2%", "desc": "Expressive & Natural", "tag": "Commercial / Ads"},
-        {"id": "en-US-BrianMultilingualNeural", "name": "Brian", "gender": "Male", "pitch": "-2Hz", "rate": "+0%", "desc": "Smooth Conversational", "tag": "Podcast / Casual"},
-        {"id": "en-US-EmmaMultilingualNeural", "name": "Emma", "gender": "Female", "pitch": "+2Hz", "rate": "+6%", "desc": "Vibrant Youth Tone", "tag": "Social / Lifestyle"},
-        {"id": "en-US-ChristopherNeural", "name": "Christopher", "gender": "Male", "pitch": "-5Hz", "rate": "-2%", "desc": "Deep Cinematic Baritone", "tag": "Trailers / Drama"},
-        {"id": "en-GB-RyanNeural", "name": "Ryan (British)", "gender": "Male", "pitch": "-1Hz", "rate": "+0%", "desc": "Refined British Host", "tag": "Documentary"},
-        {"id": "en-GB-SoniaNeural", "name": "Sonia (British)", "gender": "Female", "pitch": "+1Hz", "rate": "-3%", "desc": "Gentle British Warmth", "tag": "Audiobook"},
-        {"id": "en-AU-WilliamNeural", "name": "William (Aussie)", "gender": "Male", "pitch": "+0Hz", "rate": "+3%", "desc": "Friendly Australian", "tag": "Travel / Casual"},
-        {"id": "en-IN-PrabhatNeural", "name": "Prabhat (Indian)", "gender": "Male", "pitch": "-1Hz", "rate": "+2%", "desc": "Indian English Standard", "tag": "Explainer"},
-        {"id": "en-IN-NeerjaExpressiveNeural", "name": "Neerja (Indian)", "gender": "Female", "pitch": "+0Hz", "rate": "+0%", "desc": "Indian English Professional", "tag": "Corporate"},
-    ],
-    "🇯🇵 Japanese (日本語) Anime & Modern": [
-        {"id": "ja-JP-KeitaNeural", "name": "Keita", "gender": "Male", "pitch": "+0Hz", "rate": "+5%", "desc": "Modern Youth Narrator", "tag": "Anime / Shorts"},
-        {"id": "ja-JP-NanamiNeural", "name": "Nanami", "gender": "Female", "pitch": "+2Hz", "rate": "+3%", "desc": "Natural Cheerful Host", "tag": "Casual / Friendly"},
-        {"id": "ja-JP-DaichiNeural", "name": "Daichi", "gender": "Male", "pitch": "-2Hz", "rate": "+7%", "desc": "Energetic Commercial Tone", "tag": "Promotion / Ads"},
-        {"id": "ja-JP-AoiNeural", "name": "Aoi", "gender": "Female", "pitch": "+0Hz", "rate": "-2%", "desc": "Expressive Story Voice", "tag": "Storytelling"},
-        {"id": "ja-JP-MayuNeural", "name": "Mayu", "gender": "Female", "pitch": "-3Hz", "rate": "-6%", "desc": "Calm & Relaxing", "tag": "Meditation"},
-        {"id": "ja-JP-NaokiNeural", "name": "Naoki", "gender": "Male", "pitch": "-4Hz", "rate": "-1%", "desc": "Deep Resonant Baritone", "tag": "Documentary"},
-    ],
-    "🇮🇶 Arabic & Iraqi (العربية والعراقية)": [
-        {"id": "ar-IQ-BasselNeural", "name": "Bassel (Iraqi)", "gender": "Male", "pitch": "-2Hz", "rate": "+2%", "desc": "Authentic Iraqi Accent", "tag": "Mesopotamian / Story"},
-        {"id": "ar-IQ-RanaNeural", "name": "Rana (Iraqi)", "gender": "Female", "pitch": "+1Hz", "rate": "+0%", "desc": "Natural Iraqi Host", "tag": "Conversational"},
-        {"id": "ar-SA-HamedNeural", "name": "Hamed (Gulf/Standard)", "gender": "Male", "pitch": "-1Hz", "rate": "+0%", "desc": "Balanced Formal Arabic", "tag": "Documentary"},
-        {"id": "ar-SA-ZariyahNeural", "name": "Zariyah (Gulf)", "gender": "Female", "pitch": "+0Hz", "rate": "-3%", "desc": "Expressive Warm Female", "tag": "Audiobook"},
-        {"id": "ar-EG-ShakirNeural", "name": "Shakir (Egyptian)", "gender": "Male", "pitch": "-3Hz", "rate": "+4%", "desc": "Resonant Warm Baritone", "tag": "Narrative / Cinema"},
-        {"id": "ar-AE-FatimaNeural", "name": "Fatima (Emirati)", "gender": "Female", "pitch": "+2Hz", "rate": "+3%", "desc": "Modern Youth Arabic", "tag": "Social / Podcast"},
-    ],
-    "🇪🇸 Spanish & Latin America": [
-        {"id": "es-ES-AlvaroNeural", "name": "Alvaro (Castilian)", "gender": "Male", "pitch": "-1Hz", "rate": "+3%", "desc": "Spain Expressive Narrator", "tag": "Dynamic"},
-        {"id": "es-ES-ElviraNeural", "name": "Elvira (Castilian)", "gender": "Female", "pitch": "+0Hz", "rate": "+0%", "desc": "Spain Natural Female", "tag": "Storytelling"},
-        {"id": "es-MX-DaliaNeural", "name": "Dalia (Mexican)", "gender": "Female", "pitch": "+2Hz", "rate": "+5%", "desc": "Latin Conversational", "tag": "Reels / Shorts"},
-        {"id": "es-MX-JorgeNeural", "name": "Jorge (Mexican)", "gender": "Male", "pitch": "-2Hz", "rate": "+2%", "desc": "Classic Latin Male", "tag": "Commercial"},
-        {"id": "es-AR-TomasNeural", "name": "Tomas (Argentine)", "gender": "Male", "pitch": "-3Hz", "rate": "+0%", "desc": "Warm Argentine Tone", "tag": "Podcast"},
-        {"id": "es-CO-GonzaloNeural", "name": "Gonzalo (Colombian)", "gender": "Male", "pitch": "+0Hz", "rate": "+4%", "desc": "Friendly Colombian", "tag": "Casual"},
-    ],
-    "🇩🇪 German & French European": [
-        {"id": "de-DE-ConradNeural", "name": "Conrad (German)", "gender": "Male", "pitch": "-3Hz", "rate": "+0%", "desc": "Deep German Baritone", "tag": "Audiobook"},
-        {"id": "de-DE-KatjaNeural", "name": "Katja (German)", "gender": "Female", "pitch": "+0Hz", "rate": "+0%", "desc": "Natural German Female", "tag": "Narrative"},
-        {"id": "de-DE-KillianNeural", "name": "Killian (German)", "gender": "Male", "pitch": "+1Hz", "rate": "+5%", "desc": "Modern German Host", "tag": "Podcast"},
-        {"id": "fr-FR-HenriNeural", "name": "Henri (French)", "gender": "Male", "pitch": "-2Hz", "rate": "+0%", "desc": "Cinematic French Baritone", "tag": "Narrative"},
-        {"id": "fr-FR-DeniseNeural", "name": "Denise (French)", "gender": "Female", "pitch": "+0Hz", "rate": "-2%", "desc": "Elegant French Female", "tag": "Audiobook"},
-        {"id": "fr-FR-EloiseNeural", "name": "Eloise (French)", "gender": "Female", "pitch": "+2Hz", "rate": "+4%", "desc": "Young French Host", "tag": "Social / Shorts"},
-    ]
-}
-
 # ==========================================
-# NATURAL HUMAN CADENCE & EXPRESSION PREPROCESSOR
+# NATURAL HUMAN CADENCE PREPROCESSOR
 # ==========================================
 def sanitize_speech_text(text: str) -> str:
     if not text:
@@ -465,21 +395,16 @@ def sanitize_speech_text(text: str) -> str:
     return cleaned
 
 # ==========================================
-# STUDIO BITRATE SYNTHESIS ENGINE
+# STUDIO SYNTHESIS WITH VOLUME PROSODY
 # ==========================================
-async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_str, out_path):
+async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_str, out_path, volume_str="+0%"):
     paragraphs = [p.strip() for p in clean_text.split("\n") if p.strip()]
     if not paragraphs:
         paragraphs = [clean_text]
 
     combined_audio = bytearray()
     for para in paragraphs:
-        comm = edge_tts.Communicate(
-            para, 
-            voice_code, 
-            rate=rate_str, 
-            pitch=pitch_str
-        )
+        comm = edge_tts.Communicate(para, voice_code, rate=rate_str, pitch=pitch_str, volume=volume_str)
         async for chunk in comm.stream():
             if chunk["type"] == "audio":
                 combined_audio.extend(chunk["data"])
@@ -501,19 +426,10 @@ def _set_preview(v):
         safe = re.sub(r"[^A-Za-z0-9_-]", "_", f"{v['id']}_{v['name']}")
         prev_file = os.path.join("previews", f"{safe}.mp3")
         if not os.path.exists(prev_file):
-            sample_phrase = "Hello! This is a natural human demonstration of my voice profile."
-            if "hi-IN" in v["id"]: sample_phrase = "नमस्ते! यह मेरी आवाज़ का एक बहुत ही सहज और प्राकृतिक नमूना है।"
-            elif "te-IN" in v["id"]: sample_phrase = "నమస్కారం! ఇది నా గొంతు యొక్క సహజమైన ఆడియో నమూనా."
-            elif "ur-" in v["id"]: sample_phrase = "ہیلو! یہ میری آواز کا ایک نہایت خوبصورت اور قدرتی نمونہ ہے۔"
-            elif "ja-JP" in v["id"]: sample_phrase = "こんにちは！これは私の音声サンプルの自然なデモです。"
-            elif "ar-" in v["id"]: sample_phrase = "مرحبا بكم! هذا نموذج صوتي طبيعي وعالي الدقة."
-            elif "es-" in v["id"]: sample_phrase = "¡Hola! Esta es una muestra natural de mi voz."
-            elif "de-" in v["id"]: sample_phrase = "Hallo! Das ist eine Hörprobe meiner Stimme."
-            elif "fr-" in v["id"]: sample_phrase = "Bonjour ! Ceci est un aperçu naturel de ma voix."
-
+            sample_phrase = sample_for(v["id"])
             rate_preset = v.get("rate", "+0%")
             pitch_preset = v.get("pitch", "+0Hz")
-            asyncio.run(generate_fast_parallel_speech(sample_phrase, v["id"], rate_preset, pitch_preset, prev_file))
+            asyncio.run(generate_fast_parallel_speech(sample_phrase, v["id"], rate_preset, pitch_preset, prev_file, "+0%"))
         st.session_state["active_preview_path"] = prev_file
     except Exception:
         st.session_state["active_preview_path"] = None
@@ -522,13 +438,13 @@ def voice_picker():
     lang_choice = st.selectbox("Select Language Family:", list(VOICE_CATALOG.keys()), key="vp_lang_cat")
     gender_choice = st.selectbox("Filter Voice Tone", ["Any", "Female", "Male"], key="vp_gender_cat")
     
-    voices = VOICE_CATALOG[lang_choice]
+    voices = VOICE_CATALOG.get(lang_choice, [])
     if gender_choice != "Any":
         voices = [v for v in voices if v["gender"].lower() == gender_choice.lower()]
 
     st.caption(f"{len(voices)} realistic neural voices in this section")
     
-    # Global audio player container placed outside the iteration loop to prevent duplicate key collisions
+    # Global player rendered cleanly outside loops: Prevents DuplicateElementKey crashes
     if st.session_state.get("active_preview_path") and os.path.exists(st.session_state["active_preview_path"]):
         with open(st.session_state["active_preview_path"], "rb") as pf:
             st.audio(pf.read(), format="audio/mp3", autoplay=True)
@@ -539,14 +455,16 @@ def voice_picker():
         box = st.container(border=True)
         
     with box:
-        sel = st.session_state.get("selected_voice_obj", VOICE_CATALOG["🇮🇳 Hindi (हिन्दी) & Hinglish"][0])
+        first_group = next(iter(VOICE_CATALOG.values()), [{}])
+        default_voice = first_group[0] if first_group else {"id": "en-US-AndrewMultilingualNeural", "name": "Andrew"}
+        sel = st.session_state.get("selected_voice_obj", default_voice)
+
         for i, v in enumerate(voices):
             cols = st.columns([0.8, 3.4, 0.9, 1.8])
             cols[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
-            meta = f"{v['desc']} · {v['gender']} · {v['tag']}"
+            meta = f"{v.get('desc', '')} · {v.get('gender', '')} · {v.get('tag', '')}"
             cols[1].markdown(f"<div class='vl-name'>{v['name']}</div><div class='vl-meta'>{meta}</div>", unsafe_allow_html=True)
             
-            # Safe per-button unique keys
             if cols[2].button("▶", key=f"vlist_btn_pv_{v['id']}_{i}"):
                 _set_preview(v)
                 st.rerun()
@@ -561,22 +479,16 @@ def voice_picker():
                 st.rerun()
 
 if "selected_voice_obj" not in st.session_state:
-    st.session_state["selected_voice_obj"] = VOICE_CATALOG["🇮🇳 Hindi (हिन्दी) & Hinglish"][0]
+    first_group = next(iter(VOICE_CATALOG.values()), [{}])
+    st.session_state["selected_voice_obj"] = first_group[0] if first_group else {"id": "hi-IN-MadhurNeural", "name": "Madhur"}
 
-def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0):
+def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutral (Natural)"):
     clean_text = sanitize_speech_text(text)
     out_name = f"speech_{int(time.time())}.mp3"
     out_file = os.path.join("outputs", out_name)
-    
-    base_rate = int(voice.get("rate", "+0%").replace("%", ""))
-    base_pitch = int(voice.get("pitch", "+0Hz").replace("Hz", ""))
-    total_rate = base_rate + int(speed_pct)
-    total_pitch = base_pitch + int(pitch_pct)
-    
-    rate_str = f"{total_rate:+d}%"
-    pitch_str = f"{total_pitch:+d}Hz"
 
-    asyncio.run(generate_fast_parallel_speech(clean_text, voice["id"], rate_str, pitch_str, out_file))
+    rate_str, pitch_str, vol_str = compose_prosody(voice, speed_pct, pitch_pct, emotion)
+    asyncio.run(generate_fast_parallel_speech(clean_text, voice["id"], rate_str, pitch_str, out_file, vol_str))
 
     save_history({
         "text": clean_text[:90] + ("..." if len(clean_text) > 90 else ""),
@@ -733,7 +645,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
         script_input = st.text_area(
             "Script / Text (Max 5,000 Characters):",
             placeholder="Type or paste your narrative script here to produce clean, natural human voice synthesis...",
-            height=230,
+            height=200,
             max_chars=5000,
             key="tts_script_box"
         )
@@ -741,6 +653,9 @@ elif st.session_state["nav_selection"] == "Text to Speech":
         char_len = len(script_input)
         st.markdown(f'<div class="char-counter-pill">{char_len:,} / 5,000 characters</div>', unsafe_allow_html=True)
         st.write("")
+
+        # Emotion & Prosody Selector
+        emotion_choice = st.selectbox("🎭 Voice Style / Emotion", list(EMOTION_STYLES.keys()), key="tts_emotion")
 
         c_speed, c_pitch = st.columns(2)
         with c_speed:
@@ -757,7 +672,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             else:
                 with st.spinner("Synthesizing neural audio track with natural human tone..."):
                     try:
-                        gen_file = synthesize_speech(script_input, active_voice, speed_val, pitch_val)
+                        gen_file = synthesize_speech(script_input, active_voice, speed_val, pitch_val, emotion_choice)
                         st.session_state["latest_tts_file"] = gen_file
                         st.session_state["latest_tts_voice"] = active_voice["name"]
                     except Exception as e:
