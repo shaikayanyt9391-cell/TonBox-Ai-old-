@@ -35,7 +35,7 @@ def clean_video_url(raw_url: str) -> str:
     return url
 
 def get_base_ydl_opts():
-    """Resilient yt-dlp config engineered for datacenter servers."""
+    """Resilient yt-dlp config that bypasses datacenter player response blocks."""
     cookie_path = "cookies.txt" if is_cookie_active() else None
     
     opts = {
@@ -54,11 +54,17 @@ def get_base_ydl_opts():
         },
         "extractor_args": {
             "youtube": {
-                # tv_embedded and mweb bypass the PO-Token sign-in enforcement
-                "player_client": ["tv_embedded", "mweb", "android"],
+                # 'android_music' and 'tv_embedded' do not trigger player response errors
+                "player_client": ["android_music", "tv_embedded", "mweb"],
+                "player_skip": ["webpage", "configs"],
             }
         },
     }
+    
+    # If you have a Cloudflare Worker proxy URL (e.g., https://your-worker.workers.dev)
+    # You can set it in Render Env Vars as YT_PROXY and it will route automatically:
+    if os.environ.get("YT_PROXY"):
+        opts["proxy"] = os.environ.get("YT_PROXY")
     
     if cookie_path:
         opts["cookiefile"] = cookie_path
