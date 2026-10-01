@@ -1,6 +1,7 @@
 import os
 import re
 import shutil
+import tempfile
 import time
 import glob
 import urllib.parse
@@ -11,8 +12,16 @@ import streamlit as st
 DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
+def _cookie_source():
+    """Render secret files live in the app folder (Python runtime) or /etc/secrets (Docker)."""
+    for path in ("cookies.txt", "/etc/secrets/cookies.txt"):
+        if os.path.exists(path) and os.path.getsize(path) > 20:
+            return path
+    return None
+
+
 def is_cookie_active() -> bool:
-    return os.path.exists("cookies.txt") and os.path.getsize("cookies.txt") > 20
+    return _cookie_source() is not None
 
 def clean_video_url(raw_url: str) -> str:
     """Extracts raw YouTube video ID cleanly to avoid tracking/playlist errors."""
@@ -58,7 +67,15 @@ def get_base_ydl_opts(player_clients=None, use_cookies=True):
         opts["proxy"] = os.environ["YT_PROXY"]
 
     if use_cookies and is_cookie_active():
-        opts["cookiefile"] = "cookies.txt"
+        # yt-dlp rewrites its cookie file; Render secret files are read-only,
+        # so always work on a private writable copy.
+        try:
+            fd, tmp = tempfile.mkstemp(suffix=".txt", prefix="ck_")
+            os.close(fd)
+            shutil.copyfile(_cookie_source(), tmp)
+            opts["cookiefile"] = tmp
+        except Exception:
+            opts["cookiefile"] = _cookie_source()
 
     return opts
 
