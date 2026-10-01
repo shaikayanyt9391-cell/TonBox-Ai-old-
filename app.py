@@ -36,7 +36,7 @@ from snapcraft_core import (
 )
 
 # ==========================================
-# 0. ADVANCED SEO, GOOGLE SEARCH SNIPPET & LOGO
+# 0. ADVANCED SEO, GOOGLE SEARCH SNIPPET & PNG LOGO
 # ==========================================
 components.html(
     """
@@ -44,11 +44,11 @@ components.html(
         (function() {
             var head = window.parent.document.getElementsByTagName('head')[0];
             
-            // 1. UPDATED SEARCH TITLE (VOICE + YOUTUBE & INSTAGRAM DOWNLOADER)
+            // 1. COMPREHENSIVE SEARCH TITLE (VOICE + YOUTUBE & INSTAGRAM DOWNLOADER)
             var pageTitle = "TonBox AI: Free Text to Speech, YouTube & Instagram Reels Downloader";
             window.parent.document.title = pageTitle;
 
-            // Viewport config
+            // Viewport configuration for mobile responsiveness
             var vp = window.parent.document.querySelector('meta[name="viewport"]');
             if (!vp) {
                 vp = window.parent.document.createElement('meta');
@@ -67,24 +67,25 @@ components.html(
                 el.setAttribute('content', content);
             }
 
-            // 2. UPDATED META DESCRIPTION & KEYWORDS FOR GOOGLE SNIPPET
+            // 2. SEARCH META DESCRIPTION & KEYWORDS FOR GOOGLE SNIPPET
             setMeta('name', 'description', 'Free unlimited Hindi & English AI Text to Speech. Download YouTube 1080p Videos, Shorts, Ultra HD Thumbnails, and Instagram Reels & DP fast without watermark or limits.');
             setMeta('name', 'keywords', 'free text to speech, hindi ai voice generator, free elevenlabs alternative, youtube video download 1080p free, youtube shorts downloader online, youtube thumbnail download hd, instagram reels downloader free, instagram dp downloader, snapcraft media downloader, tonbox ai');
             setMeta('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
 
-            // Open Graph (WhatsApp, Social Previews)
+            // Open Graph (WhatsApp, Telegram, Social Share Cards)
+            var logoPngUrl = 'https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.png';
+            var logoSvgUrl = 'https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.svg';
+
             setMeta('property', 'og:title', 'TonBox AI: Free Text to Speech, YouTube & Instagram Downloader');
-            setMeta('property', 'og:description', 'Convert scripts into natural voices in Hindi/English & download YouTube videos, thumbnails, and Instagram Reels.');
+            setMeta('property', 'og:description', 'Generate realistic Hindi & English AI voices & download YouTube 1080p videos, thumbnails, and Instagram Reels.');
             setMeta('property', 'og:url', 'https://tonboxai.online/');
             setMeta('property', 'og:type', 'website');
+            setMeta('property', 'og:image', logoPngUrl);
 
-            // 3. LOGO & FAVICON INJECTIONS
-            var logoRawUrl = 'https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.svg';
-            setMeta('property', 'og:image', logoRawUrl);
-
-            function setFavicon(rel, href, type) {
+            // 3. GOOGLE SEARCH FAVICON / PNG LOGO LINK INJECTIONS
+            function setFavicon(rel, href, type, sizes) {
                 var link = window.parent.document.querySelector('link[rel="' + rel + '"]');
                 if (!link) {
                     link = window.parent.document.createElement('link');
@@ -93,12 +94,16 @@ components.html(
                 }
                 link.setAttribute('href', href);
                 if (type) link.setAttribute('type', type);
+                if (sizes) link.setAttribute('sizes', sizes);
             }
-            setFavicon('icon', logoRawUrl, 'image/svg+xml');
-            setFavicon('shortcut icon', logoRawUrl, 'image/svg+xml');
-            setFavicon('apple-touch-icon', logoRawUrl);
 
-            // Google AdSense
+            // Google Search Favicon crawler checks PNG links specifically
+            setFavicon('icon', logoPngUrl, 'image/png', '192x192');
+            setFavicon('shortcut icon', logoPngUrl, 'image/png', '192x192');
+            setFavicon('apple-touch-icon', logoPngUrl, 'image/png', '180x180');
+            setFavicon('alternate icon', logoSvgUrl, 'image/svg+xml');
+
+            // Google AdSense script
             if (!window.parent.document.querySelector('script[src*="pagead2.googlesyndication.com"]')) {
                 var script = window.parent.document.createElement('script');
                 script.async = true;
@@ -107,7 +112,7 @@ components.html(
                 head.appendChild(script);
             }
 
-            // 4. GOOGLE JSON-LD SCHEMA
+            // 4. STRUCTURED DATA SCHEMA FOR GOOGLE CRAWLER
             if (!window.parent.document.querySelector('#seo-schema-jsonld')) {
                 var schemaScript = window.parent.document.createElement('script');
                 schemaScript.id = 'seo-schema-jsonld';
@@ -117,8 +122,8 @@ components.html(
                     "@type": "WebApplication",
                     "name": "TonBox AI Studio",
                     "url": "https://tonboxai.online",
-                    "logo": logoRawUrl,
-                    "description": "Free unlimited AI text to speech converter, YouTube video & thumbnail downloader, and Instagram Reels saver.",
+                    "logo": logoPngUrl,
+                    "description": "Free unlimited AI text to speech converter, YouTube video and thumbnail downloader, and Instagram Reels saver.",
                     "applicationCategory": "MultimediaApplication",
                     "operatingSystem": "All",
                     "offers": {
@@ -141,7 +146,7 @@ components.html(
 # ==========================================
 st.set_page_config(
     page_title="TonBox AI: Free Text to Speech, YouTube & Instagram Downloader",
-    page_icon="https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.svg",
+    page_icon="https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.png",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -549,7 +554,7 @@ with st.sidebar:
         st.session_state["nav_selection"] = "About"
         st.rerun()
 
-# --- TOP HEADER WITH YOUR GITHUB LOGO ---
+# --- TOP HEADER WITH GITHUB LOGO ---
 st.markdown(f"""
 <div class="top-header">
     <div style="display:flex; align-items:center; gap:12px;">
