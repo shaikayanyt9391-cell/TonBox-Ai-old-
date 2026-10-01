@@ -415,24 +415,28 @@ def load_custom_registry():
             return {}
     return {}
 
-def synthesize_custom_clone_voice(voice_name, text_to_speak, destination_output_file):
-    registry = load_custom_registry()
-    if voice_name not in registry:
+def synthesize_custom_clone_voice(voice_name, text, output_file, emotion="😐 Neutral (Natural)"):
+    profile = CUSTOM_VOICES.get(voice_name)
+    if not profile:
         raise ValueError(f"Custom voice profile '{voice_name}' not found.")
 
-    vinfo = registry[voice_name]
-    ref_audio = vinfo["file"]
-    ref_transcript = vinfo["transcript"]
+    # Direct emotion mapping for expressive F5-TTS output
+    emotion_clean = emotion.split(" ")[-1].strip("()")
+
+    # Prepend expression guidance for high-emotion delivery
+    prompt_text = text
+    if emotion_clean.lower() != "neutral":
+        prompt_text = f"({emotion_clean.lower()}) {text}"
 
     client = Client(COLAB_ENDPOINT)
     result = client.predict(
-        ref_audio=handle_file(ref_audio),
-        ref_text=ref_transcript,
-        gen_text=text_to_speak,
-        api_name="/clone_voice"
+        ref_audio=handle_file(profile["file"]),
+        ref_text=profile["transcript"],
+        gen_text=prompt_text,
+        api_name="/predict"
     )
-    shutil.copy(result, destination_output_file)
-    return destination_output_file
+    shutil.copyfile(result, output_file)
+    return output_file
 
 # ==========================================
 # STUDIO SYNTHESIS WITH VOLUME PROSODY
@@ -485,13 +489,13 @@ def voice_picker():
     custom_reg = load_custom_registry()
     has_custom = len(custom_reg) > 0
 
-    catalog_options = ["🌐 Standard Neural Voices"]
+    catalog_options = ["🌐 🌟 TonBox AI Voices"]
     if has_custom:
-        catalog_options.insert(0, "🌟 TonBox Cloned Profiles (Your Voices)")
+        catalog_options.insert(0, "🌟 TonBox AI Voices")
 
     cat_type = st.radio("Voice Engine Category:", catalog_options, horizontal=True)
 
-    if cat_type == "🌟 TonBox Cloned Profiles (Your Voices)":
+    if cat_type == "🌟 TonBox AI Voices":
         st.caption(f"{len(custom_reg)} personal zero-shot cloned voice profiles loaded")
         voices_list = [
             {
