@@ -11,7 +11,7 @@ import streamlit.components.v1 as components
 
 from rate_limiter import check_rate_limit
 
-# Import your modular catalog & prosody tools
+# Import modular catalog & prosody tools
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
 VOICE_CATALOG = build_voice_catalog()
 
@@ -36,15 +36,19 @@ from snapcraft_core import (
 )
 
 # ==========================================
-# 0. ADVANCED SEO INJECTION, VIEWPORT & ADSENSE
+# 0. ADVANCED SEO, GOOGLE SEARCH SNIPPET & LOGO
 # ==========================================
 components.html(
     """
     <script>
         (function() {
             var head = window.parent.document.getElementsByTagName('head')[0];
-            window.parent.document.title = "TonBox AI: Free Hindi Text to Speech & AI Voice Generator";
+            
+            // 1. UPDATED SEARCH TITLE (VOICE + YOUTUBE & INSTAGRAM DOWNLOADER)
+            var pageTitle = "TonBox AI: Free Text to Speech, YouTube & Instagram Reels Downloader";
+            window.parent.document.title = pageTitle;
 
+            // Viewport config
             var vp = window.parent.document.querySelector('meta[name="viewport"]');
             if (!vp) {
                 vp = window.parent.document.createElement('meta');
@@ -63,17 +67,38 @@ components.html(
                 el.setAttribute('content', content);
             }
 
-            setMeta('name', 'description', 'Convert your scripts into natural, emotional voiceovers in Hindi and English. Free unlimited AI text to speech with no character limits or sign-ups.');
-            setMeta('name', 'keywords', 'free unlimited text to speech, text to speech without character limit free, free ai voice generator no sign up, realistic text to speech mp3 download free, elevenlabs free alternative unlimited, best free text to speech for youtube shorts, snapcraft media downloader, tonbox ai');
+            // 2. UPDATED META DESCRIPTION & KEYWORDS FOR GOOGLE SNIPPET
+            setMeta('name', 'description', 'Free unlimited Hindi & English AI Text to Speech. Download YouTube 1080p Videos, Shorts, Ultra HD Thumbnails, and Instagram Reels & DP fast without watermark or limits.');
+            setMeta('name', 'keywords', 'free text to speech, hindi ai voice generator, free elevenlabs alternative, youtube video download 1080p free, youtube shorts downloader online, youtube thumbnail download hd, instagram reels downloader free, instagram dp downloader, snapcraft media downloader, tonbox ai');
             setMeta('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
 
-            setMeta('property', 'og:title', 'TonBox AI: Free Hindi Text to Speech & AI Voice Generator');
-            setMeta('property', 'og:description', 'Convert your scripts into natural, emotional voiceovers in Hindi and English with no character limits.');
+            // Open Graph (WhatsApp, Social Previews)
+            setMeta('property', 'og:title', 'TonBox AI: Free Text to Speech, YouTube & Instagram Downloader');
+            setMeta('property', 'og:description', 'Convert scripts into natural voices in Hindi/English & download YouTube videos, thumbnails, and Instagram Reels.');
             setMeta('property', 'og:url', 'https://tonboxai.online/');
             setMeta('property', 'og:type', 'website');
 
+            // 3. LOGO & FAVICON INJECTIONS
+            var logoRawUrl = 'https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.svg';
+            setMeta('property', 'og:image', logoRawUrl);
+
+            function setFavicon(rel, href, type) {
+                var link = window.parent.document.querySelector('link[rel="' + rel + '"]');
+                if (!link) {
+                    link = window.parent.document.createElement('link');
+                    link.setAttribute('rel', rel);
+                    head.appendChild(link);
+                }
+                link.setAttribute('href', href);
+                if (type) link.setAttribute('type', type);
+            }
+            setFavicon('icon', logoRawUrl, 'image/svg+xml');
+            setFavicon('shortcut icon', logoRawUrl, 'image/svg+xml');
+            setFavicon('apple-touch-icon', logoRawUrl);
+
+            // Google AdSense
             if (!window.parent.document.querySelector('script[src*="pagead2.googlesyndication.com"]')) {
                 var script = window.parent.document.createElement('script');
                 script.async = true;
@@ -82,6 +107,7 @@ components.html(
                 head.appendChild(script);
             }
 
+            // 4. GOOGLE JSON-LD SCHEMA
             if (!window.parent.document.querySelector('#seo-schema-jsonld')) {
                 var schemaScript = window.parent.document.createElement('script');
                 schemaScript.id = 'seo-schema-jsonld';
@@ -91,7 +117,8 @@ components.html(
                     "@type": "WebApplication",
                     "name": "TonBox AI Studio",
                     "url": "https://tonboxai.online",
-                    "description": "Free unlimited text to speech online and high-speed YouTube and Instagram media downloader studio.",
+                    "logo": logoRawUrl,
+                    "description": "Free unlimited AI text to speech converter, YouTube video & thumbnail downloader, and Instagram Reels saver.",
                     "applicationCategory": "MultimediaApplication",
                     "operatingSystem": "All",
                     "offers": {
@@ -113,8 +140,8 @@ components.html(
 # 1. CORE CONFIG & DIRECTORIES
 # ==========================================
 st.set_page_config(
-    page_title="TonBox AI: Free Hindi Text to Speech & AI Voice Generator",
-    page_icon="🎙️️",
+    page_title="TonBox AI: Free Text to Speech, YouTube & Instagram Downloader",
+    page_icon="https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.svg",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -522,25 +549,11 @@ with st.sidebar:
         st.session_state["nav_selection"] = "About"
         st.rerun()
 
-# --- TOP HEADER WITH EMBEDDED LOGO ---
+# --- TOP HEADER WITH YOUR GITHUB LOGO ---
 st.markdown(f"""
 <div class="top-header">
     <div style="display:flex; align-items:center; gap:12px;">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="36" height="36" style="flex-shrink:0;">
-          <defs>
-            <linearGradient id="tonboxGradHeader" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#4f46e5"/>
-              <stop offset="100%" stop-color="#0f172a"/>
-            </linearGradient>
-          </defs>
-          <circle cx="50" cy="50" r="48" fill="url(#tonboxGradHeader)" stroke="#6366f1" stroke-width="3"/>
-          <rect x="25" y="44" width="6" height="14" rx="3" fill="#ffffff" opacity="0.8"/>
-          <rect x="35" y="34" width="6" height="34" rx="3" fill="#ffffff"/>
-          <rect x="47" y="24" width="6" height="52" rx="3" fill="#38bdf8"/>
-          <rect x="59" y="32" width="6" height="38" rx="3" fill="#ffffff"/>
-          <rect x="69" y="42" width="6" height="18" rx="3" fill="#ffffff" opacity="0.8"/>
-          <circle cx="50" cy="16" r="3" fill="#38bdf8"/>
-        </svg>
+        <img src="https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.svg" width="38" height="38" style="border-radius:50%;" />
         <div style="font-size:20px; font-weight:800; color:#0f172a;">{st.session_state["nav_selection"]}</div>
     </div>
     <div style="display:flex; gap:10px; align-items:center;">
@@ -609,7 +622,7 @@ if st.session_state["nav_selection"] == "Home":
     * **No Character Restrictions:** Synthesize up to 5,000 characters per block with unlimited repeat runs. Built for full scripts and long-form narrations.
     * **Hyper-Realistic Neural Intonation:** Human breath pauses and expressive punctuation cadence tailored for YouTube Shorts, Reels, and audiobooks.
     * **Multilingual Portfolio:** High-fidelity male and female narrators across Hindi, Indian English, Telugu, Tamil, Urdu, and international accents.
-    * **SnapCraft Media Downloader Included:** Download YouTube Shorts, full videos, and Instagram Reels in HD 1080p, 2K, or 4K with clean MP3 audio extraction.
+    * **SnapCraft Media Downloader Included:** Download YouTube Shorts, full videos, Ultra HD thumbnails, and Instagram Reels in HD 1080p, 2K, or 4K with clean MP3 audio extraction.
     """)
 
     render_compliance_footer()
