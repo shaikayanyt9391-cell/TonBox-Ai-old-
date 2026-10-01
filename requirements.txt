@@ -3,3 +3,4 @@ edge-tts
 yt-dlp[default]
 yt-dlp-ejs
 requests
+gradio_client
