@@ -9,6 +9,11 @@ import requests
 import yt_dlp
 import streamlit as st
 
+# Binaries installed by render-build.sh (deno, ffmpeg) live in ./bin
+_BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bin")
+if os.path.isdir(_BIN):
+    os.environ["PATH"] = _BIN + os.pathsep + os.environ.get("PATH", "")
+
 DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 

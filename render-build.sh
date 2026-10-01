@@ -1,21 +1,27 @@
 #!/usr/bin/env bash
-# Exit on errors
+# Render (Python runtime) build script. Build Command in Render: bash render-build.sh
 set -o errexit
 
-echo "1. Installing Python dependencies..."
+pip install --upgrade pip
 pip install -r requirements.txt
+pip install -U yt-dlp yt-dlp-ejs
 
-echo "2. Checking for Node.js (JS Runtime)..."
-# Render's Python environment actually hides a pre-installed version of Node.js.
-# This command forces Render to wake it up and logs the version to prove it works.
-node -v
+mkdir -p bin
 
-echo "3. Installing FFmpeg locally for 1080p/4K audio merging..."
-# Downloads the static FFmpeg binary directly into your app's folder
-wget -q https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz
-tar -xf ffmpeg-release-amd64-static.tar.xz
-mv ffmpeg-*-static/ffmpeg .
-mv ffmpeg-*-static/ffprobe .
-rm -rf ffmpeg-*-static*
+# Deno: JavaScript runtime yt-dlp needs for YouTube
+if [ ! -x bin/deno ]; then
+  curl -fsSL https://github.com/denoland/deno/releases/latest/download/deno-x86_64-unknown-linux-gnu.zip -o /tmp/deno.zip
+  python3 -c "import zipfile; zipfile.ZipFile('/tmp/deno.zip').extractall('bin')"
+  chmod +x bin/deno
+fi
 
-echo "Build complete! Node.js and FFmpeg are ready."
+# ffmpeg: static build, only if the system has none
+if ! command -v ffmpeg >/dev/null 2>&1 && [ ! -x bin/ffmpeg ]; then
+  curl -fsSL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
+  tar -xJf /tmp/ffmpeg.tar.xz -C /tmp
+  cp /tmp/ffmpeg-*-static/ffmpeg bin/ffmpeg
+  chmod +x bin/ffmpeg
+fi
+
+echo "deno: $(bin/deno --version | head -1)"
+echo "ffmpeg: $( (command -v ffmpeg >/dev/null && ffmpeg -version | head -1) || bin/ffmpeg -version | head -1 )"
