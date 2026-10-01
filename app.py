@@ -377,60 +377,76 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # =========================================================================
-# EXPANDED NEURAL VOICE CATALOG (ENGLISH, HINDI, TELUGU, URDU, JAPANESE, IRAQ ARABIC)
-# ==========================================
+# DIVERSE NEURAL VOICES: BALANCED TONALITIES, UNIQUE MODELS & PRESETS
+# =========================================================================
 VOICE_CATALOG = {
     "🇮🇳 Hindi (हिन्दी) & Hinglish": [
-        {"id": "hi-IN-MadhurNeural", "name": "Madhur", "gender": "Male", "desc": "Deep Hindi Narrator", "tag": "Shorts / Story"},
-        {"id": "hi-IN-SwaraNeural", "name": "Swara", "gender": "Female", "desc": "Warm & Natural Hindi", "tag": "Conversational"},
-        {"id": "hi-IN-MadhurNeural", "name": "Kabir (Cinematic)", "gender": "Male", "desc": "Cinematic Emotional Narrator", "tag": "Documentary"},
-        {"id": "hi-IN-SwaraNeural", "name": "Ananya (Expressive)", "gender": "Female", "desc": "Expressive Podcast Voice", "tag": "Podcast / Vlog"},
-        {"id": "en-IN-PrabhatNeural", "name": "Prabhat", "gender": "Male", "desc": "Conversational Hinglish Male", "tag": "Casual / Tech"},
-        {"id": "en-IN-NeerjaExpressiveNeural", "name": "Neerja", "gender": "Female", "desc": "Warm Hinglish Host", "tag": "Explainer / News"},
+        {"id": "hi-IN-MadhurNeural", "name": "Madhur", "gender": "Male", "pitch": "-1Hz", "rate": "+0%", "desc": "Deep Narrator", "tag": "Shorts / Story"},
+        {"id": "hi-IN-SwaraNeural", "name": "Swara", "gender": "Female", "pitch": "+0Hz", "rate": "+0%", "desc": "Warm & Natural", "tag": "Conversational"},
+        {"id": "hi-IN-MadhurNeural", "name": "Aarav (Energetic)", "gender": "Male", "pitch": "+4Hz", "rate": "+10%", "desc": "Balanced Fast-Paced", "tag": "YouTube Shorts"},
+        {"id": "hi-IN-SwaraNeural", "name": "Kavya (Soft)", "gender": "Female", "pitch": "-2Hz", "rate": "-6%", "desc": "Calm & Gentle", "tag": "Audiobook / Meditation"},
+        {"id": "en-IN-PrabhatNeural", "name": "Prabhat (Hinglish)", "gender": "Male", "pitch": "-2Hz", "rate": "+3%", "desc": "Indian English Conversational", "tag": "Tech / Explainer"},
+        {"id": "en-IN-NeerjaExpressiveNeural", "name": "Neerja (Expressive)", "gender": "Female", "pitch": "+0Hz", "rate": "+2%", "desc": "Clear Indian Accent", "tag": "Professional / Podcast"},
     ],
-    "🇮🇳 Telugu (తెలుగు) Regional": [
-        {"id": "te-IN-MohanNeural", "name": "Mohan", "gender": "Male", "desc": "Clear Telugu Narrator", "tag": "Shorts / Story"},
-        {"id": "te-IN-ShrutiNeural", "name": "Shruti", "gender": "Female", "desc": "Natural Telugu Female", "tag": "Storyteller"},
-        {"id": "te-IN-MohanNeural", "name": "Suresh (Deep)", "gender": "Male", "desc": "Resonant Telugu Male", "tag": "Narrative"},
-        {"id": "te-IN-ShrutiNeural", "name": "Kavya (Warm)", "gender": "Female", "desc": "Warm Telugu Host", "tag": "Conversational"},
-        {"id": "en-IN-PrabhatNeural", "name": "Ravi (Telugu-English)", "gender": "Male", "desc": "South Indian Tech Accent", "tag": "Explainer"},
-        {"id": "en-IN-NeerjaExpressiveNeural", "name": "Lakshmi (Telugu-English)", "gender": "Female", "desc": "South Indian Professional", "tag": "Commercial"},
+    "🇮🇳 Telugu (తెలుగు) & South Indian": [
+        {"id": "te-IN-MohanNeural", "name": "Mohan", "gender": "Male", "pitch": "-2Hz", "rate": "+0%", "desc": "Balanced Regional Male", "tag": "Story / News"},
+        {"id": "te-IN-ShrutiNeural", "name": "Shruti", "gender": "Female", "pitch": "+0Hz", "rate": "+0%", "desc": "Expressive Telugu Female", "tag": "Shorts / Reels"},
+        {"id": "te-IN-MohanNeural", "name": "Charan (Warm)", "gender": "Male", "pitch": "+2Hz", "rate": "+8%", "desc": "Energetic Young Tone", "tag": "Social Media"},
+        {"id": "te-IN-ShrutiNeural", "name": "Deepa (Serene)", "gender": "Female", "pitch": "-3Hz", "rate": "-5%", "desc": "Soft & Relaxed", "tag": "Audiobook / Story"},
+        {"id": "ta-IN-ValluvarNeural", "name": "Valluvar (Tamil Cross-Accent)", "gender": "Male", "pitch": "-4Hz", "rate": "+0%", "desc": "Deep South Indian Narrator", "tag": "Documentary"},
+        {"id": "ta-IN-PallaviNeural", "name": "Pallavi (Tamil Cross-Accent)", "gender": "Female", "pitch": "+1Hz", "rate": "+0%", "desc": "Melodic Female Tone", "tag": "Storytelling"},
     ],
     "🇵🇰 Urdu (اردو) Classic & Modern": [
-        {"id": "ur-PK-SalmanNeural", "name": "Salman", "gender": "Male", "desc": "Deep Urdu Narrator", "tag": "Poetry / Story"},
-        {"id": "ur-PK-UzmaNeural", "name": "Uzma", "gender": "Female", "desc": "Soft & Expressive Urdu", "tag": "Storytelling"},
-        {"id": "ur-IN-GulNeural", "name": "Gul", "gender": "Female", "desc": "Indian Urdu Conversational", "tag": "Radio / Podcast"},
-        {"id": "ur-PK-SalmanNeural", "name": "Tariq (Documentary)", "gender": "Male", "desc": "Authoritative Urdu Baritone", "tag": "Documentary"},
-        {"id": "ur-PK-UzmaNeural", "name": "Saba (Natural)", "gender": "Female", "desc": "Gentle Urdu Host", "tag": "Audiobook"},
-        {"id": "ur-IN-GulNeural", "name": "Zainab (Warm)", "gender": "Female", "desc": "Melodic Urdu Voice", "tag": "Poetic / Soft"},
+        {"id": "ur-PK-SalmanNeural", "name": "Salman", "gender": "Male", "pitch": "-3Hz", "rate": "+0%", "desc": "Grounded Urdu Baritone", "tag": "Poetic / Narrative"},
+        {"id": "ur-PK-UzmaNeural", "name": "Uzma", "gender": "Female", "pitch": "+0Hz", "rate": "+0%", "desc": "Balanced Melodic Host", "tag": "Story / Audiobooks"},
+        {"id": "ur-IN-GulNeural", "name": "Gul", "gender": "Female", "pitch": "+2Hz", "rate": "+5%", "desc": "Indian Urdu Conversational", "tag": "Podcast / Radio"},
+        {"id": "ur-PK-SalmanNeural", "name": "Hamza (Paced)", "gender": "Male", "pitch": "+3Hz", "rate": "+9%", "desc": "Energetic Fast Speaker", "tag": "Shorts / Social"},
+        {"id": "ur-PK-UzmaNeural", "name": "Mehak (Soft)", "gender": "Female", "pitch": "-2Hz", "rate": "-7%", "desc": "Gentle & Emotive", "tag": "Sad / Emotional"},
+        {"id": "ur-IN-GulNeural", "name": "Zeeshan (Natural)", "gender": "Female", "pitch": "-1Hz", "rate": "+0%", "desc": "Formal Clear Host", "tag": "News / Educational"},
     ],
     "🇺🇸 English (US, UK, Indian & Global)": [
-        {"id": "en-US-AndrewMultilingualNeural", "name": "Andrew", "gender": "Male", "desc": "Dynamic US Storyteller", "tag": "Viral Shorts"},
-        {"id": "en-US-AvaMultilingualNeural", "name": "Ava", "gender": "Female", "desc": "Emotional & Modern US", "tag": "Commercial"},
-        {"id": "en-US-BrianMultilingualNeural", "name": "Brian", "gender": "Male", "desc": "Smooth Conversational US", "tag": "Podcast"},
-        {"id": "en-US-EmmaMultilingualNeural", "name": "Emma", "gender": "Female", "desc": "Upbeat & Cheerful US", "tag": "Social / Youth"},
-        {"id": "en-US-ChristopherNeural", "name": "Christopher", "gender": "Male", "desc": "Deep Cinematic Baritone", "tag": "Trailers"},
-        {"id": "en-GB-RyanNeural", "name": "Ryan", "gender": "Male", "desc": "British Formal Host", "tag": "Documentary"},
-        {"id": "en-GB-SoniaNeural", "name": "Sonia", "gender": "Female", "desc": "British Gentle Female", "tag": "Audiobook"},
-        {"id": "en-IN-NeerjaExpressiveNeural", "name": "Neerja", "gender": "Female", "desc": "Articulate Indian English", "tag": "Educational"},
-        {"id": "en-IN-PrabhatNeural", "name": "Prabhat", "gender": "Male", "desc": "Grounded Indian English", "tag": "Conversational"},
-        {"id": "en-AU-WilliamNeural", "name": "William", "gender": "Male", "desc": "Australian Casual Male", "tag": "Casual"},
+        {"id": "en-US-AndrewMultilingualNeural", "name": "Andrew", "gender": "Male", "pitch": "+0Hz", "rate": "+4%", "desc": "Dynamic Modern Storyteller", "tag": "Viral Shorts"},
+        {"id": "en-US-AvaMultilingualNeural", "name": "Ava", "gender": "Female", "pitch": "+0Hz", "rate": "+2%", "desc": "Expressive & Natural", "tag": "Commercial / Ads"},
+        {"id": "en-US-BrianMultilingualNeural", "name": "Brian", "gender": "Male", "pitch": "-2Hz", "rate": "+0%", "desc": "Smooth Conversational", "tag": "Podcast / Casual"},
+        {"id": "en-US-EmmaMultilingualNeural", "name": "Emma", "gender": "Female", "pitch": "+2Hz", "rate": "+6%", "desc": "Vibrant Youth Tone", "tag": "Social / Lifestyle"},
+        {"id": "en-US-ChristopherNeural", "name": "Christopher", "gender": "Male", "pitch": "-5Hz", "rate": "-2%", "desc": "Deep Cinematic Baritone", "tag": "Trailers / Drama"},
+        {"id": "en-GB-RyanNeural", "name": "Ryan (British)", "gender": "Male", "pitch": "-1Hz", "rate": "+0%", "desc": "Refined British Host", "tag": "Documentary"},
+        {"id": "en-GB-SoniaNeural", "name": "Sonia (British)", "gender": "Female", "pitch": "+1Hz", "rate": "-3%", "desc": "Gentle British Warmth", "tag": "Audiobook"},
+        {"id": "en-AU-WilliamNeural", "name": "William (Aussie)", "gender": "Male", "pitch": "+0Hz", "rate": "+3%", "desc": "Friendly Australian", "tag": "Travel / Casual"},
+        {"id": "en-IN-PrabhatNeural", "name": "Prabhat (Indian)", "gender": "Male", "pitch": "-1Hz", "rate": "+2%", "desc": "Indian English Standard", "tag": "Explainer"},
+        {"id": "en-IN-NeerjaExpressiveNeural", "name": "Neerja (Indian)", "gender": "Female", "pitch": "+0Hz", "rate": "+0%", "desc": "Indian English Professional", "tag": "Corporate"},
     ],
     "🇯🇵 Japanese (日本語) Anime & Modern": [
-        {"id": "ja-JP-KeitaNeural", "name": "Keita", "gender": "Male", "desc": "Modern Japanese Narrator", "tag": "Anime / Shorts"},
-        {"id": "ja-JP-NanamiNeural", "name": "Nanami", "gender": "Female", "desc": "Sweet Natural Female", "tag": "Casual / Friendly"},
-        {"id": "ja-JP-DaichiNeural", "name": "Daichi", "gender": "Male", "desc": "Energetic Japanese Male", "tag": "Commercial"},
-        {"id": "ja-JP-AoiNeural", "name": "Aoi", "gender": "Female", "desc": "Expressive Japanese Voice", "tag": "Storytelling"},
-        {"id": "ja-JP-MayuNeural", "name": "Mayu", "gender": "Female", "desc": "Calm Japanese Host", "tag": "Meditation"},
-        {"id": "ja-JP-NaokiNeural", "name": "Naoki", "gender": "Male", "desc": "Deep Resonant Voice", "tag": "Documentary"},
+        {"id": "ja-JP-KeitaNeural", "name": "Keita", "gender": "Male", "pitch": "+0Hz", "rate": "+5%", "desc": "Modern Youth Narrator", "tag": "Anime / Shorts"},
+        {"id": "ja-JP-NanamiNeural", "name": "Nanami", "gender": "Female", "pitch": "+2Hz", "rate": "+3%", "desc": "Natural Cheerful Host", "tag": "Casual / Friendly"},
+        {"id": "ja-JP-DaichiNeural", "name": "Daichi", "gender": "Male", "pitch": "-2Hz", "rate": "+7%", "desc": "Energetic Commercial Tone", "tag": "Promotion / Ads"},
+        {"id": "ja-JP-AoiNeural", "name": "Aoi", "gender": "Female", "pitch": "+0Hz", "rate": "-2%", "desc": "Expressive Story Voice", "tag": "Storytelling"},
+        {"id": "ja-JP-MayuNeural", "name": "Mayu", "gender": "Female", "pitch": "-3Hz", "rate": "-6%", "desc": "Calm & Relaxing", "tag": "Meditation"},
+        {"id": "ja-JP-NaokiNeural", "name": "Naoki", "gender": "Male", "pitch": "-4Hz", "rate": "-1%", "desc": "Deep Resonant Baritone", "tag": "Documentary"},
     ],
     "🇮🇶 Arabic & Iraqi (العربية والعراقية)": [
-        {"id": "ar-IQ-BasselNeural", "name": "Bassel", "gender": "Male", "desc": "Authentic Iraqi Male", "tag": "Mesopotamian / Story"},
-        {"id": "ar-IQ-RanaNeural", "name": "Rana", "gender": "Female", "desc": "Authentic Iraqi Female", "tag": "Warm / Natural"},
-        {"id": "ar-SA-HamedNeural", "name": "Hamed", "gender": "Male", "desc": "Modern Standard Narrator", "tag": "Documentary"},
-        {"id": "ar-SA-ZariyahNeural", "name": "Zariyah", "gender": "Female", "desc": "Expressive Arabic Female", "tag": "Audiobook"},
-        {"id": "ar-EG-ShakirNeural", "name": "Shakir", "gender": "Male", "desc": "Egyptian Classic Narrator", "tag": "Resonant"},
-        {"id": "ar-AE-FatimaNeural", "name": "Fatima", "gender": "Female", "desc": "Gulf Expressive Host", "tag": "Social / Podcast"},
+        {"id": "ar-IQ-BasselNeural", "name": "Bassel (Iraqi)", "gender": "Male", "pitch": "-2Hz", "rate": "+2%", "desc": "Authentic Iraqi Accent", "tag": "Mesopotamian / Story"},
+        {"id": "ar-IQ-RanaNeural", "name": "Rana (Iraqi)", "gender": "Female", "pitch": "+1Hz", "rate": "+0%", "desc": "Natural Iraqi Host", "tag": "Conversational"},
+        {"id": "ar-SA-HamedNeural", "name": "Hamed (Gulf/Standard)", "gender": "Male", "pitch": "-1Hz", "rate": "+0%", "desc": "Balanced Formal Arabic", "tag": "Documentary"},
+        {"id": "ar-SA-ZariyahNeural", "name": "Zariyah (Gulf)", "gender": "Female", "pitch": "+0Hz", "rate": "-3%", "desc": "Expressive Warm Female", "tag": "Audiobook"},
+        {"id": "ar-EG-ShakirNeural", "name": "Shakir (Egyptian)", "gender": "Male", "pitch": "-3Hz", "rate": "+4%", "desc": "Resonant Warm Baritone", "tag": "Narrative / Cinema"},
+        {"id": "ar-AE-FatimaNeural", "name": "Fatima (Emirati)", "gender": "Female", "pitch": "+2Hz", "rate": "+3%", "desc": "Modern Youth Arabic", "tag": "Social / Podcast"},
+    ],
+    "🇪🇸 Spanish & Latin America": [
+        {"id": "es-ES-AlvaroNeural", "name": "Alvaro (Castilian)", "gender": "Male", "pitch": "-1Hz", "rate": "+3%", "desc": "Spain Expressive Narrator", "tag": "Dynamic"},
+        {"id": "es-ES-ElviraNeural", "name": "Elvira (Castilian)", "gender": "Female", "pitch": "+0Hz", "rate": "+0%", "desc": "Spain Natural Female", "tag": "Storytelling"},
+        {"id": "es-MX-DaliaNeural", "name": "Dalia (Mexican)", "gender": "Female", "pitch": "+2Hz", "rate": "+5%", "desc": "Latin Conversational", "tag": "Reels / Shorts"},
+        {"id": "es-MX-JorgeNeural", "name": "Jorge (Mexican)", "gender": "Male", "pitch": "-2Hz", "rate": "+2%", "desc": "Classic Latin Male", "tag": "Commercial"},
+        {"id": "es-AR-TomasNeural", "name": "Tomas (Argentine)", "gender": "Male", "pitch": "-3Hz", "rate": "+0%", "desc": "Warm Argentine Tone", "tag": "Podcast"},
+        {"id": "es-CO-GonzaloNeural", "name": "Gonzalo (Colombian)", "gender": "Male", "pitch": "+0Hz", "rate": "+4%", "desc": "Friendly Colombian", "tag": "Casual"},
+    ],
+    "🇩🇪 German & French European": [
+        {"id": "de-DE-ConradNeural", "name": "Conrad (German)", "gender": "Male", "pitch": "-3Hz", "rate": "+0%", "desc": "Deep German Baritone", "tag": "Audiobook"},
+        {"id": "de-DE-KatjaNeural", "name": "Katja (German)", "gender": "Female", "pitch": "+0Hz", "rate": "+0%", "desc": "Natural German Female", "tag": "Narrative"},
+        {"id": "de-DE-KillianNeural", "name": "Killian (German)", "gender": "Male", "pitch": "+1Hz", "rate": "+5%", "desc": "Modern German Host", "tag": "Podcast"},
+        {"id": "fr-FR-HenriNeural", "name": "Henri (French)", "gender": "Male", "pitch": "-2Hz", "rate": "+0%", "desc": "Cinematic French Baritone", "tag": "Narrative"},
+        {"id": "fr-FR-DeniseNeural", "name": "Denise (French)", "gender": "Female", "pitch": "+0Hz", "rate": "-2%", "desc": "Elegant French Female", "tag": "Audiobook"},
+        {"id": "fr-FR-EloiseNeural", "name": "Eloise (French)", "gender": "Female", "pitch": "+2Hz", "rate": "+4%", "desc": "Young French Host", "tag": "Social / Shorts"},
     ]
 }
 
@@ -438,34 +454,20 @@ VOICE_CATALOG = {
 # NATURAL HUMAN CADENCE & EXPRESSION PREPROCESSOR
 # ==========================================
 def sanitize_speech_text(text: str) -> str:
-    """
-    Cleans raw text while preserving cadence punctuation (commas, dashes, question marks)
-    so neural models maintain inflection, rhythm, and natural breathing intervals.
-    """
     if not text:
         return ""
-    # Strip markup brackets and code artifacts
     cleaned = re.sub(r'[<>{}\[\]\\\/]', ' ', text)
     cleaned = re.sub(r'[@#$%^*+=~|]', ' ', cleaned)
-    
-    # Remove quotes so models don't inject artificial vocal glitches
     cleaned = re.sub(r'["“”\'`‘’]', '', cleaned)
-    
-    # Turn hyphens into commas for natural pause pacing
     cleaned = re.sub(r'\s*-\s*', ', ', cleaned)
     cleaned = re.sub(r'\.{3,}', '...', cleaned)
     cleaned = re.sub(r'\s+', ' ', cleaned).strip()
     return cleaned
 
 # ==========================================
-# STUDIO BITRATE SYNTHESIS ENGINE (24kHz HD MONO)
+# STUDIO BITRATE SYNTHESIS ENGINE
 # ==========================================
 async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_str, out_path):
-    """
-    Feeds whole paragraphs to the neural engine and uses continuous chunking 
-    to preserve pitch arcs, natural breath, and studio-grade acoustics.
-    """
-    # Break only by full paragraphs or linebreaks to keep natural sentence flow
     paragraphs = [p.strip() for p in clean_text.split("\n") if p.strip()]
     if not paragraphs:
         paragraphs = [clean_text]
@@ -493,40 +495,28 @@ def _avatar(name):
 def _pick_voice(v):
     st.session_state["selected_voice_obj"] = v
 
-def _set_preview(v, where="top"):
+def _set_preview(v):
     st.session_state["active_preview_path"] = None
-    st.session_state["preview_where"] = where
-    st.session_state["preview_row"] = f"{v.get('id')}"
-    st.session_state["preview_n"] = st.session_state.get("preview_n", 0) + 1
     try:
-        safe = re.sub(r"[^A-Za-z0-9_-]", "_", v["id"])
+        safe = re.sub(r"[^A-Za-z0-9_-]", "_", f"{v['id']}_{v['name']}")
         prev_file = os.path.join("previews", f"{safe}.mp3")
         if not os.path.exists(prev_file):
-            sample_phrase = "Hello! This is a natural demonstration of my speech synthesis profile."
+            sample_phrase = "Hello! This is a natural human demonstration of my voice profile."
             if "hi-IN" in v["id"]: sample_phrase = "नमस्ते! यह मेरी आवाज़ का एक बहुत ही सहज और प्राकृतिक नमूना है।"
             elif "te-IN" in v["id"]: sample_phrase = "నమస్కారం! ఇది నా గొంతు యొక్క సహజమైన ఆడియో నమూనా."
             elif "ur-" in v["id"]: sample_phrase = "ہیلو! یہ میری آواز کا ایک نہایت خوبصورت اور قدرتی نمونہ ہے۔"
             elif "ja-JP" in v["id"]: sample_phrase = "こんにちは！これは私の音声サンプルの自然なデモです。"
             elif "ar-" in v["id"]: sample_phrase = "مرحبا بكم! هذا نموذج صوتي طبيعي وعالي الدقة."
+            elif "es-" in v["id"]: sample_phrase = "¡Hola! Esta es una muestra natural de mi voz."
+            elif "de-" in v["id"]: sample_phrase = "Hallo! Das ist eine Hörprobe meiner Stimme."
+            elif "fr-" in v["id"]: sample_phrase = "Bonjour ! Ceci est un aperçu naturel de ma voix."
 
-            asyncio.run(generate_fast_parallel_speech(sample_phrase, v["id"], "+0%", "+0Hz", prev_file))
+            rate_preset = v.get("rate", "+0%")
+            pitch_preset = v.get("pitch", "+0Hz")
+            asyncio.run(generate_fast_parallel_speech(sample_phrase, v["id"], rate_preset, pitch_preset, prev_file))
         st.session_state["active_preview_path"] = prev_file
     except Exception:
         st.session_state["active_preview_path"] = None
-
-def _play_preview():
-    prev = st.session_state.get("active_preview_path")
-    if not prev or not (str(prev).startswith("http") or os.path.exists(prev)):
-        return
-    try:
-        holder = st.container(key=f"vlist_play_{st.session_state.get('preview_n', 0)}")
-    except TypeError:
-        holder = st.container()
-    with holder:
-        try:
-            st.audio(prev, autoplay=True)
-        except TypeError:
-            st.audio(prev)
 
 def voice_picker():
     lang_choice = st.selectbox("Select Language Family:", list(VOICE_CATALOG.keys()), key="vp_lang_cat")
@@ -537,10 +527,17 @@ def voice_picker():
         voices = [v for v in voices if v["gender"].lower() == gender_choice.lower()]
 
     st.caption(f"{len(voices)} realistic neural voices in this section")
+    
+    # Global audio player container placed outside the iteration loop to prevent duplicate key collisions
+    if st.session_state.get("active_preview_path") and os.path.exists(st.session_state["active_preview_path"]):
+        with open(st.session_state["active_preview_path"], "rb") as pf:
+            st.audio(pf.read(), format="audio/mp3", autoplay=True)
+
     try:
-        box = st.container(height=340, border=True, key="vlist_box")
+        box = st.container(height=340, border=True)
     except TypeError:
         box = st.container(border=True)
+        
     with box:
         sel = st.session_state.get("selected_voice_obj", VOICE_CATALOG["🇮🇳 Hindi (हिन्दी) & Hinglish"][0])
         for i, v in enumerate(voices):
@@ -549,17 +546,19 @@ def voice_picker():
             meta = f"{v['desc']} · {v['gender']} · {v['tag']}"
             cols[1].markdown(f"<div class='vl-name'>{v['name']}</div><div class='vl-meta'>{meta}</div>", unsafe_allow_html=True)
             
-            cols[2].button("▶", key=f"vlist_pv_{v['id']}_{i}", on_click=_set_preview, args=(v, "row"))
+            # Safe per-button unique keys
+            if cols[2].button("▶", key=f"vlist_btn_pv_{v['id']}_{i}"):
+                _set_preview(v)
+                st.rerun()
             
-            is_sel = sel.get("id") == v["id"]
-            cols[3].button(
-                "✓ Active" if is_sel else "Select", key=f"vlist_pick_{v['id']}_{i}",
-                type="primary" if is_sel else "secondary",
-                on_click=_pick_voice, args=(v,),
-            )
-            
-            if st.session_state.get("preview_where") == "row" and st.session_state.get("preview_row") == f"{v['id']}":
-                _play_preview()
+            is_sel = sel.get("name") == v["name"] and sel.get("id") == v["id"]
+            if cols[3].button(
+                "✓ Active" if is_sel else "Select", 
+                key=f"vlist_btn_pick_{v['id']}_{i}",
+                type="primary" if is_sel else "secondary"
+            ):
+                _pick_voice(v)
+                st.rerun()
 
 if "selected_voice_obj" not in st.session_state:
     st.session_state["selected_voice_obj"] = VOICE_CATALOG["🇮🇳 Hindi (हिन्दी) & Hinglish"][0]
@@ -568,8 +567,14 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0):
     clean_text = sanitize_speech_text(text)
     out_name = f"speech_{int(time.time())}.mp3"
     out_file = os.path.join("outputs", out_name)
-    rate_str = f"{int(speed_pct):+d}%"
-    pitch_str = f"{int(pitch_pct):+d}Hz"
+    
+    base_rate = int(voice.get("rate", "+0%").replace("%", ""))
+    base_pitch = int(voice.get("pitch", "+0Hz").replace("Hz", ""))
+    total_rate = base_rate + int(speed_pct)
+    total_pitch = base_pitch + int(pitch_pct)
+    
+    rate_str = f"{total_rate:+d}%"
+    pitch_str = f"{total_pitch:+d}Hz"
 
     asyncio.run(generate_fast_parallel_speech(clean_text, voice["id"], rate_str, pitch_str, out_file))
 
@@ -607,8 +612,6 @@ with st.sidebar:
         st.rerun()
 
 # Top Header
-clone_status_str = "🚀 Upcoming: Neural Cloud Clone"
-
 st.markdown(f"""
 <div class="top-header">
     <div style="font-size:20px; font-weight:800; color:#0f172a;">{st.session_state["nav_selection"]}</div>
@@ -668,7 +671,7 @@ if st.session_state["nav_selection"] == "Home":
         st.markdown("### Best ElevenLabs Alternative for Creators")
         st.markdown("""
         * **Hyper-Realistic Neural Intonation:** Human breath pauses and expressive punctuation cadence for YouTube Shorts and audiobooks.
-        * **Expanded Roster for Regional Creators:** Dedicated voice actors for Telugu, Hindi, Urdu, Iraqi Arabic, Japanese, and English.
+        * **Balanced Tone Portfolios:** Diverse narrator voices across Hindi, Telugu, Urdu, Japanese, Arabic, and English.
         * **No Monthly Quotas:** Generate lengthy scripts freely up to 5,000 characters per block.
         * **No Sign Up Required:** Instant browser-based text-to-speech converter and video saver without registration barriers.
         """)
@@ -703,11 +706,9 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             </div>
             """, unsafe_allow_html=True)
 
-            if st.button("▶ Listen Sample Voice", key="btn_sample_preview"):
-                _set_preview(sel_v, "top")
-
-            if st.session_state.get("preview_where") == "top":
-                _play_preview()
+            if st.button("▶ Listen Active Sample", key="btn_sample_preview_top"):
+                _set_preview(sel_v)
+                st.rerun()
 
             voice_picker()
 
@@ -727,7 +728,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
 
     with col_left:
         active_voice = st.session_state["selected_voice_obj"]
-        st.markdown(f'<div class="active-badge-indicator">Active Voice: {active_voice["name"]} ({active_voice.get("desc", "")})</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="active-badge-indicator">Active Voice Profile: {active_voice["name"]} ({active_voice.get("desc", "")})</div>', unsafe_allow_html=True)
         
         script_input = st.text_area(
             "Script / Text (Max 5,000 Characters):",
@@ -754,7 +755,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             elif len(script_input) > 5000:
                 st.error("Character limit exceeded! Please keep your text within 5,000 characters.")
             else:
-                with st.spinner("Synthesizing neural audio track with human intonation..."):
+                with st.spinner("Synthesizing neural audio track with natural human tone..."):
                     try:
                         gen_file = synthesize_speech(script_input, active_voice, speed_val, pitch_val)
                         st.session_state["latest_tts_file"] = gen_file
