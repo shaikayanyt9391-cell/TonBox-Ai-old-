@@ -98,6 +98,7 @@ CLIENT_ATTEMPTS = [
 
 def _extract_info(url: str, download: bool = False, extra: dict = None):
     errors = []
+    notes = []
     for clients, cookies in CLIENT_ATTEMPTS:
         opts = get_base_ydl_opts(clients, cookies)
         if extra:
@@ -107,20 +108,25 @@ def _extract_info(url: str, download: bool = False, extra: dict = None):
                 return ydl, ydl.extract_info(url, download=download)
         except Exception as e:
             errors.append(e)
-            print(f"[snapcraft] clients={clients} cookies={cookies} failed: {str(e)[:300]}", flush=True)
-    raise errors[-1]
+            clean = re.sub(r"\x1b\[[0-9;]*m", "", str(e)).replace("\n", " ")
+            notes.append(f"[{','.join(clients) if clients else 'default'}{'+cookies' if cookies else ''}] {clean[:220]}")
+            print(f"[snapcraft] clients={clients} cookies={cookies} failed: {clean[:300]}", flush=True)
+    raise RuntimeError(" || ".join(notes))
 
 
 def friendly_error(e: Exception) -> str:
-    msg = str(e)
+    """Short hint + the real per-method errors, so you can see the cause on screen."""
+    msg = re.sub(r"\x1b\[[0-9;]*m", "", str(e))
     low = msg.lower()
     if "sign in to confirm" in low or "not a bot" in low:
-        return "YouTube is blocking this server. Refresh cookies.txt or set a proxy (YT_PROXY)."
-    if "player response" in low:
-        return "YouTube extraction failed. Update yt-dlp and make sure Node/Deno is installed on the server."
-    if "private" in low or "unavailable" in low:
-        return "This video is private or unavailable."
-    return re.sub(r"\x1b\[[0-9;]*m", "", msg)[:300]
+        hint = "YouTube is blocking this server's IP (bot check). Fresh cookies or a proxy (YT_PROXY) is needed."
+    elif "player response" in low:
+        hint = "YouTube refused every extraction method from this server."
+    elif "private" in low or "unavailable" in low:
+        hint = "This video is private or unavailable."
+    else:
+        hint = "Extraction failed."
+    return f"{hint}\n\nDetails: {msg[:900]}"
 
 
 @st.cache_data(ttl=3600, max_entries=300, show_spinner=False)
