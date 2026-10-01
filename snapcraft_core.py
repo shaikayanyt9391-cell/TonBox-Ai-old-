@@ -1,5 +1,6 @@
 import os
 import re
+import shutil
 import time
 import glob
 import urllib.parse
@@ -34,57 +35,68 @@ def clean_video_url(raw_url: str) -> str:
             
     return url
 
-def get_base_ydl_opts():
-    """Resilient yt-dlp config that bypasses datacenter player response blocks."""
-    cookie_path = "cookies.txt" if is_cookie_active() else None
-    
+def get_base_ydl_opts(player_clients=None):
+    """yt-dlp options. Do NOT force old player clients (android_music / tv_embedded
+    no longer work and cause 'Failed to extract any player response')."""
     opts = {
         "quiet": True,
         "no_warnings": True,
         "socket_timeout": 30,
-        "extractor_retries": 5,
+        "extractor_retries": 3,
         "noplaylist": True,
-        "http_headers": {
-            "User-Agent": (
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/131.0.0.0 Safari/537.36"
-            ),
-            "Accept-Language": "en-US,en;q=0.9",
-        },
-        "extractor_args": {
-            "youtube": {
-                # 'android_music' and 'tv_embedded' do not trigger player response errors
-                "player_client": ["android_music", "tv_embedded", "mweb"],
-                "player_skip": ["webpage", "configs"],
-            }
-        },
     }
-    
-    # If you have a Cloudflare Worker proxy URL (e.g., https://your-worker.workers.dev)
-    # You can set it in Render Env Vars as YT_PROXY and it will route automatically:
+
+    # YouTube now needs a JS runtime (with yt-dlp-ejs) to solve its challenges.
+    runtimes = {name: {} for name in ("deno", "node") if shutil.which(name)}
+    if runtimes:
+        opts["js_runtimes"] = runtimes
+
+    if player_clients:
+        opts["extractor_args"] = {"youtube": {"player_client": player_clients}}
+
     if os.environ.get("YT_PROXY"):
-        opts["proxy"] = os.environ.get("YT_PROXY")
-    
-    if cookie_path:
-        opts["cookiefile"] = cookie_path
-        
+        opts["proxy"] = os.environ["YT_PROXY"]
+
+    if is_cookie_active():
+        opts["cookiefile"] = "cookies.txt"
+
     return opts
+
+
+# Tried in order; first one that works wins. None = yt-dlp's own defaults.
+CLIENT_ATTEMPTS = [None, ["android_vr"], ["tv"], ["mweb"], ["web_safari"]]
+
+
+def _extract_info(url: str, download: bool = False, extra: dict = None):
+    last_err = None
+    for clients in CLIENT_ATTEMPTS:
+        opts = get_base_ydl_opts(clients)
+        if extra:
+            opts.update(extra)
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                return ydl, ydl.extract_info(url, download=download)
+        except Exception as e:
+            last_err = e
+    raise last_err
+
+
+def friendly_error(e: Exception) -> str:
+    msg = str(e)
+    low = msg.lower()
+    if "sign in to confirm" in low or "not a bot" in low:
+        return "YouTube is blocking this server. Refresh cookies.txt or set a proxy (YT_PROXY)."
+    if "player response" in low:
+        return "YouTube extraction failed. Update yt-dlp and make sure Node/Deno is installed on the server."
+    if "private" in low or "unavailable" in low:
+        return "This video is private or unavailable."
+    return re.sub(r"\x1b\[[0-9;]*m", "", msg)[:300]
+
 
 @st.cache_data(ttl=3600, max_entries=300, show_spinner=False)
 def extract(url: str) -> dict:
     cleaned_url = clean_video_url(url)
-    opts = get_base_ydl_opts()
-    opts["skip_download"] = True
-
-    try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(cleaned_url, download=False)
-    except Exception:
-        # Fallback without extractor_args
-        opts.pop("extractor_args", None)
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(cleaned_url, download=False)
+    _, info = _extract_info(cleaned_url, download=False, extra={"skip_download": True})
 
     return {
         "id": info.get("id"),
@@ -139,7 +151,6 @@ def download_video(info: dict, quality_label: str) -> str:
     title = re.sub(r'[^A-Za-z0-9_\-\. ]', '_', info.get("title", "video"))[:50].strip()
     out_template = os.path.join(DOWNLOAD_DIR, f"{title}_{int(time.time())}.%(ext)s")
 
-    opts = get_base_ydl_opts()
     if "Auto" in quality_label:
         format_selector = "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"
     else:
@@ -150,14 +161,14 @@ def download_video(info: dict, quality_label: str) -> str:
             f"best[height<={target_h}]/best"
         )
 
-    opts.update({
+    opts_extra = ({
         "format": format_selector,
         "outtmpl": out_template,
         "merge_output_format": "mp4",
     })
 
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        meta = ydl.extract_info(webpage_url, download=True)
+    ydl, meta = _extract_info(webpage_url, download=True, extra=opts_extra)
+    if True:
         filename = ydl.prepare_filename(meta)
         mp4_path = os.path.splitext(filename)[0] + ".mp4"
         if os.path.exists(mp4_path):
@@ -176,8 +187,7 @@ def download_audio(info: dict) -> str:
     title = re.sub(r'[^A-Za-z0-9_\-\. ]', '_', info.get("title", "audio"))[:50].strip()
     out_template = os.path.join(DOWNLOAD_DIR, f"{title}_{int(time.time())}.%(ext)s")
 
-    opts = get_base_ydl_opts()
-    opts.update({
+    opts_extra = ({
         "format": "bestaudio/best",
         "outtmpl": out_template,
         "postprocessors": [{
@@ -187,8 +197,8 @@ def download_audio(info: dict) -> str:
         }],
     })
 
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        meta = ydl.extract_info(webpage_url, download=True)
+    ydl, meta = _extract_info(webpage_url, download=True, extra=opts_extra)
+    if True:
         filename = ydl.prepare_filename(meta)
         mp3_path = os.path.splitext(filename)[0] + ".mp3"
         if os.path.exists(mp3_path):

@@ -6,6 +6,7 @@ import asyncio
 import datetime
 import requests
 import edge_tts
+import tts_engine
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -37,6 +38,7 @@ from snapcraft_core import (
     download_thumbnail,
     cleanup,
     is_cookie_active,
+    friendly_error,
 )
 
 # ==========================================
@@ -397,30 +399,14 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 def sanitize_speech_text(text: str) -> str:
-    if not text:
-        return ""
-    cleaned = re.sub(r'[<>{}\[\]\\\/]', ' ', text)
-    cleaned = re.sub(r'[@#$%^*+=~|]', ' ', cleaned)
-    cleaned = re.sub(r'["“”\'`‘’]', '', cleaned)
-    cleaned = re.sub(r'\s*-\s*', ', ', cleaned)
-    cleaned = re.sub(r'\.{3,}', '...', cleaned)
-    cleaned = re.sub(r'\s+', ' ', cleaned).strip()
-    return cleaned
+    return tts_engine.clean_text(text)
 
 async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_str, out_path, volume_str="+0%"):
-    paragraphs = [p.strip() for p in clean_text.split("\n") if p.strip()]
-    if not paragraphs:
-        paragraphs = [clean_text]
-
-    combined_audio = bytearray()
-    for para in paragraphs:
-        comm = edge_tts.Communicate(para, voice_code, rate=rate_str, pitch=pitch_str, volume=volume_str)
-        async for chunk in comm.stream():
-            if chunk["type"] == "audio":
-                combined_audio.extend(chunk["data"])
-
-    with open(out_path, "wb") as f:
-        f.write(combined_audio)
+    await tts_engine.render_async(
+        clean_text, voice_code, out_path,
+        rate=tts_engine.parse_int(rate_str), pitch=tts_engine.parse_int(pitch_str),
+        volume=tts_engine.parse_int(volume_str),
+    )
 
 def _avatar(name):
     h = sum(ord(c) for c in name) % 360
@@ -495,8 +481,13 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
     out_name = f"speech_{int(time.time())}.mp3"
     out_file = os.path.join("outputs", out_name)
 
-    rate_str, pitch_str, vol_str = compose_prosody(voice, speed_pct, pitch_pct, emotion)
-    asyncio.run(generate_fast_parallel_speech(clean_text, voice["id"], rate_str, pitch_str, out_file, vol_str))
+    preset_rate = tts_engine.parse_int(voice.get("rate", "+0%"))
+    preset_pitch = tts_engine.parse_int(voice.get("pitch", "+0Hz"))
+    tts_engine.render(
+        clean_text, voice["id"], out_file,
+        rate=speed_pct + min(preset_rate, 0), pitch=pitch_pct + preset_pitch,
+        emotion=emotion,
+    )
 
     save_history({
         "text": clean_text[:90] + ("..." if len(clean_text) > 90 else ""),
@@ -761,7 +752,7 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
                     st.session_state["extracted_media_info"] = extract(media_url)
                     st.success("Extracted all stream resolutions successfully!")
                 except Exception as e:
-                    st.error(str(e))
+                    st.error(friendly_error(e))
 
     info = st.session_state.get("extracted_media_info")
     if info:
