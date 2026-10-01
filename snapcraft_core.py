@@ -11,44 +11,31 @@ DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
 def is_cookie_active() -> bool:
-    """Returns True if cookies.txt exists on disk and is non-empty."""
     return os.path.exists("cookies.txt") and os.path.getsize("cookies.txt") > 20
 
 def clean_video_url(raw_url: str) -> str:
-    """Strips tracking, playlists, and query parameters cleanly."""
+    """Extracts raw YouTube video ID cleanly to avoid tracking/playlist errors."""
     if not raw_url:
         return ""
     url = raw_url.strip()
     
-    # Standard YouTube watch URL
-    if "youtube.com/watch" in url:
-        parsed = urllib.parse.urlparse(url)
-        params = urllib.parse.parse_qs(parsed.query)
-        if "v" in params and params["v"]:
-            return f"https://www.youtube.com/watch?v={params['v'][0]}"
-            
-    # youtu.be short URL (e.g., https://youtu.be/Wx4JGP0R1Wg?si=...)
-    if "youtu.be/" in url:
-        clean_id = url.split("youtu.be/")[-1].split("?")[0].split("&")[0].strip("/")
-        if clean_id:
-            return f"https://www.youtube.com/watch?v={clean_id}"
-            
-    # YouTube Shorts URL
-    if "youtube.com/shorts/" in url:
-        clean_id = url.split("youtube.com/shorts/")[-1].split("?")[0].split("&")[0].strip("/")
-        if clean_id:
-            return f"https://www.youtube.com/watch?v={clean_id}"
-            
-    # Instagram URL
+    # Extract YouTube video ID directly
+    yt_regex = r"(?:v=|\/shorts\/|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})"
+    match = re.search(yt_regex, url)
+    if match:
+        video_id = match.group(1)
+        return f"https://www.youtube.com/watch?v={video_id}"
+        
+    # Instagram URLs
     if "instagram.com" in url:
-        match = re.search(r"(https?://(?:www\.)?instagram\.com/(?:reel|p|tv)/[a-zA-Z0-9_-]+)", url)
-        if match:
-            return match.group(1)
+        match_ig = re.search(r"(https?://(?:www\.)?instagram\.com/(?:reel|p|tv)/[a-zA-Z0-9_-]+)", url)
+        if match_ig:
+            return match_ig.group(1)
             
     return url
 
 def get_base_ydl_opts():
-    """Resilient yt-dlp configuration with cookie auto-detection and player fallback."""
+    """Resilient yt-dlp config engineered for datacenter servers."""
     cookie_path = "cookies.txt" if is_cookie_active() else None
     
     opts = {
@@ -67,9 +54,8 @@ def get_base_ydl_opts():
         },
         "extractor_args": {
             "youtube": {
-                # Fallback chain: iOS and Android bypass player response blocks
-                "player_client": ["ios", "android", "mweb", "web"],
-                "player_skip": ["webpage", "configs"],
+                # tv_embedded and mweb bypass the PO-Token sign-in enforcement
+                "player_client": ["tv_embedded", "mweb", "android"],
             }
         },
     }
@@ -81,7 +67,6 @@ def get_base_ydl_opts():
 
 @st.cache_data(ttl=3600, max_entries=300, show_spinner=False)
 def extract(url: str) -> dict:
-    """Extracts media info cleanly without crashing."""
     cleaned_url = clean_video_url(url)
     opts = get_base_ydl_opts()
     opts["skip_download"] = True
@@ -90,7 +75,7 @@ def extract(url: str) -> dict:
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(cleaned_url, download=False)
     except Exception:
-        # Fallback without extractor_args if a particular client fails
+        # Fallback without extractor_args
         opts.pop("extractor_args", None)
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(cleaned_url, download=False)
