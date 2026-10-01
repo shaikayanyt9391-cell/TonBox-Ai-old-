@@ -2,6 +2,7 @@ import os
 import re
 import time
 import glob
+import urllib.parse
 import requests
 import yt_dlp
 
@@ -9,51 +10,66 @@ DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
 
-def clean_video_url(url: str) -> str:
-    """Strip playlist and tracking parameters to prevent timeout errors and playlist bulk parsing."""
-    url = url.strip()
-    if "youtube.com/watch" in url and "v=" in url:
-        match = re.search(r"(https?://(?:www\.)?youtube\.com/watch\?v=[a-zA-Z0-9_-]+)", url)
-        if match:
-            return match.group(1)
-    elif "youtu.be/" in url:
-        match = re.search(r"(https?://youtu\.be/[a-zA-Z0-9_-]+)", url)
-        if match:
-            return match.group(1)
-    elif "youtube.com/shorts/" in url:
-        match = re.search(r"(https?://(?:www\.)?youtube\.com/shorts/[a-zA-Z0-9_-]+)", url)
-        if match:
-            return match.group(1)
-    elif "instagram.com" in url:
+def clean_video_url(raw_url: str) -> str:
+    """Safely parse and clean URLs to isolate the single video and remove playlist bloat."""
+    if not raw_url:
+        return ""
+    
+    url = raw_url.strip()
+    
+    # Handle standard youtube.com watch URLs
+    if "youtube.com/watch" in url:
+        parsed = urllib.parse.urlparse(url)
+        params = urllib.parse.parse_qs(parsed.query)
+        if "v" in params and params["v"]:
+            return f"https://www.youtube.com/watch?v={params['v'][0]}"
+            
+    # Handle youtu.be short links
+    if "youtu.be/" in url:
+        parsed = urllib.parse.urlparse(url)
+        video_id = parsed.path.lstrip("/").split("/")[0].split("?")[0]
+        if video_id:
+            return f"https://www.youtube.com/watch?v={video_id}"
+            
+    # Handle YouTube shorts
+    if "youtube.com/shorts/" in url:
+        parsed = urllib.parse.urlparse(url)
+        video_id = parsed.path.split("/shorts/")[-1].split("/")[0].split("?")[0]
+        if video_id:
+            return f"https://www.youtube.com/watch?v={video_id}"
+            
+    # Handle Instagram
+    if "instagram.com" in url:
         match = re.search(r"(https?://(?:www\.)?instagram\.com/(?:reel|p|tv)/[a-zA-Z0-9_-]+)", url)
         if match:
             return match.group(1)
+            
     return url
 
 
 def get_base_ydl_opts():
-    """Returns standard base options for resilient extraction on cloud servers."""
+    """Returns resilient extraction options for cloud server environments."""
     cookie_file = "cookies.txt" if os.path.exists("cookies.txt") else None
 
     return {
         "quiet": True,
         "no_warnings": True,
-        "socket_timeout": 30,          # 30-second socket timeout to prevent Read timed out errors
-        "extractor_retries": 3,
-        "noplaylist": True,            # Strictly disable playlist extraction
+        "socket_timeout": 30,
+        "extractor_retries": 5,
+        "noplaylist": True,
         "cookiefile": cookie_file,
         "http_headers": {
             "User-Agent": (
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                 "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/124.0.0.0 Safari/537.36"
+                "Chrome/128.0.0.0 Safari/537.36"
             ),
             "Accept-Language": "en-US,en;q=0.9",
         },
         "extractor_args": {
             "youtube": {
-                "player_client": ["android", "web", "ios"],
-                "skip": ["hls", "dash"],
+                # mweb and tv_embedded bypass the 'Failed to extract any player response' block
+                "player_client": ["mweb", "tv_embedded", "web"],
             }
         },
     }
@@ -139,14 +155,12 @@ def download_video(info: dict, quality_label: str) -> str:
         meta = ydl.extract_info(webpage_url, download=True)
         filename = ydl.prepare_filename(meta)
         
-        # In case merge changed extension to .mp4
         mp4_path = os.path.splitext(filename)[0] + ".mp4"
         if os.path.exists(mp4_path):
             return mp4_path
         if os.path.exists(filename):
             return filename
 
-    # Fallback search if path mismatch occurred
     matches = glob.glob(os.path.join(DOWNLOAD_DIR, f"{title}_*"))
     if matches:
         return matches[-1]
