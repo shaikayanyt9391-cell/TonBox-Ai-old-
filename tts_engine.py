@@ -13,7 +13,10 @@ import subprocess
 import tempfile
 
 import edge_tts
-import azure_tts
+try:
+    import azure_tts
+except Exception:  # file missing or broken -> free voices only
+    azure_tts = None
 
 # Engine default is fast for Hindi/Telugu. Slow everything down a bit.
 BASE_RATE = -12  # percent
@@ -176,7 +179,7 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
             rs, ps, vs = _sentence_prosody(sent, i, rate, pitch, volume, emo)
             p = os.path.join(tmp, f"s{i:04d}.mp3")
             paths.append(p)
-            if voice_meta and voice_meta.get("provider") == "azure" and azure_tts.enabled():
+            if azure_tts and voice_meta and voice_meta.get("provider") == "azure" and azure_tts.enabled():
                 tasks.append(_synth_azure(sent, voice_meta, parse_int(rs), parse_int(ps),
                                           parse_int(vs), emotion, p, sem))
             else:

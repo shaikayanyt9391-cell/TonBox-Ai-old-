@@ -16,8 +16,11 @@ from rate_limiter import check_rate_limit
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
 VOICE_CATALOG = build_voice_catalog()
 
-import azure_tts
-if azure_tts.enabled():
+try:
+    import azure_tts
+except Exception:
+    azure_tts = None
+if azure_tts and azure_tts.enabled():
     @st.cache_data(ttl=86400, show_spinner=False)
     def _azure_catalog():
         return azure_tts.build_catalog()
