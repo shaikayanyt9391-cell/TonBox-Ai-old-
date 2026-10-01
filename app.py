@@ -33,6 +33,7 @@ from snapcraft_core import (
     download_audio,
     download_thumbnail,
     cleanup,
+    is_cookie_active,
 )
 
 # ==========================================
@@ -225,7 +226,7 @@ if "dl_audio_file" not in st.session_state:
 if "dl_thumb_file" not in st.session_state:
     st.session_state["dl_thumb_file"] = None
 
-# Custom Modern Styling
+# Custom Modern Styling & High-Contrast Buttons
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -242,33 +243,35 @@ st.markdown("""
         font-size: 16px !important;
     }
 
+    /* PREMIUM SIDEBAR DOCK */
     section[data-testid="stSidebar"] {
-        width: 82px !important;
-        min-width: 82px !important;
-        max-width: 82px !important;
-        background-color: #f8fafc !important;
-        border-right: 1px solid #e2e8f0 !important;
+        width: 86px !important;
+        min-width: 86px !important;
+        max-width: 86px !important;
+        background: #0f172a !important;
+        border-right: 1px solid #1e293b !important;
     }
     section[data-testid="stSidebar"] > div:first-child {
-        padding: 16px 8px !important;
-        background-color: #f8fafc !important;
+        padding: 20px 8px !important;
+        background: #0f172a !important;
     }
     section[data-testid="stSidebar"] div.stButton > button {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #e2e8f0 !important;
-        border-radius: 12px !important;
-        font-size: 18px !important;
-        padding: 10px 0 !important;
+        background: #1e293b !important;
+        color: #f8fafc !important;
+        border: 1px solid #334155 !important;
+        border-radius: 14px !important;
+        font-size: 20px !important;
+        padding: 12px 0 !important;
         width: 100% !important;
-        margin-bottom: 8px !important;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
-        transition: all 0.2s ease !important;
+        margin-bottom: 12px !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2) !important;
+        transition: all 0.25s ease !important;
     }
     section[data-testid="stSidebar"] div.stButton > button:hover {
-        background: #0f172a !important;
+        background: #4f46e5 !important;
         color: #ffffff !important;
-        border-color: #0f172a !important;
+        border-color: #6366f1 !important;
+        transform: translateY(-2px);
     }
 
     .top-header {
@@ -293,161 +296,80 @@ st.markdown("""
         box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
 
-    div.stButton > button {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #e2e8f0 !important;
-        border-radius: 12px !important;
-        font-weight: 600 !important;
-        padding: 8px 16px !important;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
-        transition: all 0.2s ease !important;
-    }
-    div.stButton > button:hover {
-        background: #f1f5f9 !important;
-        border-color: #cbd5e1 !important;
-    }
-
+    /* HIGH-CONTRAST VIBRANT BLUE LAUNCH BUTTON */
     .primary-btn div.stButton > button {
         background: #4f46e5 !important;
         color: #ffffff !important;
-        border: 1px solid #4f46e5 !important;
+        border: 1px solid #4338ca !important;
         border-radius: 12px !important;
         font-weight: 700 !important;
-        box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25) !important;
+        font-size: 15px !important;
+        padding: 12px 24px !important;
+        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35) !important;
+        transition: all 0.2s ease !important;
     }
     .primary-btn div.stButton > button:hover {
         background: #4338ca !important;
+        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.45) !important;
+        transform: translateY(-1px);
     }
 
+    /* HIGH-CONTRAST DARK LAUNCH BUTTON */
     .secondary-btn div.stButton > button {
         background: #0f172a !important;
         color: #ffffff !important;
-        border: 1px solid #0f172a !important;
+        border: 1px solid #1e293b !important;
         border-radius: 12px !important;
         font-weight: 700 !important;
-        box-shadow: 0 2px 4px rgba(15,23,42,0.1) !important;
+        font-size: 15px !important;
+        padding: 12px 24px !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25) !important;
+        transition: all 0.2s ease !important;
     }
     .secondary-btn div.stButton > button:hover {
         background: #1e293b !important;
-    }
-
-    .purple-btn div.stButton > button {
-        background: #4f46e5 !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 12px !important;
-        font-weight: 700 !important;
-        box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25) !important;
-    }
-    .purple-btn div.stButton > button:hover {
-        background: #4338ca !important;
-    }
-
-    .green-btn div.stButton > button {
-        background: #059669 !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 12px !important;
-        font-weight: 700 !important;
-    }
-    .green-btn div.stButton > button:hover {
-        background: #047857 !important;
-    }
-
-    .result-audio-box {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 18px;
-        margin-top: 20px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
-    }
-
-    .action-box {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 16px;
-        margin-bottom: 14px;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.02);
-    }
-
-    .active-badge-indicator {
-        display: inline-block;
-        background: #eef2ff;
-        border: 1px solid #c7d2fe;
-        color: #4338ca;
-        padding: 6px 14px;
-        border-radius: 8px;
-        font-size: 12px;
-        font-weight: 700;
-        margin-bottom: 12px;
-    }
-
-    .voice-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 12px 16px;
-        margin-bottom: 10px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-    }
-    .voice-avatar {
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
-        background: #0f172a;
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: 13px;
-        margin-right: 12px;
-    }
-    .voice-tag {
-        background: #f1f5f9;
-        padding: 2px 8px;
-        border-radius: 6px;
-        font-size: 11px;
-        color: #475569;
-        font-weight: 600;
-    }
-
-    .char-counter-pill {
-        display: inline-block;
-        font-size: 11px;
-        font-weight: 700;
-        color: #64748b;
-        background: #f1f5f9;
-        padding: 3px 10px;
-        border-radius: 9999px;
-        float: right;
-    }
-
-    .adsense-unit {
-        background: #ffffff;
-        border: 1px dashed #cbd5e1;
-        border-radius: 10px;
-        padding: 12px;
-        text-align: center;
-        margin: 18px 0;
-        color: #94a3b8;
-        font-size: 11px;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35) !important;
+        transform: translateY(-1px);
     }
 
     .notice-box {
         background-color: #f8fafc;
         border-left: 4px solid #4f46e5;
         border-radius: 8px;
-        padding: 16px;
-        margin: 20px 0;
-        font-size: 13px;
+        padding: 16px 20px;
+        margin: 22px 0;
+        font-size: 13.5px;
         color: #334155;
         line-height: 1.6;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .action-box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    .status-active {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #86efac;
+    }
+    .status-idle {
+        background: #f1f5f9;
+        color: #64748b;
+        border: 1px solid #cbd5e1;
     }
 
     .seo-keyword-grid {
@@ -559,7 +481,7 @@ def voice_picker():
             cols = st.columns([0.8, 3.4, 0.9, 1.8])
             cols[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
             meta = f"{v.get('desc', '')} · {v.get('gender', '')} · {v.get('tag', '')}"
-            cols[1].markdown(f"<div class='vl-name'>{v['name']}</div><div class='vl-meta'>{meta}</div>", unsafe_allow_html=True)
+            cols[1].markdown(f"<b>{v['name']}</b><br/><small style='color:#64748b;'>{meta}</small>", unsafe_allow_html=True)
             
             if cols[2].button("▶", key=f"vlist_btn_pv_{v['id']}_{i}"):
                 _set_preview(v)
@@ -595,9 +517,9 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
     })
     return out_file
 
-# Sidebar Dock (Desktop & Navigation)
+# PREMIUM SIDEBAR NAVIGATION
 with st.sidebar:
-    st.markdown("""<div style="text-align:center;margin-bottom:16px;"><span style="display:inline-block;width:10px;height:10px;background:#0f172a;border-radius:50%;"></span></div>""", unsafe_allow_html=True)
+    st.markdown("""<div style="text-align:center;margin-bottom:20px;"><img src="https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.svg" width="42" height="42" style="border-radius:50%;" /></div>""", unsafe_allow_html=True)
     if st.button("🏠", help="Studio Home"):
         st.session_state["nav_selection"] = "Home"
         st.rerun()
@@ -614,16 +536,17 @@ with st.sidebar:
         st.session_state["nav_selection"] = "About"
         st.rerun()
 
-# --- TOP HEADER WITH LOGO ---
+# TOP HEADER
+cookie_status = "🍪 Cookie Mode: Active" if is_cookie_active() else "🌐 Guest Mode (Standard)"
 st.markdown(f"""
 <div class="top-header">
     <div style="display:flex; align-items:center; gap:12px;">
         <img src="https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.svg" width="38" height="38" style="border-radius:50%;" />
-        <div style="font-size:20px; font-weight:800; color:#0f172a;">{st.session_state["nav_selection"]}</div>
+        <div style="font-size:22px; font-weight:800; color:#0f172a;">{st.session_state["nav_selection"]}</div>
     </div>
     <div style="display:flex; gap:10px; align-items:center;">
-        <span class="badge-pill">⚡ High-Speed Neural Core</span>
-        <span style="font-weight:600; font-size:11px; color:#64748b;">TonBox AI Studio</span>
+        <span class="badge-pill">⚡ Neural Core</span>
+        <span class="badge-pill">{cookie_status}</span>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -662,8 +585,8 @@ if st.session_state["nav_selection"] == "Home":
     </div>
     """, unsafe_allow_html=True)
 
-    # DUAL ACTION BUTTONS
-    btn_col1, btn_col2, _ = st.columns([1.3, 1.4, 1.5])
+    # DUAL ACTION BUTTONS (VIBRANT BLUE & DARK TITANIUM SIDE-BY-SIDE)
+    btn_col1, btn_col2, _ = st.columns([1.6, 1.8, 1.2])
     with btn_col1:
         st.markdown('<div class="primary-btn">', unsafe_allow_html=True)
         if st.button("Launch Free Voice Studio 🎙️", key="btn_launch_tts"):
@@ -672,7 +595,7 @@ if st.session_state["nav_selection"] == "Home":
 
     with btn_col2:
         st.markdown('<div class="secondary-btn">', unsafe_allow_html=True)
-        if st.button("Launch SnapCraft Downloader 📥", key="btn_launch_dl"):
+        if st.button("Launch Free HD Video Downloader 📥", key="btn_launch_dl"):
             switch_page("SnapCraft Downloader")
         st.markdown('</div>', unsafe_allow_html=True)
 
@@ -853,6 +776,11 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
     st.markdown("### 📥 SnapCraft Media Downloader")
     st.caption("Sub-second analysis for YouTube Shorts, 4K/2K/1080p/720p Videos, and Instagram Reels.")
 
+    if is_cookie_active():
+        st.markdown('<span class="status-badge status-active">🍪 Cookie Mode: Active</span>', unsafe_allow_html=True)
+    else:
+        st.markdown('<span class="status-badge status-idle">🌐 Guest Mode (Standard Cloud)</span>', unsafe_allow_html=True)
+
     media_url = st.text_input(
         "Paste URL:",
         placeholder="Paste YouTube or Instagram link here...",
@@ -862,7 +790,7 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
 
     c_search, c_clear = st.columns([3, 1])
     with c_search:
-        st.markdown('<div class="purple-btn">', unsafe_allow_html=True)
+        st.markdown('<div class="primary-btn">', unsafe_allow_html=True)
         search_clicked = st.button("⚡ Extract Media", key="btn_extract_media")
         st.markdown('</div>', unsafe_allow_html=True)
     with c_clear:
@@ -913,7 +841,7 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
         vid_qualities = get_video_qualities(info)
         selected_vid = st.selectbox("Select Resolution:", vid_qualities, key="sel_video_q")
         
-        st.markdown('<div class="purple-btn">', unsafe_allow_html=True)
+        st.markdown('<div class="primary-btn">', unsafe_allow_html=True)
         if st.button(f"Prepare Video ({selected_vid})", key="btn_prep_video"):
             with st.spinner(f"Turbo downloading {selected_vid}..."):
                 try:
@@ -939,14 +867,12 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
         st.markdown("#### 🎵 Audio Extractor")
         st.caption("320kbps High-Quality Direct MP3")
         
-        st.markdown('<div class="green-btn">', unsafe_allow_html=True)
         if st.button("Prepare MP3 Audio", key="btn_prep_audio"):
             with st.spinner("Extracting high-bitrate MP3 audio..."):
                 try:
                     st.session_state["dl_audio_file"] = download_audio(info)
                 except Exception as e:
                     st.error(f"Audio extract error: {str(e)}")
-        st.markdown('</div>', unsafe_allow_html=True)
 
         if st.session_state.get("dl_audio_file") and os.path.exists(st.session_state["dl_audio_file"]):
             with open(st.session_state["dl_audio_file"], "rb") as f_a:
