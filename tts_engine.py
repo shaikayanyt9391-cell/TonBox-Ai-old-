@@ -1,0 +1,206 @@
+"""
+Natural-pace TTS on top of edge-tts.
+
+Why this exists: edge-tts only exposes rate / pitch / volume (no SSML emotion
+styles), so "emotion" has to be built by synthesising sentence-by-sentence,
+varying prosody per sentence, and inserting real silences between them.
+"""
+import asyncio
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+
+import edge_tts
+
+# Engine default is fast for Hindi/Telugu. Slow everything down a bit.
+BASE_RATE = -12  # percent
+
+# keyword in the emotion label -> (rate %, pitch Hz, volume %, pause multiplier)
+EMOTIONS = {
+    "neutral": (0, 0, 0, 1.0),
+    "natural": (0, 0, 0, 1.0),
+    "happy":   (2, 6, 4, 0.9),
+    "cheer":   (2, 6, 4, 0.9),
+    "excit":   (6, 8, 8, 0.8),
+    "energ":   (6, 6, 8, 0.8),
+    "sad":     (-12, -8, -8, 1.5),
+    "sorrow":  (-12, -8, -8, 1.5),
+    "angry":   (4, 3, 10, 0.8),
+    "calm":    (-8, -3, -4, 1.3),
+    "soft":    (-8, -3, -8, 1.3),
+    "story":   (-6, 2, 0, 1.3),
+    "narrat":  (-6, 2, 0, 1.3),
+    "serious": (-6, -4, 2, 1.1),
+    "news":    (2, 0, 4, 0.9),
+}
+
+
+def _emotion_params(label: str):
+    label = (label or "").lower()
+    for key, vals in EMOTIONS.items():
+        if key in label:
+            return vals
+    return EMOTIONS["neutral"]
+
+
+def parse_int(s, default=0):
+    m = re.search(r"-?\d+", str(s or ""))
+    return int(m.group()) if m else default
+
+
+def _fmt(v, unit):
+    v = int(round(v))
+    return f"{'+' if v >= 0 else '-'}{abs(v)}{unit}"
+
+
+def clean_text(text: str) -> str:
+    """Remove junk symbols but KEEP line breaks and sentence punctuation."""
+    t = re.sub(r"[<>{}\[\]\\/]", " ", text or "")
+    t = re.sub(r"[@#$%^*+=~|]", " ", t)
+    t = re.sub(r"[\"“”`‘’]", "", t)
+    t = re.sub(r"[ \t]*-[ \t]*", ", ", t)
+    t = re.sub(r"\.{3,}|…", "...", t)
+    t = re.sub(r"[ \t]+", " ", t)
+    t = re.sub(r"\n\s*\n+", "\n\n", t)
+    return t.strip()
+
+
+def split_units(text: str):
+    """Yield (sentence, is_paragraph_end)."""
+    units = []
+    paragraphs = [p.strip() for p in re.split(r"\n+", text) if p.strip()]
+    for p in paragraphs:
+        parts = re.split(r"(?<=[.!?।॥])\s+", p)
+        parts = [s.strip() for s in parts if s.strip()]
+        for i, s in enumerate(parts):
+            # break very long sentences at commas so intonation stays natural
+            while len(s) > 220:
+                cut = s.rfind(",", 0, 220)
+                if cut < 60:
+                    cut = s.rfind(" ", 0, 220)
+                units.append((s[:cut + 1].strip(), False))
+                s = s[cut + 1:].strip()
+            units.append((s, i == len(parts) - 1))
+    return units
+
+
+def _sentence_prosody(sentence, idx, rate, pitch, volume, emo):
+    e_rate, e_pitch, e_vol, _ = emo
+    r = BASE_RATE + rate + e_rate
+    p = pitch + e_pitch
+    v = volume + e_vol
+    s = sentence.rstrip()
+    if s.endswith("?"):
+        p += 4
+        r -= 2
+    elif s.endswith("!"):
+        p += 3
+        v += 3
+        r += 3
+    elif s.endswith("..."):
+        r -= 6
+        p -= 2
+    # tiny deterministic variation so it doesn't sound robotic
+    p += (-2, 0, 2, 0)[idx % 4]
+    r += (0, 2, -1, 1)[idx % 4]
+    r = max(-50, min(50, r))
+    p = max(-40, min(40, p))
+    v = max(-30, min(30, v))
+    return _fmt(r, "%"), _fmt(p, "Hz"), _fmt(v, "%")
+
+
+def _pause_ms(sentence, para_end, mult):
+    s = sentence.rstrip()
+    if para_end:
+        base = 700
+    elif s.endswith("?"):
+        base = 380
+    elif s.endswith("..."):
+        base = 550
+    elif s.endswith("!"):
+        base = 320
+    elif s.endswith((".", "।", "॥")):
+        base = 280
+    else:
+        base = 140  # comma-split chunk
+    return int(base * mult)
+
+
+async def _synth_one(text, voice, rate_s, pitch_s, vol_s, path, sem):
+    async with sem:
+        last = None
+        for _ in range(3):
+            try:
+                comm = edge_tts.Communicate(text, voice, rate=rate_s, pitch=pitch_s, volume=vol_s)
+                await comm.save(path)
+                if os.path.exists(path) and os.path.getsize(path) > 0:
+                    return
+            except Exception as ex:  # retry transient websocket errors
+                last = ex
+                await asyncio.sleep(0.6)
+        raise RuntimeError(f"TTS failed: {last}")
+
+
+def _ffmpeg_ok():
+    return shutil.which("ffmpeg") is not None
+
+
+def _make_silence(ms, path):
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+         "anullsrc=r=24000:cl=mono", "-t", f"{ms / 1000:.3f}",
+         "-c:a", "libmp3lame", "-b:a", "48k", path],
+        check=True,
+    )
+
+
+async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion="neutral"):
+    text = clean_text(text)
+    if not text:
+        raise ValueError("Empty script.")
+    emo = _emotion_params(emotion)
+    units = split_units(text)
+    sem = asyncio.Semaphore(4)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        paths, tasks = [], []
+        for i, (sent, _) in enumerate(units):
+            rs, ps, vs = _sentence_prosody(sent, i, rate, pitch, volume, emo)
+            p = os.path.join(tmp, f"s{i:04d}.mp3")
+            paths.append(p)
+            tasks.append(_synth_one(sent, voice, rs, ps, vs, p, sem))
+        await asyncio.gather(*tasks)
+
+        if not _ffmpeg_ok():
+            # no ffmpeg: plain concatenation (pauses come from punctuation only)
+            with open(out_path, "wb") as out:
+                for p in paths:
+                    with open(p, "rb") as f:
+                        out.write(f.read())
+            return out_path
+
+        list_lines, sil_cache = [], {}
+        for (sent, para_end), p in zip(units, paths):
+            list_lines.append(f"file '{p}'")
+            ms = _pause_ms(sent, para_end, emo[3])
+            ms = round(ms / 50) * 50
+            if ms not in sil_cache:
+                sp = os.path.join(tmp, f"sil{ms}.mp3")
+                _make_silence(ms, sp)
+                sil_cache[ms] = sp
+            list_lines.append(f"file '{sil_cache[ms]}'")
+        lst = os.path.join(tmp, "list.txt")
+        with open(lst, "w") as f:
+            f.write("\n".join(list_lines))
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+             "-i", lst, "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000", out_path],
+            check=True,
+        )
+    return out_path
+
+
+def render(text, voice, out_path, **kw):
+    return asyncio.run(render_async(text, voice, out_path, **kw))
