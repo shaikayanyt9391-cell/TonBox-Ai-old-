@@ -1,188 +1,224 @@
 import os
 import re
-import copy
 import time
 import glob
-import shutil
-import yt_dlp
 import requests
+import yt_dlp
 
 DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
-HAS_FFMPEG = shutil.which("ffmpeg") is not None
 
-# In-memory result cache
-_CACHE = {}
 
-def clean_url(url: str) -> str:
-    if not url: return ""
+def clean_video_url(url: str) -> str:
+    """Strip playlist and tracking parameters to prevent timeout errors and playlist bulk parsing."""
     url = url.strip()
-    if "youtube.com" in url or "youtu.be" in url:
-        m = re.search(r"(?:youtu\.be\/|shorts\/|watch\?v=|embed\/|v\/|live\/)([\w-]{11})", url)
-        if m: return f"https://www.youtube.com/watch?v={m.group(1)}"
-        return url.split("&si=")[0]
-    return url.split("?")[0].rstrip("/") + "/"
+    if "youtube.com/watch" in url and "v=" in url:
+        match = re.search(r"(https?://(?:www\.)?youtube\.com/watch\?v=[a-zA-Z0-9_-]+)", url)
+        if match:
+            return match.group(1)
+    elif "youtu.be/" in url:
+        match = re.search(r"(https?://youtu\.be/[a-zA-Z0-9_-]+)", url)
+        if match:
+            return match.group(1)
+    elif "youtube.com/shorts/" in url:
+        match = re.search(r"(https?://(?:www\.)?youtube\.com/shorts/[a-zA-Z0-9_-]+)", url)
+        if match:
+            return match.group(1)
+    elif "instagram.com" in url:
+        match = re.search(r"(https?://(?:www\.)?instagram\.com/(?:reel|p|tv)/[a-zA-Z0-9_-]+)", url)
+        if match:
+            return match.group(1)
+    return url
 
-def _get_cookies():
-    for c in ("cookies.txt", "static/cookies.txt"):
-        if os.path.exists(c) and os.path.getsize(c) > 0:
-            return c
-    return None
 
-def _opts(fast=False, **extra):
-    """Aggressive configuration forcing TV client to bypass 360p limits."""
-    o = {
+def get_base_ydl_opts():
+    """Returns standard base options for resilient extraction on cloud servers."""
+    cookie_file = "cookies.txt" if os.path.exists("cookies.txt") else None
+
+    return {
         "quiet": True,
         "no_warnings": True,
-        "noplaylist": True,
-        "socket_timeout": 7 if fast else 30,  # 7-second strict timeout to prevent hanging
-        "retries": 0 if fast else 3,
-        # Force 'tv' then 'web'. Bypasses 'android' which locks datacenter IPs to 360p.
-        "extractor_args": {"youtube": {"player_client": ["tv", "web"]}},
-        "concurrent_fragment_downloads": 16,
-        "geo_bypass": True,
+        "socket_timeout": 30,          # 30-second socket timeout to prevent Read timed out errors
+        "extractor_retries": 3,
+        "noplaylist": True,            # Strictly disable playlist extraction
+        "cookiefile": cookie_file,
+        "http_headers": {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/124.0.0.0 Safari/537.36"
+            ),
+            "Accept-Language": "en-US,en;q=0.9",
+        },
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["android", "web", "ios"],
+                "skip": ["hls", "dash"],
+            }
+        },
     }
-    
-    if fast:
-        o.update({
-            "extract_flat": False,
-            "skip_download": True,
-            "check_formats": False,  # Skips URL validation to make extraction instant
-            "youtube_include_dash_manifest": True, # Forces 1080p, 2K, 4K streams to load
-        })
 
-    if _get_cookies():
-        o["cookiefile"] = _get_cookies()
 
-    o.update(extra)
-    return o
+def extract(url: str) -> dict:
+    """Extracts media metadata and stream information without downloading."""
+    cleaned_url = clean_video_url(url)
+    opts = get_base_ydl_opts()
 
-def extract(url: str):
-    """Single-pass rapid extraction."""
-    target = clean_url(url)
-    
-    # Return instantly if already analyzed
-    if target in _CACHE and time.time() - _CACHE[target][0] < 600:
-        return _CACHE[target][1]
-
-    try:
-        with yt_dlp.YoutubeDL(_opts(fast=True)) as ytdl:
-            info = ytdl.extract_info(target, download=False)
-            
-        info["_url"] = target
-        _CACHE[target] = (time.time(), info)
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(cleaned_url, download=False)
         return info
-    except Exception as e:
-        err_msg = str(e)
-        if "Sign in" in err_msg:
-            raise RuntimeError("YouTube blocked this datacenter IP. Try providing cookies.txt.")
-        raise RuntimeError(f"Extraction failed: {err_msg[:200]}")
 
-def get_video_qualities(info):
-    """Extracts all video resolutions: 4K, 2K, 1080p, 720p, 480p, 360p."""
-    fm = info.get("formats") or []
-    heights = sorted({f["height"] for f in fm if f.get("height") and f.get("vcodec") not in (None, "none")}, reverse=True)
 
-    opts = []
-    for h in heights:
-        if h >= 2160: opts.append(f"4K Ultra HD ({h}p)")
-        elif h >= 1440: opts.append(f"2K Quad HD ({h}p)")
-        elif h >= 1080: opts.append("1080p Full HD")
-        elif h >= 720: opts.append("720p HD")
-        elif h >= 480: opts.append("480p SD")
-        elif h >= 360: opts.append("360p")
-        else: opts.append(f"{h}p")
+def get_video_qualities(info: dict) -> list:
+    """Scans extracted formats and returns available video resolutions."""
+    formats = info.get("formats", [])
+    available_heights = set()
 
-    seen = set()
-    cleaned = [x for x in opts if not (x in seen or seen.add(x))]
-    return cleaned if cleaned else ["Best Available MP4"]
+    for f in formats:
+        h = f.get("height")
+        vcodec = f.get("vcodec", "none")
+        if h and vcodec != "none":
+            available_heights.add(h)
 
-def download_thumbnail(info):
-    cleanup()
-    job = os.path.join(DOWNLOAD_DIR, str(int(time.time() * 1000)))
-    os.makedirs(job, exist_ok=True)
+    standard_map = {
+        2160: "4K (2160p)",
+        1440: "2K (1440p)",
+        1080: "Full HD (1080p)",
+        720: "HD (720p)",
+        480: "SD (480p)",
+        360: "Low (360p)",
+    }
 
-    urls = []
-    vid = info.get("id")
-    if vid and ("youtube" in info.get("extractor", "") or "youtu" in info.get("_url", "")):
-        urls += [f"https://i.ytimg.com/vi/{vid}/maxresdefault.jpg", f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"]
+    qualities = []
+    for h in sorted(available_heights, reverse=True):
+        label = standard_map.get(h, f"{h}p")
+        if label not in qualities:
+            qualities.append(label)
 
-    th = sorted(info.get("thumbnails") or [], key=lambda t: (t.get("preference") or 0, t.get("width") or 0), reverse=True)
-    urls += [t["url"] for t in th if t.get("url")] + ([info.get("thumbnail")] if info.get("thumbnail") else [])
+    if not qualities:
+        qualities = ["Auto Best Quality (MP4)"]
 
-    for u in urls:
-        try:
-            r = requests.get(u, timeout=5, headers={"User-Agent": "Mozilla/5.0"})
-            if r.ok and len(r.content) > 1500:
-                p = os.path.join(job, f"{vid or 'thumb'}_maxres.jpg")
-                with open(p, "wb") as f:
-                    f.write(r.content)
-                return p
-        except Exception:
-            continue
-    raise RuntimeError("High quality thumbnail not found.")
+    return qualities
 
-def _run_download(info, **extra):
-    url = info.get("_url") or info.get("webpage_url")
-    try:
-        with yt_dlp.YoutubeDL(_opts(fast=False, **extra)) as y:
-            y.process_ie_result(copy.deepcopy(info), download=True)
-    except Exception:
-        with yt_dlp.YoutubeDL(_opts(fast=False, **extra)) as y:
-            y.download([url])
 
-def _pick_output(job):
-    files = [f for f in glob.glob(os.path.join(job, "*")) if not f.endswith((".part", ".ytdl"))]
-    return max(files, key=os.path.getsize) if files else None
+def _height_from_label(label: str) -> int:
+    """Extract numeric height from quality label string."""
+    match = re.search(r"(\d+)p", label)
+    if match:
+        return int(match.group(1))
+    return 1080
 
-def download_audio(info):
-    cleanup()
-    job = os.path.join(DOWNLOAD_DIR, str(int(time.time() * 1000)))
-    os.makedirs(job, exist_ok=True)
 
-    extra = {"outtmpl": os.path.join(job, "%(title).60B_audio.%(ext)s"), "format": "bestaudio/best"}
-    if HAS_FFMPEG:
-        extra["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "320"}]
+def download_video(info: dict, quality_label: str) -> str:
+    """Downloads chosen video stream, merges best audio, and returns local file path."""
+    cleanup(max_age_seconds=600)
 
-    _run_download(info, **extra)
-    out = _pick_output(job)
-    if out: return out
-    raise RuntimeError("Audio download failed.")
+    webpage_url = info.get("webpage_url") or info.get("original_url")
+    title = re.sub(r'[^A-Za-z0-9_\-\. ]', '_', info.get("title", "video"))[:50].strip()
+    out_template = os.path.join(DOWNLOAD_DIR, f"{title}_{int(time.time())}.%(ext)s")
 
-def download_video(info, quality_str):
-    cleanup()
-    job = os.path.join(DOWNLOAD_DIR, str(int(time.time() * 1000)))
-    os.makedirs(job, exist_ok=True)
+    opts = get_base_ydl_opts()
 
-    m = re.search(r"(\d+)p", quality_str)
-    h = m.group(1) if m else None
-    cap = f"[height<={h}]" if h else ""
-
-    extra = {"outtmpl": os.path.join(job, "%(title).60B_%(resolution)s.%(ext)s")}
-    if HAS_FFMPEG:
-        extra["format"] = f"bv*{cap}[ext=mp4]+ba[ext=m4a]/bv*{cap}+ba/b{cap}/best"
-        extra["merge_output_format"] = "mp4"
+    if "Auto" in quality_label:
+        format_selector = "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"
     else:
-        extra["format"] = f"b{cap}[ext=mp4]/b{cap}/best"
+        target_h = _height_from_label(quality_label)
+        format_selector = (
+            f"bestvideo[height<={target_h}][ext=mp4]+bestaudio[ext=m4a]/"
+            f"bestvideo[height<={target_h}]+bestaudio/"
+            f"best[height<={target_h}]/best"
+        )
 
-    _run_download(info, **extra)
-    out = _pick_output(job)
-    if out: return out
-    raise RuntimeError("Video download failed.")
+    opts.update({
+        "format": format_selector,
+        "outtmpl": out_template,
+        "merge_output_format": "mp4",
+    })
 
-AUDIO_LABEL = "Audio Only (MP3 320kbps)"
-THUMB_LABEL = "HD Thumbnail (JPG)"
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        meta = ydl.extract_info(webpage_url, download=True)
+        filename = ydl.prepare_filename(meta)
+        
+        # In case merge changed extension to .mp4
+        mp4_path = os.path.splitext(filename)[0] + ".mp4"
+        if os.path.exists(mp4_path):
+            return mp4_path
+        if os.path.exists(filename):
+            return filename
 
-def quality_options(info):
-    return get_video_qualities(info) + [AUDIO_LABEL, THUMB_LABEL]
+    # Fallback search if path mismatch occurred
+    matches = glob.glob(os.path.join(DOWNLOAD_DIR, f"{title}_*"))
+    if matches:
+        return matches[-1]
 
-def download(info, quality_str):
-    if quality_str == AUDIO_LABEL: return download_audio(info)
-    if quality_str == THUMB_LABEL: return download_thumbnail(info)
-    return download_video(info, quality_str)
+    raise RuntimeError("Failed to locate downloaded video output.")
 
-def cleanup(max_age=1200):
+
+def download_audio(info: dict) -> str:
+    """Extracts and converts audio stream to a high-bitrate MP3."""
+    cleanup(max_age_seconds=600)
+
+    webpage_url = info.get("webpage_url") or info.get("original_url")
+    title = re.sub(r'[^A-Za-z0-9_\-\. ]', '_', info.get("title", "audio"))[:50].strip()
+    out_template = os.path.join(DOWNLOAD_DIR, f"{title}_{int(time.time())}.%(ext)s")
+
+    opts = get_base_ydl_opts()
+    opts.update({
+        "format": "bestaudio/best",
+        "outtmpl": out_template,
+        "postprocessors": [{
+            "key": "FFmpegExtractAudio",
+            "preferredcodec": "mp3",
+            "preferredquality": "320",
+        }],
+    })
+
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        meta = ydl.extract_info(webpage_url, download=True)
+        filename = ydl.prepare_filename(meta)
+        mp3_path = os.path.splitext(filename)[0] + ".mp3"
+        if os.path.exists(mp3_path):
+            return mp3_path
+
+    matches = glob.glob(os.path.join(DOWNLOAD_DIR, f"{title}_*.mp3"))
+    if matches:
+        return matches[-1]
+
+    raise RuntimeError("Failed to locate extracted MP3 audio.")
+
+
+def download_thumbnail(info: dict) -> str:
+    """Fetches the maximum resolution thumbnail image."""
+    cleanup(max_age_seconds=600)
+
+    thumb_url = info.get("thumbnail")
+    thumbnails = info.get("thumbnails", [])
+    if thumbnails:
+        thumb_url = thumbnails[-1].get("url", thumb_url)
+
+    if not thumb_url:
+        raise ValueError("No thumbnail image found for this media.")
+
+    title = re.sub(r'[^A-Za-z0-9_\-\. ]', '_', info.get("title", "thumbnail"))[:50].strip()
+    out_file = os.path.join(DOWNLOAD_DIR, f"{title}_{int(time.time())}.jpg")
+
+    resp = requests.get(thumb_url, timeout=20)
+    resp.raise_for_status()
+
+    with open(out_file, "wb") as f:
+        f.write(resp.content)
+
+    return out_file
+
+
+def cleanup(max_age_seconds: int = 3600):
+    """Removes leftover media files older than max_age_seconds to preserve server disk space."""
     now = time.time()
-    for d in glob.glob(os.path.join(DOWNLOAD_DIR, "*")):
-        if os.path.isdir(d) and now - os.path.getmtime(d) > max_age:
-            shutil.rmtree(d, ignore_errors=True)
+    for root, _, files in os.walk(DOWNLOAD_DIR):
+        for file in files:
+            path = os.path.join(root, file)
+            try:
+                if os.path.isfile(path) and (now - os.path.getmtime(path) > max_age_seconds):
+                    os.remove(path)
+            except Exception:
+                pass
