@@ -10,6 +10,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from rate_limiter import check_rate_limit
+
 # Import your modular catalog & prosody tools
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
 VOICE_CATALOG = build_voice_catalog()
@@ -113,7 +114,7 @@ components.html(
 # ==========================================
 st.set_page_config(
     page_title="TonBox AI: Free Hindi Text to Speech & AI Voice Generator",
-    page_icon="🎙️",
+    page_icon="🎙️️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -689,7 +690,10 @@ elif st.session_state["nav_selection"] == "Text to Speech":
 
         st.markdown('<div class="primary-btn">', unsafe_allow_html=True)
         if st.button("✨ GENERATE VOCAL AUDIO (FREE)", key="btn_gen_main"):
-            if not script_input.strip():
+            is_limited, wait_seconds = check_rate_limit(window_seconds=60, max_requests=6)
+            if is_limited:
+                st.warning(f"⏳ **Cooldown active:** Please wait **{wait_seconds} seconds** before generating another voiceover.")
+            elif not script_input.strip():
                 st.warning("Please enter some text before generating.")
             elif len(script_input) > 5000:
                 st.error("Character limit exceeded! Please keep your text within 5,000 characters.")
@@ -749,7 +753,10 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
             st.rerun()
 
     if search_clicked:
-        if not media_url.strip():
+        is_limited, wait_seconds = check_rate_limit(window_seconds=60, max_requests=4)
+        if is_limited:
+            st.warning(f"⏳ **Rate limit:** Please wait **{wait_seconds} seconds** before analyzing another link.")
+        elif not media_url.strip():
             st.warning("Please paste a valid media URL first.")
         else:
             with st.spinner("Analyzing media stream (~1s)..."):
