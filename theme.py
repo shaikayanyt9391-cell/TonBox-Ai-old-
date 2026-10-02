@@ -150,8 +150,7 @@ html, body, [class*="css"], .stApp{
 #MainMenu, footer{ visibility:hidden; }
 [data-testid="stMainBlockContainer"], .block-container{ padding-top:2.2rem !important; max-width:1180px; }
 
-/* page-in animation */
-@keyframes fadeUp{ from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
+[data-testid="stElementContainer"]{ opacity: 1 !important; }
 
 .ic{ vertical-align:-0.18em; flex-shrink:0; }
 
@@ -212,9 +211,8 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]{
 h1{
   font-weight:800 !important; letter-spacing:-1px !important; line-height:1.12 !important;
   background:linear-gradient(110deg,#0b1020 20%,#6d5efc 50%,#22b8d3 80%); background-size:220% auto;
-  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:shine 7s linear infinite;
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
 }
-@keyframes shine{ to{ background-position:220% center } }
 h2,h3,h4{ font-weight:800 !important; letter-spacing:-.4px !important; }
 .hero-badge{
   display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700;
@@ -226,7 +224,7 @@ h2,h3,h4{ font-weight:800 !important; letter-spacing:-.4px !important; }
 .sec-h{ font-size:22px; font-weight:800; letter-spacing:-.4px; }
 .sec-sub{ font-size:13px; color:var(--muted); font-weight:500; }
 
-/* ---------- buttons ---------- */
+/* ---------- base buttons ---------- */
 div.stButton > button, [data-testid="stDownloadButton"] button{
   border-radius:14px !important; font-weight:700 !important; border:1px solid var(--line) !important;
   background:#fff !important; color:var(--ink) !important; padding:.55rem 1.1rem !important;
@@ -237,17 +235,55 @@ div.stButton > button:hover, [data-testid="stDownloadButton"] button:hover{
   transform:translateY(-2px); border-color:rgba(109,94,252,.5) !important; box-shadow:0 10px 22px rgba(109,94,252,.18) !important;
 }
 div.stButton > button:active{ transform:translateY(0) scale(.98); }
-button[kind="primary"], button[data-testid="stBaseButton-primary"], .st-key-btn_launch_tts button, .st-key-btn_gen_main button{
-  position:relative; overflow:hidden; background:var(--grad) !important; color:#fff !important; border:none !important;
+
+button[kind="primary"], button[data-testid="stBaseButton-primary"]{
+  background:var(--grad) !important; color:#fff !important; border:none !important;
   box-shadow:0 10px 24px rgba(109,94,252,.38) !important;
 }
-button[kind="primary"]::after, .st-key-btn_launch_tts button::after, .st-key-btn_gen_main button::after{
-  content:""; position:absolute; top:0; left:-60%; width:40%; height:100%;
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent); transform:skewX(-20deg); animation:sweep 3.2s ease-in-out infinite;
+button[kind="primary"] p, button[data-testid="stBaseButton-primary"] p{
+  color:#fff !important; font-weight:700 !important;
 }
-@keyframes sweep{ 0%{left:-60%} 60%,100%{left:140%} }
-.st-key-btn_launch_dl button{ background:#0b1020 !important; color:#fff !important; border:none !important; box-shadow:0 10px 24px rgba(11,16,32,.30) !important; }
-.st-key-btn_launch_tts button p, .st-key-btn_launch_dl button p, .st-key-btn_gen_main button p{ color:#fff !important; font-weight:700 !important; }
+
+/* ---------- high-contrast explicit homepage ctas ---------- */
+.st-key-btn_launch_tts button{
+  background:var(--grad) !important;
+  border:none !important;
+  box-shadow:0 10px 24px rgba(109,94,252,.38) !important;
+}
+.st-key-btn_launch_tts button p,
+.st-key-btn_launch_tts button span{
+  color:#ffffff !important;
+  font-weight:800 !important;
+  font-size:15px !important;
+  display:inline-block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+
+.st-key-btn_launch_dl button{
+  background:#0b1020 !important;
+  border:none !important;
+  box-shadow:0 10px 24px rgba(11,16,32,.30) !important;
+}
+.st-key-btn_launch_dl button p,
+.st-key-btn_launch_dl button span{
+  color:#ffffff !important;
+  font-weight:800 !important;
+  font-size:15px !important;
+  display:inline-block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+
+.st-key-btn_gen_main button{
+  background:var(--grad) !important;
+  color:#fff !important;
+  border:none !important;
+}
+.st-key-btn_gen_main button p{
+  color:#ffffff !important;
+  font-weight:700 !important;
+}
 
 /* ---------- inputs ---------- */
 [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div{
@@ -266,7 +302,7 @@ button[kind="primary"]::after, .st-key-btn_launch_tts button::after, .st-key-btn
 [data-baseweb="tab-border"]{ display:none !important; }
 
 /* alerts, expanders, images */
-[data-testid="stAlert"]{ border-radius:16px !important; border:1px solid var(--line) !important; box-shadow:var(--shadow); animation:fadeUp .35s ease backwards; }
+[data-testid="stAlert"]{ border-radius:16px !important; border:1px solid var(--line) !important; box-shadow:var(--shadow); }
 [data-testid="stExpander"]{ border-radius:16px !important; border:1px solid var(--line) !important; background:var(--glass); }
 [data-testid="stImage"] img{ border-radius:16px; box-shadow:var(--shadow); }
 [data-testid="stAudio"] audio, audio{ border-radius:14px; width:100%; }
@@ -276,16 +312,15 @@ button[kind="primary"]::after, .st-key-btn_launch_tts button::after, .st-key-btn
 .fgrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin:22px 0 8px; }
 .fcard{
   position:relative; padding:20px 18px; border-radius:20px; background:var(--glass); backdrop-filter:blur(12px);
-  border:1px solid var(--line); box-shadow:var(--shadow); animation:fadeUp .6s ease backwards;
+  border:1px solid var(--line); box-shadow:var(--shadow);
   transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
 .fcard:hover{ transform:translateY(-6px); border-color:rgba(109,94,252,.45); box-shadow:0 18px 38px rgba(109,94,252,.22); }
 .fcard-ic{ width:48px; height:48px; border-radius:15px; display:flex; align-items:center; justify-content:center; color:#fff;
-  background:var(--grad); box-shadow:0 8px 18px rgba(109,94,252,.35); margin-bottom:12px; animation:bob 4s ease-in-out infinite; }
-.fcard:nth-child(2) .fcard-ic{ background:linear-gradient(135deg,#0ea5e9,#22d3ee); animation-delay:.4s; }
-.fcard:nth-child(3) .fcard-ic{ background:linear-gradient(135deg,#ec4899,#ff6bd6); animation-delay:.8s; }
-.fcard:nth-child(4) .fcard-ic{ background:linear-gradient(135deg,#f59e0b,#fb7185); animation-delay:1.2s; }
-@keyframes bob{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+  background:var(--grad); box-shadow:0 8px 18px rgba(109,94,252,.35); margin-bottom:12px; }
+.fcard:nth-child(2) .fcard-ic{ background:linear-gradient(135deg,#0ea5e9,#22d3ee); }
+.fcard:nth-child(3) .fcard-ic{ background:linear-gradient(135deg,#ec4899,#ff6bd6); }
+.fcard:nth-child(4) .fcard-ic{ background:linear-gradient(135deg,#f59e0b,#fb7185); }
 .fcard-h{ font-size:15.5px; font-weight:800; margin-bottom:4px; }
 .fcard-p{ font-size:13px; color:var(--muted); line-height:1.55; font-weight:500; }
 
@@ -306,10 +341,10 @@ button[kind="primary"]::after, .st-key-btn_launch_tts button::after, .st-key-btn
   .top-header{ padding:12px 14px; } .th-title{ font-size:17px; } .fgrid{ grid-template-columns:1fr 1fr; gap:10px; }
   .fcard{ padding:15px 13px; } .fcard-p{ font-size:12px; }
 }
-@media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
 </style>
 """
 
 
 def inject():
     st.markdown(CSS, unsafe_allow_html=True)
+    
