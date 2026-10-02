@@ -16,6 +16,13 @@ from rate_limiter import check_rate_limit
 # Import modular catalog & prosody tools
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
 VOICE_CATALOG = build_voice_catalog()
+try:
+    import voices_real
+    _real = voices_real.build_catalog()
+    if _real:
+        VOICE_CATALOG = _real
+except Exception:
+    pass  # keep the old catalog if the live Edge voice list is unavailable
 
 try:
     import azure_tts
@@ -286,7 +293,12 @@ def voice_picker():
     voices_list = VOICE_CATALOG.get(lang_choice, [])
     if gender_choice != "Any":
         voices_list = [v for v in voices_list if v["gender"].lower() == gender_choice.lower()]
-    st.caption(f"{len(voices_list)} realistic neural voices in this section")
+    _real_n = len({v["id"] for v in voices_list if v.get("real", True)})
+    _styles_n = len(voices_list) - len([v for v in voices_list if v.get("real", True)])
+    if _styles_n > 0:
+        st.caption(f"{_real_n} real neural voices + {_styles_n} delivery styles of them (Deep, Bright, Storyteller, News, Energetic)")
+    else:
+        st.caption(f"{len(voices_list)} realistic neural voices in this section")
 
     if st.session_state.get("active_preview_path") and os.path.exists(st.session_state["active_preview_path"]):
         with open(st.session_state["active_preview_path"], "rb") as pf:
@@ -334,7 +346,7 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
     preset_pitch = tts_engine.parse_int(voice.get("pitch", "+0Hz"))
     tts_engine.render(
         clean_text, voice["id"], out_file,
-        rate=speed_pct + min(preset_rate, 0), pitch=pitch_pct + preset_pitch,
+        rate=speed_pct + (preset_rate if voice.get("preset") else min(preset_rate, 0)), pitch=pitch_pct + preset_pitch,
         emotion=emotion, voice_meta=voice,
     )
 
