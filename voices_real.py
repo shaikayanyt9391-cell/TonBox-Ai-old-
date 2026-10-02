@@ -116,3 +116,66 @@ def build_catalog():
         # real voices of each person first, then their styles
         out[k] = sorted(lst, key=lambda x: (x["gender"] != "Female", x["id"], not x["real"]))
     return out
+
+
+# ---------------------------------------------------------------------------
+# Flat list of REAL voices (no renamed copies) for the ElevenLabs-style picker
+# ---------------------------------------------------------------------------
+SAMPLES = {
+    "hi": "नमस्ते दोस्तों! Welcome to TonBox AI. आज हम कुछ नया बनाएँगे।",
+    "te": "నమస్కారం! Welcome to TonBox AI. ఈ రోజు మనం కొత్తగా ఏదైనా చేద్దాం.",
+    "ta": "வணக்கம்! Welcome to TonBox AI. இன்று புதியதாக ஏதாவது உருவாக்குவோம்.",
+    "kn": "ನಮಸ್ಕಾರ! Welcome to TonBox AI. ಇಂದು ಹೊಸದನ್ನು ಮಾಡೋಣ.",
+    "ml": "നമസ്കാരം! Welcome to TonBox AI. ഇന്ന് നമുക്ക് പുതിയതായി എന്തെങ്കിലും ചെയ്യാം.",
+    "ur": "السلام علیکم! Welcome to TonBox AI. آج ہم کچھ نیا بناتے ہیں۔",
+    "bn": "নমস্কার! Welcome to TonBox AI. আজ আমরা নতুন কিছু বানাবো।",
+    "mr": "नमस्कार! Welcome to TonBox AI. आज आपण काहीतरी नवीन करूया.",
+    "gu": "નમસ્તે! Welcome to TonBox AI. આજે આપણે કંઈક નવું બનાવીએ.",
+    "en": "Hello! Welcome to TonBox AI. Let's create something amazing today.",
+}
+
+
+def sample_text(voice_id: str) -> str:
+    return SAMPLES.get(voice_id[:2], SAMPLES["en"])
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def build_voices():
+    """[{id,name,gender,lang,locale,desc,tag}] - every real Edge voice, all languages mixed."""
+    raw = _fetch()
+    if not raw:
+        raw = [{"ShortName": s_, "Gender": g, "Locale": s_[:5]} for s_, g in STATIC]
+    out, seen = [], set()
+    for v in raw:
+        short = v["ShortName"]
+        if short in seen:
+            continue
+        seen.add(short)
+        locale = v["Locale"]
+        lang_code, country = locale.split("-")[0], locale.split("-")[-1]
+        if lang_code in INDIAN:
+            lang = INDIAN[lang_code]
+        else:
+            lang = _lang_label(v) if v.get("FriendlyName") else locale
+        tags = v.get("VoiceTag") or {}
+        pers = ", ".join(tags.get("VoicePersonalities", [])[:3])
+        cats = ", ".join(tags.get("ContentCategories", [])[:2])
+        desc = pers or cats or "Neural voice"
+        if "Multilingual" in short:
+            desc = "Multilingual · " + desc
+        out.append({
+            "id": short, "name": _short_name(short), "gender": v.get("Gender", ""),
+            "lang": lang, "locale": locale, "country": COUNTRY.get(country, country),
+            "desc": desc, "tag": "Real voice", "rate": "+0%", "pitch": "+0Hz", "real": True,
+        })
+
+    def rank(x):
+        if x["lang"] in ORDER:
+            return (0, ORDER.index(x["lang"]), x["gender"] != "Female", x["id"])
+        if x["lang"].startswith("English (India"):
+            return (1, 0, x["gender"] != "Female", x["id"])
+        if x["lang"].startswith("English (United States"):
+            return (1, 1, x["gender"] != "Female", x["id"])
+        return (2, 0, x["lang"], x["gender"] != "Female", x["id"])
+
+    return sorted(out, key=rank)

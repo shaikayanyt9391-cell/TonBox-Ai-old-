@@ -345,6 +345,27 @@ h2,h3,h4{ font-weight:800 !important; letter-spacing:-.4px !important; }
   .top-header{ padding:12px 14px; } .th-title{ font-size:17px; } .fgrid{ grid-template-columns:1fr 1fr; gap:10px; }
   .fcard{ padding:15px 13px; } .fcard-p{ font-size:12px; }
 }
+
+/* ---------- ElevenLabs-style voice chip + picker dialog ---------- */
+.st-key-voice_chip button{
+  justify-content:flex-start !important; text-align:left !important; gap:10px !important;
+  height:56px; border-radius:18px !important; background:#fff !important;
+  border:1px solid var(--line) !important; box-shadow:var(--shadow) !important;
+}
+.st-key-voice_chip button p{ font-size:16px !important; font-weight:800 !important; flex:1; text-align:left !important; }
+.st-key-voice_chip button::after{ content:"\\25BE"; margin-left:auto; font-size:16px; color:var(--muted); }
+.st-key-voice_chip button:hover{ border-color:rgba(109,94,252,.55) !important; transform:translateY(-1px); }
+
+div[data-testid="stDialog"] div[role="dialog"]{ border-radius:24px !important; }
+/* keep voice rows on ONE line on phones (Streamlit stacks columns by default) */
+div[data-testid="stDialog"] [data-testid="stHorizontalBlock"]{ flex-wrap:nowrap !important; gap:.4rem !important; align-items:center; }
+div[data-testid="stDialog"] [data-testid="stColumn"]{ min-width:0 !important; }
+div[data-testid="stDialog"] div.stButton > button{
+  border-radius:12px !important; font-weight:700 !important; padding:.35rem .55rem !important; min-height:38px;
+  border:1px solid var(--line) !important;
+}
+div[data-testid="stDialog"] button[kind="primary"]{ background:var(--grad) !important; color:#fff !important; border:none !important; }
+div[data-testid="stDialog"] [data-baseweb="tab-list"]{ position:sticky; top:0; z-index:2; }
 </style>
 """
 

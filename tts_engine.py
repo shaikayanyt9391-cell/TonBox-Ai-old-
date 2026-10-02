@@ -152,6 +152,58 @@ async def _synth_one(text, voice, rate_s, pitch_s, vol_s, path, sem):
         raise RuntimeError(f"TTS failed: {last}")
 
 
+# ---- mixed-language routing (native script + English + Hinglish) ----
+_SCRIPTS = [
+    ("hi-IN", 0x0900, 0x097F), ("bn-IN", 0x0980, 0x09FF), ("gu-IN", 0x0A80, 0x0AFF),
+    ("ta-IN", 0x0B80, 0x0BFF), ("te-IN", 0x0C00, 0x0C7F), ("kn-IN", 0x0C80, 0x0CFF),
+    ("ml-IN", 0x0D00, 0x0D7F), ("ur-PK", 0x0600, 0x06FF),
+]
+# (female, male)
+_DEFAULTS = {
+    "hi-IN": ("hi-IN-SwaraNeural", "hi-IN-MadhurNeural"),
+    "te-IN": ("te-IN-ShrutiNeural", "te-IN-MohanNeural"),
+    "ta-IN": ("ta-IN-PallaviNeural", "ta-IN-ValluvarNeural"),
+    "kn-IN": ("kn-IN-SapnaNeural", "kn-IN-GaganNeural"),
+    "ml-IN": ("ml-IN-SobhanaNeural", "ml-IN-MidhunNeural"),
+    "bn-IN": ("bn-IN-TanishaaNeural", "bn-IN-BashkarNeural"),
+    "gu-IN": ("gu-IN-DhwaniNeural", "gu-IN-NiranjanNeural"),
+    "ur-PK": ("ur-PK-UzmaNeural", "ur-PK-AsadNeural"),
+    "en-IN": ("en-IN-NeerjaNeural", "en-IN-PrabhatNeural"),
+}
+
+
+def _dominant_script(text):
+    counts = {}
+    latin = 0
+    for ch in text:
+        o = ord(ch)
+        if (65 <= o <= 90) or (97 <= o <= 122):
+            latin += 1
+            continue
+        for loc, lo, hi in _SCRIPTS:
+            if lo <= o <= hi:
+                counts[loc] = counts.get(loc, 0) + 1
+                break
+    native = max(counts.items(), key=lambda kv: kv[1]) if counts else (None, 0)
+    return native[0] if native[1] >= latin else None
+
+
+def pick_voice(sentence, voice_id, gender, mode="smart"):
+    """Choose the best voice for one sentence so every voice can read English too."""
+    if mode != "smart":
+        return voice_id
+    sel_lang = voice_id[:2]
+    g = 0 if str(gender).lower().startswith("f") else 1
+    script = _dominant_script(sentence)
+    if script is None:  # Roman letters: English or Hinglish
+        if sel_lang in ("en", "hi", "ur"):
+            return voice_id  # Hindi/Urdu voices read Hinglish & English with an Indian accent
+        return _DEFAULTS["en-IN"][g]
+    if script[:2] == sel_lang or (script == "hi-IN" and sel_lang == "mr"):
+        return voice_id
+    return _DEFAULTS[script][g]
+
+
 def _ffmpeg_ok():
     return shutil.which("ffmpeg") is not None
 
@@ -165,7 +217,7 @@ def _make_silence(ms, path):
     )
 
 
-async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion="neutral", voice_meta=None):
+async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion="neutral", voice_meta=None, mixed="smart"):
     text = clean_text(text)
     if not text:
         raise ValueError("Empty script.")
@@ -179,11 +231,13 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
             rs, ps, vs = _sentence_prosody(sent, i, rate, pitch, volume, emo)
             p = os.path.join(tmp, f"s{i:04d}.mp3")
             paths.append(p)
+            gender = (voice_meta or {}).get("gender", "")
+            v_for = voice if (voice_meta or {}).get("provider") == "azure" else pick_voice(sent, voice, gender, mixed)
             if azure_tts and voice_meta and voice_meta.get("provider") == "azure" and azure_tts.enabled():
                 tasks.append(_synth_azure(sent, voice_meta, parse_int(rs), parse_int(ps),
                                           parse_int(vs), emotion, p, sem))
             else:
-                tasks.append(_synth_one(sent, voice, rs, ps, vs, p, sem))
+                tasks.append(_synth_one(sent, v_for, rs, ps, vs, p, sem))
         await asyncio.gather(*tasks)
 
         if not _ffmpeg_ok():

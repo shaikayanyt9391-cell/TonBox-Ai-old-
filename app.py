@@ -43,6 +43,22 @@ if azure_tts and azure_tts.enabled():
     except Exception:
         pass
 
+import voices_real
+try:
+    ALL_VOICES = voices_real.build_voices()
+except Exception:
+    ALL_VOICES = []
+if not ALL_VOICES:  # fallback: flatten whatever catalog loaded
+    ALL_VOICES = [dict(v, lang=g, real=True) for g, vs in VOICE_CATALOG.items() for v in vs]
+# nicer descriptions from the old catalog where we have them
+_OLD_DESC = {}
+for _g, _vs in VOICE_CATALOG.items():
+    for _v in _vs:
+        _OLD_DESC.setdefault(_v.get("id"), _v.get("desc"))
+for _v in ALL_VOICES:
+    if _OLD_DESC.get(_v["id"]):
+        _v["desc"] = _OLD_DESC[_v["id"]]
+
 # Cookie loader
 if os.environ.get("YT_COOKIES"):
     try:
@@ -249,85 +265,119 @@ def _avatar(name):
     return (f"<div style='width:32px;height:32px;border-radius:50%;flex-shrink:0;"
             f"background:linear-gradient(135deg,hsl({h},70%,78%),hsl({(h + 70) % 360},70%,58%));'></div>")
 
+if "fav_voices" not in st.session_state:
+    st.session_state["fav_voices"] = []
+if "selected_voice_obj" not in st.session_state or "lang" not in st.session_state["selected_voice_obj"]:
+    _default = next((v for v in ALL_VOICES if v["id"] == "hi-IN-SwaraNeural"), ALL_VOICES[0] if ALL_VOICES else
+                    {"id": "hi-IN-SwaraNeural", "name": "Swara", "gender": "Female", "lang": "Hindi", "desc": "Warm"})
+    st.session_state["selected_voice_obj"] = _default
+
 def _pick_voice(v):
     st.session_state["selected_voice_obj"] = v
 
+def _toggle_fav(vid):
+    favs = st.session_state["fav_voices"]
+    if vid in favs:
+        favs.remove(vid)
+    else:
+        favs.append(vid)
+
 def _set_preview(v):
     st.session_state["active_preview_path"] = None
+    st.session_state["preview_error"] = None
     try:
-        safe = re.sub(r"[^A-Za-z0-9_-]", "_", f"{v['id']}_{v['name']}")
+        os.makedirs("previews", exist_ok=True)
+        safe = re.sub(r"[^A-Za-z0-9_-]", "_", f"v3_{v['id']}")
         prev_file = os.path.join("previews", f"{safe}.mp3")
         if not os.path.exists(prev_file):
-            sample_phrase = sample_for(v["id"])
-            rate_preset = v.get("rate", "+0%")
-            pitch_preset = v.get("pitch", "+0Hz")
-            asyncio.run(generate_fast_parallel_speech(sample_phrase, v["id"], rate_preset, pitch_preset, prev_file, "+0%", v))
+            tts_engine.render(voices_real.sample_text(v["id"]), v["id"], prev_file,
+                              voice_meta=v, mixed="smart")
         st.session_state["active_preview_path"] = prev_file
-    except Exception:
-        st.session_state["active_preview_path"] = None
+    except Exception as e:
+        st.session_state["preview_error"] = str(e)[:160]
 
-def voice_picker():
-    lang_choice = st.selectbox("Select Language Family:", list(VOICE_CATALOG.keys()), key="vp_lang_cat")
-    gender_choice = st.selectbox("Filter Voice Tone", ["Any", "Female", "Male"], key="vp_gender_cat")
-    
-    voices_list = VOICE_CATALOG.get(lang_choice, [])
-    if gender_choice != "Any":
-        voices_list = [v for v in voices_list if v["gender"].lower() == gender_choice.lower()]
-    _real_n = len({v["id"] for v in voices_list if v.get("real", True)})
-    _styles_n = len(voices_list) - len([v for v in voices_list if v.get("real", True)])
-    if _styles_n > 0:
-        st.caption(f"{_real_n} real neural voices + {_styles_n} delivery styles of them (Deep, Bright, Storyteller, News, Energetic)")
-    else:
-        st.caption(f"{len(voices_list)} realistic neural voices in this section")
+def _voice_row(v, scope):
+    sel = st.session_state["selected_voice_obj"]
+    is_sel = sel.get("id") == v["id"]
+    is_fav = v["id"] in st.session_state["fav_voices"]
+    c = st.columns([0.9, 3.6, 0.9, 0.9, 1.7], vertical_alignment="center")
+    c[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
+    meta = f"{v.get('lang', '')} · {v.get('gender', '')} · {v.get('desc', '')}"
+    c[1].markdown(f"**{v['name']}**<br/><small style='color:#64748b;'>{meta}</small>", unsafe_allow_html=True)
+    if c[2].button("\u200b", key=f"{scope}_pv_{v['id']}", icon=":material/play_arrow:", help="Preview voice"):
+        _set_preview(v)
+    if c[3].button("\u200b", key=f"{scope}_fv_{v['id']}",
+                   icon=":material/favorite:" if is_fav else ":material/favorite_border:",
+                   help="Remove from My Voices" if is_fav else "Add to My Voices"):
+        _toggle_fav(v["id"])
+        st.rerun(scope="fragment")
+    if c[4].button("Selected" if is_sel else "Select", key=f"{scope}_pk_{v['id']}",
+                   type="primary" if is_sel else "secondary"):
+        _pick_voice(v)
+        st.rerun()
 
-    if st.session_state.get("active_preview_path") and os.path.exists(st.session_state["active_preview_path"]):
-        with open(st.session_state["active_preview_path"], "rb") as pf:
-            st.audio(pf.read(), format="audio/mp3", autoplay=True)
+@st.dialog("Select a voice", width="large")
+def voice_dialog():
+    audio_slot = st.container()
+    tab_explore, tab_my = st.tabs(["Explore", "My Voices"])
 
-    try:
-        box = st.container(height=340, border=True)
-    except TypeError:
-        box = st.container(border=True)
-        
-    with box:
-        first_group = next(iter(VOICE_CATALOG.values()), [{}])
-        default_voice = first_group[0] if first_group else {"id": "en-US-AndrewMultilingualNeural", "name": "Andrew"}
-        sel = st.session_state.get("selected_voice_obj", default_voice)
+    with tab_explore:
+        q = st.text_input("Search", placeholder="Search by name or language, e.g. Telugu, Swara, Urdu...",
+                          label_visibility="collapsed", key="vd_q")
+        langs = ["All languages"]
+        for v in ALL_VOICES:
+            if v["lang"] not in langs:
+                langs.append(v["lang"])
+        f1, f2 = st.columns(2)
+        lang = f1.selectbox("Language", langs, key="vd_lang", label_visibility="collapsed")
+        gender = f2.selectbox("Gender", ["Any gender", "Female", "Male"], key="vd_gender", label_visibility="collapsed")
 
-        for i, v in enumerate(voices_list):
-            cols = st.columns([0.8, 3.4, 0.9, 1.8])
-            cols[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
-            meta = f"{v.get('desc', '')} · {v.get('gender', '')} · {v.get('tag', '')}"
-            cols[1].markdown(f"<b>{v['name']}</b><br/><small style='color:#64748b;'>{meta}</small>", unsafe_allow_html=True)
-            
-            if cols[2].button("▶", key=f"vlist_btn_pv_{v['id']}_{i}"):
-                _set_preview(v)
-                st.rerun()
-            
-            is_sel = sel.get("name") == v["name"] and sel.get("id") == v["id"]
-            if cols[3].button(
-                "✓ Active" if is_sel else "Select", 
-                key=f"vlist_btn_pick_{v['id']}_{i}",
-                type="primary" if is_sel else "secondary"
-            ):
-                _pick_voice(v)
-                st.rerun()
+        ql = q.strip().lower()
+        shown = [
+            v for v in ALL_VOICES
+            if (lang == "All languages" or v["lang"] == lang)
+            and (gender == "Any gender" or v["gender"] == gender)
+            and (not ql or ql in f"{v['name']} {v['lang']} {v.get('desc', '')} {v['id']} {v.get('country', '')}".lower())
+        ]
+        sig = (ql, lang, gender)
+        if st.session_state.get("vd_sig") != sig:
+            st.session_state["vd_sig"] = sig
+            st.session_state["vd_limit"] = 20
+        limit = st.session_state.get("vd_limit", 20)
+        st.caption(f"{len(shown)} voices" + (" · all languages" if lang == "All languages" else ""))
+        for v in shown[:limit]:
+            _voice_row(v, "ex")
+        if len(shown) > limit:
+            if st.button("Show more voices", key="vd_more"):
+                st.session_state["vd_limit"] = limit + 20
+                st.rerun(scope="fragment")
 
-if "selected_voice_obj" not in st.session_state:
-    first_group = next(iter(VOICE_CATALOG.values()), [{}])
-    st.session_state["selected_voice_obj"] = first_group[0] if first_group else {"id": "hi-IN-MadhurNeural", "name": "Madhur"}
+    with tab_my:
+        favs = [v for v in ALL_VOICES if v["id"] in st.session_state["fav_voices"]]
+        if not favs:
+            st.info("Tap the heart on any voice in Explore to keep it here.")
+        for v in favs:
+            _voice_row(v, "my")
 
-def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutral (Natural)"):
+    with audio_slot:
+        pp = st.session_state.get("active_preview_path")
+        if pp and os.path.exists(pp):
+            with open(pp, "rb") as pf:
+                st.audio(pf.read(), format="audio/mp3", autoplay=True)
+        elif st.session_state.get("preview_error"):
+            st.warning("Preview failed: " + st.session_state["preview_error"])
+
+def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutral (Natural)",
+                      style_rate=0, style_pitch=0, mixed="smart"):
     clean_text = sanitize_speech_text(text)
     out_name = f"speech_{int(time.time())}.mp3"
+    os.makedirs("outputs", exist_ok=True)
     out_file = os.path.join("outputs", out_name)
 
-    preset_rate = tts_engine.parse_int(voice.get("rate", "+0%"))
-    preset_pitch = tts_engine.parse_int(voice.get("pitch", "+0Hz"))
     tts_engine.render(
         clean_text, voice["id"], out_file,
-        rate=speed_pct + (preset_rate if voice.get("preset") else min(preset_rate, 0)), pitch=pitch_pct + preset_pitch,
-        emotion=emotion, voice_meta=voice,
+        rate=speed_pct + style_rate, pitch=pitch_pct + style_pitch,
+        emotion=emotion, voice_meta=voice, mixed=mixed,
     )
 
     save_history({
@@ -454,55 +504,40 @@ if st.session_state["nav_selection"] == "Home":
 # PAGE 2: TEXT TO SPEECH STUDIO
 # ==========================================
 elif st.session_state["nav_selection"] == "Text to Speech":
-    col_left, col_right = st.columns([1.1, 0.9])
+    st.markdown(theme.section_title("mic", "Text to Speech", "Pick a voice, write your script, generate. Hindi, Telugu, Tamil, Urdu, English and Hinglish."), unsafe_allow_html=True)
+    tab_create, tab_hist = st.tabs(["Create", "History"])
 
-    with col_right:
-        tab_settings, tab_hist = st.tabs(["⚙ Voice Selection", "📜 History"])
-
-        with tab_settings:
-            sel_v = st.session_state["selected_voice_obj"]
-            st.markdown(f"**Active Voice:** {sel_v['name']} ({sel_v.get('desc', 'Narrator')})")
-            if st.button("▶ Listen Active Sample", key="btn_sample_preview_top"):
-                _set_preview(sel_v)
-                st.rerun()
-
-            voice_picker()
-
-        with tab_hist:
-            hist_items = load_history()
-            if not hist_items:
-                st.info("No audio generated yet.")
-            else:
-                for idx, item in enumerate(hist_items[:10]):
-                    with st.container(border=True):
-                        st.markdown(f"**{item['voice']}**")
-                        st.caption(f"{item['date']}")
-                        st.write(f"*{item['text']}*")
-                        if os.path.exists(item['file']):
-                            with open(item['file'], "rb") as f:
-                                st.audio(f.read(), format="audio/mp3")
-
-    with col_left:
+    with tab_create:
         active_voice = st.session_state["selected_voice_obj"]
+        chip = f"{active_voice['name']}  ·  {active_voice.get('lang', '')}"
+        if st.button(chip, key="voice_chip", icon=":material/graphic_eq:", use_container_width=True):
+            voice_dialog()
+        st.caption(f"{active_voice.get('gender', '')} · {active_voice.get('desc', '')}  —  tap to change voice")
+
         script_input = st.text_area(
-            "Script / Text (Max 5,000 Characters):",
-            placeholder="Type or paste your narrative script here...",
-            height=200,
-            max_chars=5000,
-            key="tts_script_box"
+            "Script",
+            placeholder="Type or paste your script here. Hindi, Telugu, English or Hinglish all work...",
+            height=220, max_chars=5000, key="tts_script_box", label_visibility="collapsed",
         )
-        
-        char_len = len(script_input)
-        st.caption(f"{char_len:,} / 5,000 characters")
+        st.caption(f"{len(script_input):,} / 5,000 characters")
 
-        emotion_choice = st.selectbox("🎭 Voice Style / Emotion", list(EMOTION_STYLES.keys()), key="tts_emotion")
-        c_speed, c_pitch = st.columns(2)
-        with c_speed:
-            speed_val = st.slider("Speech Rate / Pace", -50, 50, 0, 5, format="%d%%")
-        with c_pitch:
-            pitch_val = st.slider("Vocal Pitch Adjust", -30, 30, 0, 5, format="%dHz")
+        with st.expander("Voice settings", icon=":material/tune:"):
+            emotion_choice = st.selectbox("Emotion", list(EMOTION_STYLES.keys()), key="tts_emotion")
+            style_names = [x[2] or "Natural" for x in voices_real.STYLES]
+            style_choice = st.selectbox("Voice style (same voice, different delivery)", style_names, key="tts_style")
+            _st = voices_real.STYLES[style_names.index(style_choice)]
+            mixed_label = st.selectbox(
+                "Mixed languages",
+                ["Smart mix (recommended)", "Always use this voice"], key="tts_mixed",
+                help="Smart mix reads each sentence in the right language, so any voice can speak English and its own language. For Hinglish (Hindi in English letters) pick a Hindi voice.",
+            )
+            c_speed, c_pitch = st.columns(2)
+            with c_speed:
+                speed_val = st.slider("Speech Rate / Pace", -50, 50, 0, 5, format="%d%%")
+            with c_pitch:
+                pitch_val = st.slider("Vocal Pitch Adjust", -30, 30, 0, 5, format="%dHz")
 
-        if st.button("✨ GENERATE VOCAL AUDIO (FREE)", key="btn_gen_main"):
+        if st.button("✨ GENERATE VOCAL AUDIO (FREE)", key="btn_gen_main", use_container_width=True):
             is_limited, wait_seconds = check_rate_limit(window_seconds=60, max_requests=6)
             if is_limited:
                 st.warning(f"⏳ **Cooldown active:** Please wait **{wait_seconds} seconds** before generating another voiceover.")
@@ -513,7 +548,11 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             else:
                 with st.spinner("Synthesizing neural audio track with natural human tone..."):
                     try:
-                        gen_file = synthesize_speech(script_input, active_voice, speed_val, pitch_val, emotion_choice)
+                        gen_file = synthesize_speech(
+                            script_input, active_voice, speed_val, pitch_val, emotion_choice,
+                            style_rate=_st[0], style_pitch=_st[1],
+                            mixed="smart" if mixed_label.startswith("Smart") else "off",
+                        )
                         st.session_state["latest_tts_file"] = gen_file
                         st.session_state["latest_tts_voice"] = active_voice["name"]
                     except Exception as e:
@@ -527,8 +566,23 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 label="⬇ Download Voiceover (MP3)",
                 data=audio_bytes,
                 file_name=os.path.basename(st.session_state["latest_tts_file"]),
-                mime="audio/mp3"
+                mime="audio/mp3",
+                use_container_width=True,
             )
+
+    with tab_hist:
+        hist_items = load_history()
+        if not hist_items:
+            st.info("No audio generated yet.")
+        else:
+            for idx, item in enumerate(hist_items[:10]):
+                with st.container(border=True):
+                    st.markdown(f"**{item['voice']}**")
+                    st.caption(f"{item['date']}")
+                    st.write(f"*{item['text']}*")
+                    if os.path.exists(item['file']):
+                        with open(item['file'], "rb") as f:
+                            st.audio(f.read(), format="audio/mp3")
 
     render_compliance_footer()
 
