@@ -30,8 +30,6 @@ _FALLBACK = (
 
 @st.cache_data(show_spinner=False)
 def logo_src() -> str:
-    """Logo as a data-URI. Works even though the GitHub repo is private
-    (raw.githubusercontent.com links 404 for private repos)."""
     try:
         try:
             import io
@@ -146,6 +144,15 @@ html, body, [class*="css"], .stApp{
   background-attachment:fixed !important;
 }
 
+/* Hide Streamlit Status / Stop / Running Button */
+[data-testid="stStatusWidget"],
+button[title="Stop running"],
+[data-testid="stHeader"] .stStatusWidget,
+.stStatusWidget {
+  display: none !important;
+  visibility: hidden !important;
+}
+
 [data-testid="stHeader"]{ background:transparent !important; }
 #MainMenu, footer{ visibility:hidden; }
 [data-testid="stMainBlockContainer"], .block-container{ padding-top:2.2rem !important; max-width:1180px; }
@@ -162,12 +169,14 @@ section[data-testid="stSidebar"]{
 }
 section[data-testid="stSidebar"] > div:first-child{ padding:18px 10px !important; background:transparent !important; }
 .side-logo{ display:flex; justify-content:center; margin-bottom:18px; }
+
 section[data-testid="stSidebar"] div.stButton > button{
   width:100% !important; height:50px; padding:0 !important; margin-bottom:6px !important;
   border-radius:15px !important; background:#fff !important; color:#475569 !important;
   border:1px solid var(--line) !important; box-shadow:0 2px 6px rgba(15,23,42,.04) !important;
   transition:transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease !important;
 }
+/* ONLY hide paragraph inside sidebar icon buttons */
 section[data-testid="stSidebar"] div.stButton > button p{ display:none !important; }
 section[data-testid="stSidebar"] div.stButton > button span[data-testid="stIconMaterial"],
 section[data-testid="stSidebar"] div.stButton > button [data-testid="stIconMaterial"]{ font-size:24px !important; margin:0 !important; }
@@ -224,65 +233,60 @@ h2,h3,h4{ font-weight:800 !important; letter-spacing:-.4px !important; }
 .sec-h{ font-size:22px; font-weight:800; letter-spacing:-.4px; }
 .sec-sub{ font-size:13px; color:var(--muted); font-weight:500; }
 
-/* ---------- base buttons ---------- */
-div.stButton > button, [data-testid="stDownloadButton"] button{
-  border-radius:14px !important; font-weight:700 !important; border:1px solid var(--line) !important;
-  background:#fff !important; color:var(--ink) !important; padding:.55rem 1.1rem !important;
+/* ---------- main page buttons (ALWAYS VISIBLE TEXT) ---------- */
+.main div.stButton > button {
+  border-radius:14px !important;
+  font-weight:700 !important;
+  border:1px solid var(--line) !important;
+  background:#fff !important;
+  color:var(--ink) !important;
+  padding:0.6rem 1.2rem !important;
   box-shadow:0 2px 8px rgba(15,23,42,.05) !important;
-  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
+  transition:all 0.2s ease !important;
 }
-div.stButton > button:hover, [data-testid="stDownloadButton"] button:hover{
-  transform:translateY(-2px); border-color:rgba(109,94,252,.5) !important; box-shadow:0 10px 22px rgba(109,94,252,.18) !important;
-}
-div.stButton > button:active{ transform:translateY(0) scale(.98); }
-
-button[kind="primary"], button[data-testid="stBaseButton-primary"]{
-  background:var(--grad) !important; color:#fff !important; border:none !important;
-  box-shadow:0 10px 24px rgba(109,94,252,.38) !important;
-}
-button[kind="primary"] p, button[data-testid="stBaseButton-primary"] p{
-  color:#fff !important; font-weight:700 !important;
+.main div.stButton > button p {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  color: inherit !important;
 }
 
-/* ---------- high-contrast explicit homepage ctas ---------- */
-.st-key-btn_launch_tts button{
-  background:var(--grad) !important;
-  border:none !important;
-  box-shadow:0 10px 24px rgba(109,94,252,.38) !important;
+/* Home CTA 1: Launch Voice Studio */
+.st-key-btn_launch_tts button {
+  background: var(--grad) !important;
+  border: none !important;
+  box-shadow: 0 8px 20px rgba(109,94,252,.35) !important;
 }
 .st-key-btn_launch_tts button p,
-.st-key-btn_launch_tts button span{
-  color:#ffffff !important;
-  font-weight:800 !important;
-  font-size:15px !important;
-  display:inline-block !important;
-  visibility:visible !important;
-  opacity:1 !important;
+.st-key-btn_launch_tts button span {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 16px !important;
 }
 
-.st-key-btn_launch_dl button{
-  background:#0b1020 !important;
-  border:none !important;
-  box-shadow:0 10px 24px rgba(11,16,32,.30) !important;
+/* Home CTA 2: Launch Video Downloader */
+.st-key-btn_launch_dl button {
+  background: #0f172a !important;
+  border: none !important;
+  box-shadow: 0 8px 20px rgba(15,23,42,.25) !important;
 }
 .st-key-btn_launch_dl button p,
-.st-key-btn_launch_dl button span{
-  color:#ffffff !important;
-  font-weight:800 !important;
-  font-size:15px !important;
-  display:inline-block !important;
-  visibility:visible !important;
-  opacity:1 !important;
+.st-key-btn_launch_dl button span {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 16px !important;
 }
 
-.st-key-btn_gen_main button{
-  background:var(--grad) !important;
-  color:#fff !important;
-  border:none !important;
+.st-key-btn_gen_main button {
+  background: var(--grad) !important;
+  border: none !important;
 }
-.st-key-btn_gen_main button p{
-  color:#ffffff !important;
-  font-weight:700 !important;
+.st-key-btn_gen_main button p {
+  color: #ffffff !important;
+  font-weight: 700 !important;
 }
 
 /* ---------- inputs ---------- */
