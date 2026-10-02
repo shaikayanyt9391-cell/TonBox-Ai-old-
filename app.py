@@ -21,12 +21,12 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Apply CSS styling directly
+# Apply CSS theme
 theme.inject()
 
 from rate_limiter import check_rate_limit
 
-# Modular catalog & prosody tools
+# Modular voice catalog
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
 VOICE_CATALOG = build_voice_catalog()
 
@@ -43,7 +43,7 @@ if azure_tts and azure_tts.enabled():
     except Exception:
         pass
 
-# Auto-load cookies if provided
+# Cookie loader
 if os.environ.get("YT_COOKIES"):
     try:
         raw_cookies = os.environ["YT_COOKIES"].strip()
@@ -54,7 +54,7 @@ if os.environ.get("YT_COOKIES"):
     except Exception:
         pass
 
-# Downloader Engine
+# Downloader core
 from snapcraft_core import (
     extract,
     get_video_qualities,
@@ -198,7 +198,6 @@ components.html(
     width=0,
 )
 
-# Local ephemeral dirs
 os.makedirs("outputs", exist_ok=True)
 os.makedirs("previews", exist_ok=True)
 os.makedirs("downloads", exist_ok=True)
@@ -340,7 +339,6 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
     })
     return out_file
 
-# Sidebar Navigation Buttons
 def _nav_btn(key, icon_name, page, tip):
     active = st.session_state["nav_selection"] == page
     if st.button("\u200b", key=key, icon=icon_name, help=tip, type="primary" if active else "secondary"):
@@ -385,14 +383,14 @@ if st.session_state["nav_selection"] == "Home":
     </div>
     """, unsafe_allow_html=True)
 
-    # Launch Action Buttons with guaranteed high contrast and container width
-    btn_col1, btn_col2 = st.columns([1, 1])
+    # TWO HIGH CONTRAST CTAS SIDE-BY-SIDE (MOBILE RESPONSIVE)
+    btn_col1, btn_col2 = st.columns(2)
     with btn_col1:
-        if st.button("🎙️ Launch Voice Studio", key="btn_launch_tts", use_container_width=True):
+        if st.button("🎙️ Voice Studio", key="btn_launch_tts", use_container_width=True):
             switch_page("Text to Speech")
 
     with btn_col2:
-        if st.button("📥 Launch Video Downloader", key="btn_launch_dl", use_container_width=True):
+        if st.button("📥 Video Downloader", key="btn_launch_dl", use_container_width=True):
             switch_page("SnapCraft Downloader")
 
     st.markdown(theme.feature_cards(), unsafe_allow_html=True)
@@ -459,7 +457,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
     col_left, col_right = st.columns([1.1, 0.9])
 
     with col_right:
-        tab_settings, tab_hist = st.tabs(["⚙️️ Voice Selection", "📜 History"])
+        tab_settings, tab_hist = st.tabs(["⚙ Voice Selection", "📜 History"])
 
         with tab_settings:
             sel_v = st.session_state["selected_voice_obj"]
@@ -660,7 +658,7 @@ elif st.session_state["nav_selection"] == "SnapCraft Downloader":
             with open(st.session_state["dl_thumb_file"], "rb") as f_t:
                 t_bytes = f_t.read()
             st.download_button(
-                label="⬇ Save MaxRes Thumbnail (JPG)",
+                label=f"⬇ Save MaxRes Thumbnail (JPG)",
                 data=t_bytes,
                 file_name=os.path.basename(st.session_state["dl_thumb_file"]),
                 mime="image/jpeg",
