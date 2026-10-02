@@ -163,19 +163,33 @@ def build_voices():
         desc = pers or cats or "Neural voice"
         if "Multilingual" in short:
             desc = "Multilingual · " + desc
+        if short in ("en-US-AvaMultilingualNeural", "en-US-AndrewMultilingualNeural",
+                     "en-US-EmmaMultilingualNeural", "en-US-BrianMultilingualNeural"):
+            desc = "Recommended · " + desc
         out.append({
             "id": short, "name": _short_name(short), "gender": v.get("Gender", ""),
             "lang": lang, "locale": locale, "country": COUNTRY.get(country, country),
             "desc": desc, "tag": "Real voice", "rate": "+0%", "pitch": "+0Hz", "real": True,
         })
 
+    # English first (most recommended), then Indian languages, then everything else
+    top_english = [
+        "en-US-AvaMultilingualNeural", "en-US-AndrewMultilingualNeural",
+        "en-US-EmmaMultilingualNeural", "en-US-BrianMultilingualNeural",
+        "en-US-AriaNeural", "en-US-GuyNeural", "en-US-JennyNeural",
+        "en-IN-NeerjaNeural", "en-IN-PrabhatNeural",
+    ]
+    en_region = ["English (United States)", "English (India)", "English (United Kingdom)",
+                 "English (Australia)", "English (Canada)"]
+
     def rank(x):
+        if x["lang"].startswith("English"):
+            if x["id"] in top_english:
+                return (0, 0, top_english.index(x["id"]), "")
+            reg = next((i for i, r in enumerate(en_region) if x["lang"].startswith(r)), 99)
+            return (0, 1, reg, x["gender"] != "Female", x["id"])
         if x["lang"] in ORDER:
-            return (0, ORDER.index(x["lang"]), x["gender"] != "Female", x["id"])
-        if x["lang"].startswith("English (India"):
-            return (1, 0, x["gender"] != "Female", x["id"])
-        if x["lang"].startswith("English (United States"):
-            return (1, 1, x["gender"] != "Female", x["id"])
+            return (1, ORDER.index(x["lang"]), x["gender"] != "Female", x["id"])
         return (2, 0, x["lang"], x["gender"] != "Female", x["id"])
 
     return sorted(out, key=rank)

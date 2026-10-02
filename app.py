@@ -268,8 +268,8 @@ def _avatar(name):
 if "fav_voices" not in st.session_state:
     st.session_state["fav_voices"] = []
 if "selected_voice_obj" not in st.session_state or "lang" not in st.session_state["selected_voice_obj"]:
-    _default = next((v for v in ALL_VOICES if v["id"] == "hi-IN-SwaraNeural"), ALL_VOICES[0] if ALL_VOICES else
-                    {"id": "hi-IN-SwaraNeural", "name": "Swara", "gender": "Female", "lang": "Hindi", "desc": "Warm"})
+    _default = next((v for v in ALL_VOICES if v["id"] == "en-US-AvaMultilingualNeural"), ALL_VOICES[0] if ALL_VOICES else
+                    {"id": "en-US-AvaMultilingualNeural", "name": "Ava Multilingual", "gender": "Female", "lang": "English (United States)", "desc": "Recommended"})
     st.session_state["selected_voice_obj"] = _default
 
 def _pick_voice(v):
