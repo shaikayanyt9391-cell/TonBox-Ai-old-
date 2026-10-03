@@ -237,6 +237,14 @@ def save_history(entry):
 
 if "nav_selection" not in st.session_state:
     st.session_state["nav_selection"] = "Home"
+# Deep links from the landing page: app.tonboxai.online/?page=tts or ?page=downloader
+if not st.session_state.get("_deeplink_done"):
+    _pages = {"tts": "Text to Speech", "downloader": "SnapCraft Downloader",
+              "history": "History", "about": "About"}
+    _qp = st.query_params.get("page")
+    if _qp in _pages:
+        st.session_state["nav_selection"] = _pages[_qp]
+    st.session_state["_deeplink_done"] = True
 if "latest_tts_file" not in st.session_state:
     st.session_state["latest_tts_file"] = None
 if "latest_tts_voice" not in st.session_state:
