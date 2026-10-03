@@ -15,7 +15,7 @@ import streamlit.components.v1 as components
 # 1. CORE STREAMLIT CONFIGURATION (MUST BE FIRST)
 # ==========================================
 st.set_page_config(
-    page_title="TonBox AI: Free Text to Speech, YouTube & Instagram Downloader",
+    page_title="TonBox AI: Free Text to Speech & AI Voice Generator",
     page_icon=(theme.LOGO_PATH if os.path.exists(theme.LOGO_PATH) else "🎙️"),
     layout="wide",
     initial_sidebar_state="expanded"
@@ -48,9 +48,9 @@ try:
     ALL_VOICES = voices_real.build_voices()
 except Exception:
     ALL_VOICES = []
-if not ALL_VOICES:  # fallback: flatten whatever catalog loaded
+if not ALL_VOICES:
     ALL_VOICES = [dict(v, lang=g, real=True) for g, vs in VOICE_CATALOG.items() for v in vs]
-# nicer descriptions from the old catalog where we have them
+
 _OLD_DESC = {}
 for _g, _vs in VOICE_CATALOG.items():
     for _v in _vs:
@@ -58,29 +58,6 @@ for _g, _vs in VOICE_CATALOG.items():
 for _v in ALL_VOICES:
     if _OLD_DESC.get(_v["id"]):
         _v["desc"] = _OLD_DESC[_v["id"]]
-
-# Cookie loader
-if os.environ.get("YT_COOKIES"):
-    try:
-        raw_cookies = os.environ["YT_COOKIES"].strip()
-        if "\\n" in raw_cookies and "\n" not in raw_cookies:
-            raw_cookies = raw_cookies.replace("\\n", "\n")
-        with open("cookies.txt", "w", encoding="utf-8") as f:
-            f.write(raw_cookies)
-    except Exception:
-        pass
-
-# Downloader core
-from snapcraft_core import (
-    extract,
-    get_video_qualities,
-    download_video,
-    download_audio,
-    download_thumbnail,
-    cleanup,
-    is_cookie_active,
-    friendly_error,
-)
 
 LOGO_URL = "https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.png"
 
@@ -92,8 +69,7 @@ components.html(
             var parentDoc = window.parent.document;
             var head = parentDoc.getElementsByTagName('head')[0];
             
-            // Clean Title String without raw HTML tags
-            var cleanTitle = "TonBox AI — Free Text to Speech & HD Video Downloader";
+            var cleanTitle = "TonBox AI — Free Unlimited Text to Speech & AI Voice Generator";
             parentDoc.title = cleanTitle;
 
             var vp = parentDoc.querySelector('meta[name="viewport"]');
@@ -114,20 +90,18 @@ components.html(
                 el.setAttribute('content', content);
             }}
 
-            setMeta('name', 'description', 'Free unlimited Hindi & English AI Text to Speech. Download YouTube 1080p/4K Videos, Shorts, Ultra HD Thumbnails, and Instagram Reels fast without watermark or login.');
+            setMeta('name', 'description', 'Free unlimited Hindi, Telugu & English AI Text to Speech. Generate realistic neural voices for YouTube Shorts, Reels, and audiobooks without sign-up or limits.');
             setMeta('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
 
-            // Open Graph (Social Previews)
             var logoPngUrl = "{LOGO_URL}";
             setMeta('property', 'og:title', cleanTitle);
-            setMeta('property', 'og:description', 'Convert scripts into natural voices in Hindi/English & download YouTube 1080p videos, thumbnails, and Instagram Reels.');
+            setMeta('property', 'og:description', 'Convert scripts into natural voices in Hindi, Telugu, and English with zero character limits.');
             setMeta('property', 'og:url', 'https://tonboxai.online/');
             setMeta('property', 'og:type', 'website');
             setMeta('property', 'og:image', logoPngUrl);
 
-            // Favicons
             function setFavicon(rel, href, type, sizes) {{
                 var link = parentDoc.querySelector('link[rel="' + rel + '"]');
                 if (!link) {{
@@ -144,7 +118,6 @@ components.html(
             setFavicon('shortcut icon', logoPngUrl, 'image/png', '192x192');
             setFavicon('apple-touch-icon', logoPngUrl, 'image/png', '180x180');
 
-            // Structured Data
             if (!parentDoc.querySelector('#seo-schema-jsonld')) {{
                 var schemaScript = parentDoc.createElement('script');
                 schemaScript.id = 'seo-schema-jsonld';
@@ -155,7 +128,7 @@ components.html(
                     "name": "TonBox AI Studio",
                     "url": "https://tonboxai.online",
                     "logo": logoPngUrl,
-                    "description": "Free unlimited AI text to speech converter, YouTube video, thumbnail & Instagram Reels downloader.",
+                    "description": "Free unlimited AI text to speech converter and neural voice generator.",
                     "applicationCategory": "MultimediaApplication",
                     "operatingSystem": "All",
                     "offers": {{
@@ -175,7 +148,6 @@ components.html(
 
 os.makedirs("outputs", exist_ok=True)
 os.makedirs("previews", exist_ok=True)
-os.makedirs("downloads", exist_ok=True)
 
 HISTORY_FILE = "outputs/generation_history.json"
 
@@ -196,36 +168,21 @@ def save_history(entry):
 
 if "nav_selection" not in st.session_state:
     st.session_state["nav_selection"] = "Home"
-# Deep links from the landing page: app.tonboxai.online/?page=tts or ?page=downloader
+
 if not st.session_state.get("_deeplink_done"):
-    _pages = {"tts": "Text to Speech", "downloader": "SnapCraft Downloader",
-              "history": "History", "about": "About"}
+    _pages = {"tts": "Text to Speech", "history": "History", "about": "About"}
     _qp = st.query_params.get("page")
     if _qp in _pages:
         st.session_state["nav_selection"] = _pages[_qp]
     st.session_state["_deeplink_done"] = True
+
 if "latest_tts_file" not in st.session_state:
     st.session_state["latest_tts_file"] = None
 if "latest_tts_voice" not in st.session_state:
     st.session_state["latest_tts_voice"] = ""
-if "extracted_media_info" not in st.session_state:
-    st.session_state["extracted_media_info"] = None
-if "dl_video_file" not in st.session_state:
-    st.session_state["dl_video_file"] = None
-if "dl_audio_file" not in st.session_state:
-    st.session_state["dl_audio_file"] = None
-if "dl_thumb_file" not in st.session_state:
-    st.session_state["dl_thumb_file"] = None
 
 def sanitize_speech_text(text: str) -> str:
     return tts_engine.clean_text(text)
-
-async def generate_fast_parallel_speech(clean_text, voice_code, rate_str, pitch_str, out_path, volume_str="+0%", voice_meta=None):
-    await tts_engine.render_async(
-        clean_text, voice_code, out_path,
-        rate=tts_engine.parse_int(rate_str), pitch=tts_engine.parse_int(pitch_str),
-        volume=tts_engine.parse_int(volume_str), voice_meta=voice_meta,
-    )
 
 def _avatar(name):
     h = sum(ord(c) for c in name) % 360
@@ -366,11 +323,10 @@ with st.sidebar:
     st.markdown(f'<div class="side-logo">{theme.logo_html(40)}</div>', unsafe_allow_html=True)
     _nav_btn("nav_home", ":material/home:", "Home", "Studio Home")
     _nav_btn("nav_tts", ":material/mic:", "Text to Speech", "Text to Speech Studio")
-    _nav_btn("nav_dl", ":material/download:", "SnapCraft Downloader", "SnapCraft Media Downloader")
     _nav_btn("nav_hist", ":material/history:", "History", "Generation History")
     _nav_btn("nav_about", ":material/info:", "About", "About & Legal Policies")
 
-st.markdown(theme.header_html(st.session_state["nav_selection"], is_cookie_active()), unsafe_allow_html=True)
+st.markdown(theme.header_html(st.session_state["nav_selection"], False), unsafe_allow_html=True)
 
 def switch_page(pname):
     st.session_state["nav_selection"] = pname
@@ -381,7 +337,7 @@ def render_compliance_footer():
     <div class="site-footer">
         <p style="margin-bottom: 6px; font-weight: 600; color: #1e293b;">© 2026 TonBox AI (tonboxai.online). All rights reserved.</p>
         <p style="margin-bottom: 0;">
-            Free Unlimited Text to Speech Online & SnapCraft Media Downloader • Engineered for YouTube Shorts & Reels Creators
+            Free Unlimited Text to Speech Online • Engineered for YouTube Shorts & Reels Creators
         </p>
     </div>
     """, unsafe_allow_html=True)
@@ -390,80 +346,33 @@ def render_compliance_footer():
 # PAGE 1: HOME
 # ==========================================
 if st.session_state["nav_selection"] == "Home":
-    st.markdown(theme.hero_badge("Free creator studio"), unsafe_allow_html=True)
-    st.markdown("# Free Text to Speech & YouTube / Instagram Reels Downloader")
-    st.write("Convert your scripts into natural, emotional voiceovers in Hindi, Telugu, and English with zero character limits. Download YouTube 1080p Videos, Shorts, Thumbnails, and Instagram Reels & DP directly online without watermark.")
+    st.markdown(theme.hero_badge("Free AI Voice Studio"), unsafe_allow_html=True)
+    st.markdown("# Free Text to Speech & Realistic AI Voice Generator")
+    st.write("Convert your scripts into natural, emotional voiceovers in Hindi, Telugu, and English with zero character limits. High-speed neural speech synthesis built for YouTube Shorts, Reels, and content creators.")
 
     st.markdown("""
     <div class="notice-box">
-        <b>Official Notice:</b> TonBox AI (<code>tonboxai.online</code>) is an independent browser-based creator tool specialized in neural voice synthesis and media tools. <i>TonBox AI is not associated with TON (The Open Network) blockchain, Telegram crypto bots, or Web3 NFT tokens.</i>
+        <b>Official Notice:</b> TonBox AI (<code>tonboxai.online</code>) is an independent browser-based creator tool specialized in neural voice synthesis. <i>TonBox AI is not associated with TON (The Open Network) blockchain, Telegram crypto bots, or Web3 NFT tokens.</i>
     </div>
     """, unsafe_allow_html=True)
 
-    # TWO HIGH CONTRAST CTAS SIDE-BY-SIDE (MOBILE RESPONSIVE)
-    btn_col1, btn_col2 = st.columns(2)
-    with btn_col1:
-        if st.button("🎙️ Voice Studio", key="btn_launch_tts", use_container_width=True):
+    c1, c2 = st.columns([1.5, 2])
+    with c1:
+        if st.button("🎙️ Launch Free Voice Studio", key="btn_launch_tts", use_container_width=True):
             switch_page("Text to Speech")
 
-    with btn_col2:
-        if st.button("📥 Video Downloader", key="btn_launch_dl", use_container_width=True):
-            switch_page("SnapCraft Downloader")
-
-    st.markdown(theme.feature_cards(), unsafe_allow_html=True)
     st.write("")
-    st.markdown("### Top Free ElevenLabs Alternative & Media Downloader for Creators")
-    st.write("TonBox AI provides high-bitrate neural text to speech and high-speed media downloading tools under one unified studio.")
+    st.markdown("### Top Free ElevenLabs Alternative for Creators")
+    st.write("TonBox AI provides high-bitrate neural text to speech with zero character limits and no account required.")
 
     st.markdown("#### Core Features:")
     st.markdown("""
     * **No Character Restrictions:** Synthesize up to 5,000 characters per block with unlimited repeat runs. Built for full scripts and long-form narrations.
     * **Hyper-Realistic Neural Intonation:** Human breath pauses and expressive punctuation cadence tailored for YouTube Shorts, Reels, and audiobooks.
-    * **YouTube 1080p & Shorts Downloader:** Extract and download YouTube Shorts and full videos to HD 1080p, 2K, and 4K MP4 with merged audio.
-    * **Instagram Reels & DP Saver:** Download public Instagram Reels with original high-bitrate audio, thumbnails, and profile pictures in full resolution.
-    * **High-Bitrate MP3 Extractor:** Extract clean 320kbps MP3 audio from any video in seconds.
+    * **Multilingual Voices:** Expressive Hindi voices (Madhur, Swara), Telugu, Tamil, Kannada, Malayalam, and Indian English narrators.
+    * **Delivery Styles & Emotion:** Deep, Bright, Storyteller, News, and Energetic variations of natural human voices.
+    * **Instant MP3 Downloads:** Download studio-quality 128kbps/320kbps MP3 tracks ready for CapCut, Premiere Pro, and DaVinci Resolve.
     """)
-
-    st.markdown("""
-    <div class="seo-keyword-grid">
-        <b>Popular Keyword Directory:</b><br/>
-        <span class="seo-keyword-tag">free unlimited text to speech</span>
-        <span class="seo-keyword-tag">text to speech without character limit free</span>
-        <span class="seo-keyword-tag">free ai voice generator no sign up</span>
-        <span class="seo-keyword-tag">realistic text to speech mp3 download free</span>
-        <span class="seo-keyword-tag">elevenlabs free alternative unlimited</span>
-        <span class="seo-keyword-tag">best free text to speech for youtube shorts</span>
-        <span class="seo-keyword-tag">natural text to speech converter free unlimited</span>
-        <span class="seo-keyword-tag">hindi text to speech online free</span>
-        <span class="seo-keyword-tag">free hindi ai voice generator</span>
-        <span class="seo-keyword-tag">hindi tts mp3 download</span>
-        <span class="seo-keyword-tag">realistic hindi voiceover free</span>
-        <span class="seo-keyword-tag">free telugu text to speech</span>
-        <span class="seo-keyword-tag">telugu ai voice generator free</span>
-        <span class="seo-keyword-tag">indian english text to speech</span>
-        <span class="seo-keyword-tag">free ai voice generator for reels</span>
-        <span class="seo-keyword-tag">text to speech hindi female voice swara</span>
-        <span class="seo-keyword-tag">text to speech hindi male voice madhur</span>
-        <span class="seo-keyword-tag">youtube video download for free online</span>
-        <span class="seo-keyword-tag">free youtube shorts downloader no watermark</span>
-        <span class="seo-keyword-tag">yt video download 1080p free online</span>
-        <span class="seo-keyword-tag">download shorts video to mp4 free unlimited</span>
-        <span class="seo-keyword-tag">youtube 4k video downloader free</span>
-        <span class="seo-keyword-tag">youtube to mp3 converter 320kbps free</span>
-        <span class="seo-keyword-tag">youtube thumbnail downloader ultra hd 4k</span>
-        <span class="seo-keyword-tag">download youtube thumbnail 1080p</span>
-        <span class="seo-keyword-tag">maxresdefault youtube thumbnail download</span>
-        <span class="seo-keyword-tag">instagram reels downloader free without login</span>
-        <span class="seo-keyword-tag">download instagram reels with audio</span>
-        <span class="seo-keyword-tag">instagram reel video download hd 1080p</span>
-        <span class="seo-keyword-tag">instagram story downloader free online</span>
-        <span class="seo-keyword-tag">instagram dp downloader full size hd</span>
-        <span class="seo-keyword-tag">download instagram profile picture hd free</span>
-        <span class="seo-keyword-tag">insta dp viewer and downloader</span>
-        <span class="seo-keyword-tag">snapcraft media downloader</span>
-        <span class="seo-keyword-tag">all in one video downloader online free</span>
-    </div>
-    """, unsafe_allow_html=True)
 
     render_compliance_footer()
 
@@ -554,143 +463,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
     render_compliance_footer()
 
 # ==========================================
-# PAGE 3: SNAPCRAFT MEDIA SUITE
-# ==========================================
-elif st.session_state["nav_selection"] == "SnapCraft Downloader":
-    st.markdown(theme.section_title("download", "SnapCraft Media Downloader", "Sub-second analysis for YouTube Shorts, 4K/2K/1080p/720p Videos, and Instagram Reels."), unsafe_allow_html=True)
-
-    if is_cookie_active():
-        st.markdown('<span class="status-badge status-active">🍪 Authenticated Cookie Active</span>', unsafe_allow_html=True)
-    else:
-        st.markdown('<span class="status-badge status-idle">🌐 Running in Anonymous Cloud Mode</span>', unsafe_allow_html=True)
-
-    media_url = st.text_input(
-        "Paste URL:",
-        placeholder="Paste YouTube or Instagram link here...",
-        key="media_url_input",
-        label_visibility="collapsed"
-    )
-
-    c_search, c_clear = st.columns([3, 1])
-    with c_search:
-        search_clicked = st.button("⚡ Extract Media", key="btn_extract_media")
-    with c_clear:
-        if st.button("✕ Clear", key="btn_clear_media"):
-            st.session_state["extracted_media_info"] = None
-            st.session_state["dl_video_file"] = None
-            st.session_state["dl_audio_file"] = None
-            st.session_state["dl_thumb_file"] = None
-            st.rerun()
-
-    if search_clicked:
-        is_limited, wait_seconds = check_rate_limit(window_seconds=60, max_requests=4)
-        if is_limited:
-            st.warning(f"⏳ **Rate limit:** Please wait **{wait_seconds} seconds** before analyzing another link.")
-        elif not media_url.strip():
-            st.warning("Please paste a valid media URL first.")
-        else:
-            with st.spinner("Analyzing media stream (~1s)..."):
-                try:
-                    st.session_state["dl_video_file"] = None
-                    st.session_state["dl_audio_file"] = None
-                    st.session_state["dl_thumb_file"] = None
-                    st.session_state["extracted_media_info"] = extract(media_url)
-                    st.success("Extracted all stream resolutions successfully!")
-                except Exception as e:
-                    st.error(friendly_error(e))
-
-    info = st.session_state.get("extracted_media_info")
-    if info:
-        st.write("---")
-        col_preview, col_actions = st.columns([1, 1.4])
-        
-        with col_preview:
-            thumb = info.get("thumbnail")
-            if thumb:
-                st.image(thumb, use_container_width=True)
-
-        with col_actions:
-            st.markdown(f"**{info.get('title', 'Unknown Title')}**")
-            if info.get("duration"):
-                st.caption(f"⏱ Duration: {int(info['duration'])} seconds")
-
-        st.write("")
-
-        # VIDEO DOWNLOADER
-        st.markdown('<div class="action-box">', unsafe_allow_html=True)
-        st.markdown("#### 🎬 Video Options (All Qualities)")
-        vid_qualities = get_video_qualities(info)
-        selected_vid = st.selectbox("Select Resolution:", vid_qualities, key="sel_video_q")
-        
-        if st.button(f"Prepare Video ({selected_vid})", key="btn_prep_video"):
-            with st.spinner(f"Downloading {selected_vid}..."):
-                try:
-                    st.session_state["dl_video_file"] = download_video(info, selected_vid)
-                except Exception as e:
-                    st.error(f"Download error: {str(e)}")
-
-        if st.session_state.get("dl_video_file") and os.path.exists(st.session_state["dl_video_file"]):
-            with open(st.session_state["dl_video_file"], "rb") as f_v:
-                v_bytes = f_v.read()
-            st.download_button(
-                label=f"⬇ Download MP4 Video ({len(v_bytes) // 1024} KB)",
-                data=v_bytes,
-                file_name=os.path.basename(st.session_state["dl_video_file"]),
-                mime="video/mp4",
-                key="btn_save_video"
-            )
-        st.markdown('</div>', unsafe_allow_html=True)
-
-        # AUDIO EXTRACTOR
-        st.markdown('<div class="action-box">', unsafe_allow_html=True)
-        st.markdown("#### 🎵 Audio Extractor")
-        st.caption("320kbps High-Quality Direct MP3")
-        
-        if st.button("Prepare MP3 Audio", key="btn_prep_audio"):
-            with st.spinner("Extracting audio..."):
-                try:
-                    st.session_state["dl_audio_file"] = download_audio(info)
-                except Exception as e:
-                    st.error(f"Audio extract error: {str(e)}")
-
-        if st.session_state.get("dl_audio_file") and os.path.exists(st.session_state["dl_audio_file"]):
-            with open(st.session_state["dl_audio_file"], "rb") as f_a:
-                a_bytes = f_a.read()
-            st.download_button(
-                label=f"⬇ Save MP3 Audio ({len(a_bytes) // 1024} KB)",
-                data=a_bytes,
-                file_name=os.path.basename(st.session_state["dl_audio_file"]),
-                mime="audio/mp3",
-                key="btn_save_audio"
-            )
-        st.markdown('</div>', unsafe_allow_html=True)
-
-        # THUMBNAIL DOWNLOADER
-        st.markdown('<div class="action-box">', unsafe_allow_html=True)
-        st.markdown("#### 🖼️ Thumbnail Saver")
-        if st.button("Prepare Ultra HD Thumbnail", key="btn_prep_thumb"):
-            with st.spinner("Fetching thumbnail..."):
-                try:
-                    st.session_state["dl_thumb_file"] = download_thumbnail(info)
-                except Exception as e:
-                    st.error(f"Thumbnail error: {str(e)}")
-
-        if st.session_state.get("dl_thumb_file") and os.path.exists(st.session_state["dl_thumb_file"]):
-            with open(st.session_state["dl_thumb_file"], "rb") as f_t:
-                t_bytes = f_t.read()
-            st.download_button(
-                label=f"⬇ Save MaxRes Thumbnail (JPG)",
-                data=t_bytes,
-                file_name=os.path.basename(st.session_state["dl_thumb_file"]),
-                mime="image/jpeg",
-                key="btn_save_thumb"
-            )
-        st.markdown('</div>', unsafe_allow_html=True)
-
-    render_compliance_footer()
-
-# ==========================================
-# PAGE 4: HISTORY
+# PAGE 3: HISTORY
 # ==========================================
 elif st.session_state["nav_selection"] == "History":
     st.markdown("## 📜 Vocal Generation History & Downloads")
@@ -720,11 +493,11 @@ elif st.session_state["nav_selection"] == "History":
     render_compliance_footer()
 
 # ==========================================
-# PAGE 5: ABOUT & LEGAL POLICIES
+# PAGE 4: ABOUT & LEGAL POLICIES
 # ==========================================
 elif st.session_state["nav_selection"] == "About":
-    st.markdown("## About TonBox AI Studio — Free Unlimited Speech & Media Tools")
-    st.write("TonBox AI (`tonboxai.online`) provides multilingual neural speech generation and creator-focused media utilities designed for low-latency workflow execution.")
+    st.markdown("## About TonBox AI Studio — Free Unlimited Speech Studio")
+    st.write("TonBox AI (`tonboxai.online`) provides multilingual neural speech generation designed for fast creator workflows.")
 
     with st.container(border=True):
         st.markdown("### Terms of Service & Usage")
@@ -732,6 +505,6 @@ elif st.session_state["nav_selection"] == "About":
 
     with st.container(border=True):
         st.markdown("### Privacy Policy")
-        st.write("TonBox AI does not sell, retain, or commercially distribute submitted text transcripts or media URLs. All processing takes place ephemerally in active container instances.")
+        st.write("TonBox AI does not sell, retain, or commercially distribute submitted text transcripts. All audio processing is handled ephemerally.")
     
     render_compliance_footer()
