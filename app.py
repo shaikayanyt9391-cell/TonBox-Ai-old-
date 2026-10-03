@@ -89,83 +89,49 @@ components.html(
     f"""
     <script>
         (function() {{
-            var head = window.parent.document.getElementsByTagName('head')[0];
+            var parentDoc = window.parent.document;
+            var head = parentDoc.getElementsByTagName('head')[0];
             
-            var pageTitle = "TonBox AI: Free Text to Speech, YouTube 1080p & Instagram Reels Downloader";
-            window.parent.document.title = pageTitle;
+            // Clean Title String without raw HTML tags
+            var cleanTitle = "TonBox AI — Free Text to Speech & HD Video Downloader";
+            parentDoc.title = cleanTitle;
 
-            var vp = window.parent.document.querySelector('meta[name="viewport"]');
+            var vp = parentDoc.querySelector('meta[name="viewport"]');
             if (!vp) {{
-                vp = window.parent.document.createElement('meta');
+                vp = parentDoc.createElement('meta');
                 vp.setAttribute('name', 'viewport');
                 head.appendChild(vp);
             }}
             vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
 
             function setMeta(nameAttr, nameVal, content) {{
-                var el = window.parent.document.querySelector('meta[' + nameAttr + '="' + nameVal + '"]');
+                var el = parentDoc.querySelector('meta[' + nameAttr + '="' + nameVal + '"]');
                 if (!el) {{
-                    el = window.parent.document.createElement('meta');
+                    el = parentDoc.createElement('meta');
                     el.setAttribute(nameAttr, nameVal);
                     head.appendChild(el);
                 }}
                 el.setAttribute('content', content);
             }}
 
-            setMeta('name', 'description', 'Free unlimited Hindi & English AI Text to Speech. Download YouTube 1080p/4K Videos, Shorts, Ultra HD Thumbnails, and Instagram Reels & DP fast without watermark or login.');
-            
-            var allKeywords = [
-                "free unlimited text to speech", "text to speech without character limit free", "free ai voice generator no sign up",
-                "realistic text to speech mp3 download free", "elevenlabs free alternative unlimited", "best free text to speech for youtube shorts",
-                "natural text to speech converter free unlimited", "hindi text to speech online free", "free hindi ai voice generator",
-                "hindi tts mp3 download", "realistic hindi voiceover free", "free telugu text to speech", "telugu ai voice generator free",
-                "indian english text to speech", "free ai voice generator for reels", "text to speech hindi female voice swara",
-                "text to speech hindi male voice madhur", "text to audio converter free online", "ai voice generator free commercial use",
-                "free human voice text to speech", "free text to speech without word limit", "free ai narrator for youtube",
-                "realistic tts online mp3", "emotional text to speech free", "ai voiceover generator without login",
-                "text to speech unlimited characters", "ai audio generator free online", "indian accent text to speech free",
-                "free voice maker online", "natural reader free alternative", "murf ai free alternative", "lovo ai free alternative",
-                "speechify free alternative", "best tts for faceless youtube channel", "free ai dubbing voice", "text to speech script converter",
-                "free neural text to speech api", "high quality text to speech free download", "ai voice generator hindi audio",
-                "free text to speech mp3 320kbps", "free automated voice generator", "deep voice text to speech",
-                "female ai voice generator free", "male ai voice generator free", "realistic speech synthesis online",
-                "fast text to speech generator", "browser text to speech no registration", "unlimited tts generator free",
-                "free tts software online", "best tts for instagram reels", "ai voice studio online free",
-                "youtube video download for free online", "free youtube shorts downloader no watermark", "yt video download 1080p free online",
-                "download shorts video to mp4 free unlimited", "youtube 4k video downloader free", "youtube 2k video downloader online",
-                "youtube to mp3 converter 320kbps free", "download high quality audio from youtube", "youtube video audio extractor free",
-                "youtube thumbnail downloader ultra hd 4k", "download youtube thumbnail 1080p", "maxresdefault youtube thumbnail download",
-                "youtube cover image saver", "instagram reels downloader free without login", "download instagram reels with audio",
-                "instagram reel video download hd 1080p", "instagram story downloader free online", "instagram post video downloader",
-                "instagram dp downloader full size hd", "download instagram profile picture hd free", "insta dp viewer and downloader",
-                "instagram audio downloader mp3", "fast instagram reel saver online", "snapcraft media downloader",
-                "all in one video downloader online free", "youtube shorts to mp4 converter", "download youtube video without software",
-                "best free youtube downloader no ads", "fastest youtube video downloader 2026", "youtube clip downloader free",
-                "download video from link free online", "social media video downloader online", "instagram reels mp4 download free",
-                "download ig reels to camera roll", "instagram photo downloader hd", "public instagram video download online",
-                "youtube 60fps video downloader", "free mp4 video downloader online", "save youtube video to phone free",
-                "download reels without app", "youtube audio downloader 320kbps mp3", "instagram reels download by link",
-                "youtube shorts saver 1080p", "download youtube thumbnail in seconds", "instagram highlights downloader free",
-                "yt shorts downloader chrome", "online video grabber free", "free media suite for creators", "extract mp3 from reel audio",
-                "download clean mp4 no watermark", "tonbox ai"
-            ].join(", ");
-
-            setMeta('name', 'keywords', allKeywords);
+            setMeta('name', 'description', 'Free unlimited Hindi & English AI Text to Speech. Download YouTube 1080p/4K Videos, Shorts, Ultra HD Thumbnails, and Instagram Reels fast without watermark or login.');
             setMeta('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
 
+            // Open Graph (Social Previews)
             var logoPngUrl = "{LOGO_URL}";
-            setMeta('property', 'og:title', 'TonBox AI: Free Text to Speech & Media Downloader');
+            setMeta('property', 'og:title', cleanTitle);
             setMeta('property', 'og:description', 'Convert scripts into natural voices in Hindi/English & download YouTube 1080p videos, thumbnails, and Instagram Reels.');
             setMeta('property', 'og:url', 'https://tonboxai.online/');
             setMeta('property', 'og:type', 'website');
             setMeta('property', 'og:image', logoPngUrl);
 
+            // Favicons
             function setFavicon(rel, href, type, sizes) {{
-                var link = window.parent.document.querySelector('link[rel="' + rel + '"]');
+                var link = parentDoc.querySelector('link[rel="' + rel + '"]');
                 if (!link) {{
-                    link = window.parent.document.createElement('link');
+                    link = parentDoc.createElement('link');
                     link.setAttribute('rel', rel);
                     head.appendChild(link);
                 }}
@@ -178,16 +144,9 @@ components.html(
             setFavicon('shortcut icon', logoPngUrl, 'image/png', '192x192');
             setFavicon('apple-touch-icon', logoPngUrl, 'image/png', '180x180');
 
-            if (!window.parent.document.querySelector('script[src*="pagead2.googlesyndication.com"]')) {{
-                var script = window.parent.document.createElement('script');
-                script.async = true;
-                script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9661156632839522';
-                script.crossOrigin = 'anonymous';
-                head.appendChild(script);
-            }}
-
-            if (!window.parent.document.querySelector('#seo-schema-jsonld')) {{
-                var schemaScript = window.parent.document.createElement('script');
+            // Structured Data
+            if (!parentDoc.querySelector('#seo-schema-jsonld')) {{
+                var schemaScript = parentDoc.createElement('script');
                 schemaScript.id = 'seo-schema-jsonld';
                 schemaScript.type = 'application/ld+json';
                 schemaScript.text = JSON.stringify({{
