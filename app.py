@@ -24,7 +24,12 @@ st.set_page_config(
 # Apply CSS theme
 theme.inject()
 
-from rate_limiter import check_rate_limit
+try:
+    from rate_limiter import check_rate_limit
+except ImportError:
+    # Dummy check_rate_limit if module not found
+    def check_rate_limit(window_seconds=60, max_requests=6):
+        return False, 0
 
 # Modular voice catalog
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
@@ -163,8 +168,11 @@ def load_history():
 def save_history(entry):
     history = load_history()
     history.insert(0, entry)
-    with open(HISTORY_FILE, "w") as f:
-        json.dump(history, f, indent=2)
+    try:
+        with open(HISTORY_FILE, "w") as f:
+            json.dump(history, f, indent=2)
+    except Exception:
+        pass
 
 if "nav_selection" not in st.session_state:
     st.session_state["nav_selection"] = "Home"
@@ -191,9 +199,13 @@ def _avatar(name):
 
 if "fav_voices" not in st.session_state:
     st.session_state["fav_voices"] = []
+
 if "selected_voice_obj" not in st.session_state or "lang" not in st.session_state["selected_voice_obj"]:
-    _default = next((v for v in ALL_VOICES if v["id"] == "en-US-AvaMultilingualNeural"), ALL_VOICES[0] if ALL_VOICES else
-                    {"id": "en-US-AvaMultilingualNeural", "name": "Ava Multilingual", "gender": "Female", "lang": "English (United States)", "desc": "Recommended"})
+    _default = next((v for v in ALL_VOICES if v["id"] == "en-US-AvaMultilingualNeural"), None)
+    if not _default and ALL_VOICES:
+        _default = ALL_VOICES[0]
+    if not _default:
+        _default = {"id": "en-US-AvaMultilingualNeural", "name": "Ava Multilingual", "gender": "Female", "lang": "English (United States)", "desc": "Recommended"}
     st.session_state["selected_voice_obj"] = _default
 
 def _pick_voice(v):
@@ -220,6 +232,7 @@ def _set_preview(v):
     except Exception as e:
         st.session_state["preview_error"] = str(e)[:160]
 
+# Scope parameter to ensure unique keys in fragments
 def _voice_row(v, scope):
     sel = st.session_state["selected_voice_obj"]
     is_sel = sel.get("id") == v["id"]
@@ -230,11 +243,12 @@ def _voice_row(v, scope):
     c[1].markdown(f"**{v['name']}**<br/><small style='color:#64748b;'>{meta}</small>", unsafe_allow_html=True)
     if c[2].button("\u200b", key=f"{scope}_pv_{v['id']}", icon=":material/play_arrow:", help="Preview voice"):
         _set_preview(v)
+        st.rerun()
     if c[3].button("\u200b", key=f"{scope}_fv_{v['id']}",
                    icon=":material/favorite:" if is_fav else ":material/favorite_border:",
                    help="Remove from My Voices" if is_fav else "Add to My Voices"):
         _toggle_fav(v["id"])
-        st.rerun(scope="fragment")
+        st.rerun()
     if c[4].button("Selected" if is_sel else "Select", key=f"{scope}_pk_{v['id']}",
                    type="primary" if is_sel else "secondary"):
         _pick_voice(v)
@@ -249,9 +263,9 @@ def voice_dialog():
         q = st.text_input("Search", placeholder="Search by name or language, e.g. Telugu, Swara, Urdu...",
                           label_visibility="collapsed", key="vd_q")
         langs = ["All languages"]
-        for v in ALL_VOICES:
-            if v["lang"] not in langs:
-                langs.append(v["lang"])
+        sorted_langs = list(sorted(list(set(v["lang"] for v in ALL_VOICES))))
+        langs.extend(sorted_langs)
+        
         f1, f2 = st.columns(2)
         lang = f1.selectbox("Language", langs, key="vd_lang", label_visibility="collapsed")
         gender = f2.selectbox("Gender", ["Any gender", "Female", "Male"], key="vd_gender", label_visibility="collapsed")
@@ -263,18 +277,25 @@ def voice_dialog():
             and (gender == "Any gender" or v["gender"] == gender)
             and (not ql or ql in f"{v['name']} {v['lang']} {v.get('desc', '')} {v['id']} {v.get('country', '')}".lower())
         ]
+        
+        # Limit voices display and add load more
+        limit = st.session_state.get("vd_limit", 20)
+        
+        # Reset limit on search criteria change
         sig = (ql, lang, gender)
         if st.session_state.get("vd_sig") != sig:
             st.session_state["vd_sig"] = sig
-            st.session_state["vd_limit"] = 20
-        limit = st.session_state.get("vd_limit", 20)
+            limit = 20
+            st.session_state["vd_limit"] = limit
+
         st.caption(f"{len(shown)} voices" + (" · all languages" if lang == "All languages" else ""))
         for v in shown[:limit]:
             _voice_row(v, "ex")
+            
         if len(shown) > limit:
             if st.button("Show more voices", key="vd_more"):
                 st.session_state["vd_limit"] = limit + 20
-                st.rerun(scope="fragment")
+                st.rerun()
 
     with tab_my:
         favs = [v for v in ALL_VOICES if v["id"] in st.session_state["fav_voices"]]
@@ -288,14 +309,20 @@ def voice_dialog():
         if pp and os.path.exists(pp):
             with open(pp, "rb") as pf:
                 st.audio(pf.read(), format="audio/mp3", autoplay=True)
+            # Clear state after playing to prevent loop on rerun
+            st.session_state["active_preview_path"] = None
         elif st.session_state.get("preview_error"):
             st.warning("Preview failed: " + st.session_state["preview_error"])
+            st.session_state["preview_error"] = None
 
 def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutral (Natural)",
                       style_rate=0, style_pitch=0, mixed="smart"):
     clean_text = sanitize_speech_text(text)
     out_name = f"speech_{int(time.time())}.mp3"
-    os.makedirs("outputs", exist_ok=True)
+    try:
+        os.makedirs("outputs", exist_ok=True)
+    except Exception:
+        pass
     out_file = os.path.join("outputs", out_name)
 
     tts_engine.render(
@@ -431,6 +458,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                         )
                         st.session_state["latest_tts_file"] = gen_file
                         st.session_state["latest_tts_voice"] = active_voice["name"]
+                        st.success("Generated! Play or download below.")
                     except Exception as e:
                         st.error(f"Generation error: {e}")
 
