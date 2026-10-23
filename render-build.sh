@@ -19,8 +19,8 @@ fi
 if ! command -v ffmpeg >/dev/null 2>&1 && [ ! -x bin/ffmpeg ]; then
   curl -fsSL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
   tar -xJf /tmp/ffmpeg.tar.xz -C /tmp
-  cp /tmp/ffmpeg-*-static/ffmpeg bin/ffmpeg
-  chmod +x bin/ffmpeg
+  cp /tmp/ffmpeg-*-static/ffmpeg /tmp/ffmpeg-*-static/ffprobe bin/
+  chmod +x bin/ffmpeg bin/ffprobe
 fi
 
 echo "deno: $(bin/deno --version | head -1)"

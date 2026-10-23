@@ -8,6 +8,11 @@ import re
 import subprocess
 import shutil
 
+# Render: static ffmpeg/ffprobe live in ./bin (not on PATH) -> add it, or trimming/checks silently get skipped.
+_BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bin")
+if os.path.isdir(_BIN):
+    os.environ["PATH"] = _BIN + os.pathsep + os.environ.get("PATH", "")
+
 DEFAULT_SPACE = "k2-fsa/OmniVoice"
 
 DESIGN_OPTIONS = {
@@ -169,33 +174,60 @@ def _check_has_voice(path, text=""):
         raise RuntimeError("Space ne bina awaaz ki audio di (no speech). Dobara try karo ya Debug list bhejo.")
 
 
+_DEFAULT_DESIGN = {"Gender": "Female / 女", "Age": "Young Adult / 青年", "Pitch": "Moderate Pitch / 中音调"}
+
+
+def _retry(fn, tries=2):
+    """Free Spaces are flaky (cold start / quota). Retry once before failing."""
+    last = None
+    for _ in range(tries):
+        try:
+            return fn()
+        except Exception as e:  # noqa: BLE001
+            last = e
+    raise last
+
+
 def design(text, choices, speed=1.0, steps=32, language="Auto"):
     """choices: dict like {'Gender': 'Female / 女', ...}; 'Auto' means unset."""
     if not isinstance(choices, dict):  # backward compat with old list form
         choices = dict(zip(DESIGN_OPTIONS.keys(), choices))
-    c = _client()
-    api, params = _find(_endpoints(c), "design")
-    args = _build(params, {"text": text, "choices": choices, "speed": speed,
-                           "steps": steps, "language": language})
-    path = _result_path(c.predict(*args, api_name=api))
-    _check_has_voice(path, text)
-    return path
+    choices = {k: v for k, v in choices.items() if v and v != "Auto"}
+    # All-Auto gives the model nothing to design from -> flat/silent output. Always give a base voice.
+    for k, v in _DEFAULT_DESIGN.items():
+        choices.setdefault(k, v)
+    # English accents only work on English text; they break other languages.
+    if language not in ("English", "Auto"):
+        choices.pop("English Accent", None)
+
+    def run():
+        c = _client()
+        api, params = _find(_endpoints(c), "design")
+        args = _build(params, {"text": text, "choices": choices, "speed": speed,
+                               "steps": steps, "language": language})
+        path = _result_path(c.predict(*args, api_name=api))
+        _check_has_voice(path, text)
+        return path
+    return _retry(run)
 
 
 def clone(text, ref_audio_path, ref_text="", instruct="", speed=1.0, steps=32, language="Auto"):
     from gradio_client import handle_file
-    c = _client()
-    api, params = _find(_endpoints(c), "clone")
-    args = _build(params, {"text": text, "ref_audio": handle_file(ref_audio_path),
-                           "ref_text": ref_text or "", "instruct": instruct or "",
-                           "speed": speed, "steps": steps, "language": language})
-    path = _result_path(c.predict(*args, api_name=api))
-    _check_has_voice(path, text)
-    return path
+
+    def run():
+        c = _client()
+        api, params = _find(_endpoints(c), "clone")
+        args = _build(params, {"text": text, "ref_audio": handle_file(ref_audio_path),
+                               "ref_text": ref_text or "", "instruct": instruct or "",
+                               "speed": speed, "steps": steps, "language": language})
+        path = _result_path(c.predict(*args, api_name=api))
+        _check_has_voice(path, text)
+        return path
+    return _retry(run)
 
 
-def trim_reference(src, max_seconds=12):
-    """Cut reference audio to max_seconds (clean cloning needs ~3-12s). Returns (path, was_trimmed)."""
+def trim_reference(src, max_seconds=10):
+    """Clean reference: mono 24 kHz wav, silence stripped, max ~10s. Returns (path, was_trimmed)."""
     if not shutil.which("ffmpeg"):
         return src, False
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
@@ -204,9 +236,8 @@ def trim_reference(src, max_seconds=12):
         dur = float(r.stdout.strip())
     except ValueError:
         return src, False
-    if dur <= max_seconds + 0.5:
-        return src, False
     out = src.rsplit(".", 1)[0] + "_ref.wav"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-t", str(max_seconds),
+    af = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af", af, "-t", str(max_seconds),
                     "-ac", "1", "-ar", "24000", out], check=True)
-    return out, True
+    return out, dur > max_seconds + 0.5

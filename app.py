@@ -512,7 +512,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                             else:
                                 tf = tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(ref_file.name)[1])
                                 tf.write(ref_file.getvalue()); tf.close()
-                                ref_path, trimmed = omni_client.trim_reference(tf.name, 12)
+                                ref_path, trimmed = omni_client.trim_reference(tf.name, 10)
                                 wav = omni_client.clone(o_text.strip(), ref_path, "" if trimmed else ref_text, speed=o_speed, language=o_lang)
                             os.makedirs("outputs", exist_ok=True)
                             out_name = f"omni_{int(time.time())}.mp3"
