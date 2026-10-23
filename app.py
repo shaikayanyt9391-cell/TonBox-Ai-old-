@@ -484,12 +484,12 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             o_text = st.text_area("Script", height=160, max_chars=1000, key="omni_text",
                                   placeholder="Type your script. You can add tags like [laughter] inside the text.")
             o_speed = st.slider("Speed", 0.6, 1.4, 1.0, 0.05, key="omni_speed")
-            choices, ref_file, ref_text = [], None, ""
+            choices, ref_file, ref_text = {}, None, ""
             if mode == "Voice Design":
                 cols = st.columns(2)
                 for i, (cat, opts) in enumerate(omni_client.DESIGN_OPTIONS.items()):
                     with cols[i % 2]:
-                        choices.append(st.selectbox(cat, ["Auto"] + opts, key=f"omni_{cat}"))
+                        choices[cat] = st.selectbox(cat, ["Auto"] + opts, key=f"omni_{cat}")
             else:
                 ref_file = st.file_uploader("Reference voice (3-15s clean audio)", type=["mp3", "wav", "m4a"], key="omni_ref")
                 ref_text = st.text_input("What is said in the sample (optional, improves quality)", key="omni_ref_text")
@@ -510,7 +510,8 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                             else:
                                 tf = tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(ref_file.name)[1])
                                 tf.write(ref_file.getvalue()); tf.close()
-                                wav = omni_client.clone(o_text.strip(), tf.name, ref_text, speed=o_speed)
+                                ref_path, trimmed = omni_client.trim_reference(tf.name, 12)
+                                wav = omni_client.clone(o_text.strip(), ref_path, "" if trimmed else ref_text, speed=o_speed)
                             os.makedirs("outputs", exist_ok=True)
                             out_name = f"omni_{int(time.time())}.mp3"
                             out_file = os.path.join("outputs", out_name)
@@ -526,6 +527,9 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                             st.session_state["omni_out"] = out_file
                         except Exception as e:
                             st.error(f"AI Studio error: {str(e)[:300]}")
+            with st.expander("Debug (Space API)"):
+                if st.button("Show Space API", key="omni_dbg"):
+                    st.code(omni_client.describe())
             _of = st.session_state.get("omni_out")
             if _of and os.path.exists(_of):
                 with open(_of, "rb") as f:

@@ -1,13 +1,15 @@
 """
-Thin client for a remote OmniVoice Space (Gradio). Runs NO model locally,
-so it adds ~0 MB RAM on Render free. Set OMNIVOICE_SPACE to your own Space
-(duplicate k2-fsa/OmniVoice) for higher limits; default is the public one.
+Thin client for a remote OmniVoice Space (Gradio). Runs NO model locally.
+Parameters are matched by the Space's own labels (not by position), so it keeps
+working if the Space layout changes. Set OMNIVOICE_SPACE and HF_TOKEN in Render.
 """
 import os
+import re
+import subprocess
+import shutil
 
 DEFAULT_SPACE = "k2-fsa/OmniVoice"
 
-# Order must match omnivoice/cli/demo.py _CATEGORIES (Voice Design dropdowns)
 DESIGN_OPTIONS = {
     "Gender": ["Male / 男", "Female / 女"],
     "Age": ["Child / 儿童", "Teenager / 少年", "Young Adult / 青年",
@@ -21,7 +23,9 @@ DESIGN_OPTIONS = {
                        "Korean Accent / 韩国口音", "Portuguese Accent / 葡萄牙口音",
                        "Russian Accent / 俄罗斯口音", "Japanese Accent / 日本口音"],
 }
-TAGS = ["[laughter]", "[sigh]"]  # check docs of your Space version for the full tag list
+# keyword in Space label -> our category
+_CAT_KEYS = {"gender": "Gender", "age": "Age", "pitch": "Pitch", "style": "Style",
+             "accent": "English Accent", "dialect": "Chinese Dialect"}
 
 
 def space_name():
@@ -41,17 +45,77 @@ def _client():
     tok = os.environ.get("HF_TOKEN") or None
     try:
         return Client(space_name(), token=tok) if tok else Client(space_name())
-    except TypeError:  # older gradio_client uses hf_token
+    except TypeError:
         return Client(space_name(), hf_token=tok)
 
 
-def _find_endpoint(client, keyword):
-    """Find api_name containing keyword (e.g. 'design' / 'clone') and its param count."""
+def _endpoints(client):
     info = client.view_api(return_format="dict")
-    for name, spec in info.get("named_endpoints", {}).items():
+    return info.get("named_endpoints", {})
+
+
+def describe():
+    """Human-readable list of endpoints + parameter labels (for debugging)."""
+    try:
+        eps = _endpoints(_client())
+    except Exception as e:  # noqa: BLE001
+        return f"Could not read Space API: {e}"
+    lines = []
+    for name, spec in eps.items():
+        labels = [str(p.get("label") or p.get("parameter_name")) for p in spec.get("parameters", [])]
+        lines.append(f"{name}: " + " | ".join(labels))
+    return "\n".join(lines)
+
+
+def _find(eps, keyword):
+    for name, spec in eps.items():
         if keyword in name.lower():
-            return name, len(spec.get("parameters", []))
-    raise RuntimeError(f"OmniVoice Space has no '{keyword}' endpoint (Space may have changed).")
+            return name, spec.get("parameters", [])
+    raise RuntimeError(f"OmniVoice Space has no '{keyword}' endpoint. Open 'Debug' and send me the list.")
+
+
+def _norm(p):
+    return (str(p.get("label") or "") + " " + str(p.get("parameter_name") or "")).lower()
+
+
+def _build(params, v):
+    """Pick a value for each Space parameter by its label."""
+    args = []
+    for p in params:
+        n = _norm(p)
+        default = p.get("parameter_default")
+        if "reference" in n or "ref_" in n or "prompt_audio" in n:
+            if "audio" in n:
+                val = v.get("ref_audio", default)
+            else:
+                val = v.get("ref_text", "")
+        elif "instruct" in n:
+            val = v.get("instruct", "")
+        elif "language" in n or "lang" in n:
+            val = v.get("language", "Auto")
+        elif "step" in n:
+            val = v.get("steps", 32)
+        elif "guidance" in n or "cfg" in n:
+            val = v.get("guidance", 2.0)
+        elif "denois" in n:
+            val = True
+        elif "speed" in n:
+            val = v.get("speed", 1.0)
+        elif "duration" in n:
+            val = None
+        elif "preprocess" in n or "pre-process" in n:
+            val = True
+        elif "postprocess" in n or "post-process" in n:
+            val = True
+        elif any(k in n for k in _CAT_KEYS):
+            cat = next(c for k, c in _CAT_KEYS.items() if k in n)
+            val = v.get("choices", {}).get(cat, "Auto") or "Auto"
+        elif "text" in n:
+            val = v["text"]
+        else:
+            val = default
+        args.append(val)
+    return args
 
 
 def _result_path(res):
@@ -61,23 +125,58 @@ def _result_path(res):
         audio = audio.get("path") or audio.get("value")
     if not audio:
         raise RuntimeError(str(status) or "OmniVoice returned no audio.")
-    return audio, status
+    return audio
+
+
+def _check_has_voice(path):
+    """Reject silent / flat / DC-only audio (no speech)."""
+    if not shutil.which("ffmpeg"):
+        return
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", "highpass=f=100,volumedetect",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    m = re.search(r"mean_volume:\s*(-?[\d.]+|-inf)", r.stderr)
+    if m and (m.group(1) == "-inf" or float(m.group(1)) < -50):
+        raise RuntimeError("Space ne bina awaaz ki audio di (no speech). Dobara try karo ya Debug list bhejo.")
 
 
 def design(text, choices, speed=1.0, steps=32, language="Auto"):
-    """choices: list of selected dropdown values in DESIGN_OPTIONS order ('Auto' = unset)."""
+    """choices: dict like {'Gender': 'Female / 女', ...}; 'Auto' means unset."""
+    if not isinstance(choices, dict):  # backward compat with old list form
+        choices = dict(zip(DESIGN_OPTIONS.keys(), choices))
     c = _client()
-    api, n = _find_endpoint(c, "design")
-    fixed = [text, language, steps, 2.0, True, speed, None, True, True]
-    groups = list(choices) + ["Auto"] * max(0, n - len(fixed) - len(choices))
-    res = c.predict(*fixed, *groups[: max(0, n - len(fixed))], api_name=api)
-    return _result_path(res)[0]
+    api, params = _find(_endpoints(c), "design")
+    args = _build(params, {"text": text, "choices": choices, "speed": speed,
+                           "steps": steps, "language": language})
+    path = _result_path(c.predict(*args, api_name=api))
+    _check_has_voice(path)
+    return path
 
 
 def clone(text, ref_audio_path, ref_text="", instruct="", speed=1.0, steps=32, language="Auto"):
     from gradio_client import handle_file
     c = _client()
-    api, _ = _find_endpoint(c, "clone")
-    res = c.predict(text, language, handle_file(ref_audio_path), ref_text or "",
-                    instruct or "", steps, 2.0, True, speed, None, True, True, api_name=api)
-    return _result_path(res)[0]
+    api, params = _find(_endpoints(c), "clone")
+    args = _build(params, {"text": text, "ref_audio": handle_file(ref_audio_path),
+                           "ref_text": ref_text or "", "instruct": instruct or "",
+                           "speed": speed, "steps": steps, "language": language})
+    path = _result_path(c.predict(*args, api_name=api))
+    _check_has_voice(path)
+    return path
+
+
+def trim_reference(src, max_seconds=12):
+    """Cut reference audio to max_seconds (clean cloning needs ~3-12s). Returns (path, was_trimmed)."""
+    if not shutil.which("ffmpeg"):
+        return src, False
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
+                        "default=nw=1:nk=1", src], capture_output=True, text=True)
+    try:
+        dur = float(r.stdout.strip())
+    except ValueError:
+        return src, False
+    if dur <= max_seconds + 0.5:
+        return src, False
+    out = src.rsplit(".", 1)[0] + "_ref.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-t", str(max_seconds),
+                    "-ac", "1", "-ar", "24000", out], check=True)
+    return out, True
