@@ -137,18 +137,19 @@ async def _synth_azure(text, meta, rate, pitch, vol, emotion, path, sem):
         await asyncio.to_thread(azure_tts.synth_to_file, text, meta, path, rate, pitch, vol, emotion)
 
 
-async def _synth_one(text, voice, rate_s, pitch_s, vol_s, path, sem):
+async def _synth_one(text, voice, rate_s, pitch_s, vol_s, path, sem, fallback=None):
     async with sem:
         last = None
-        for _ in range(3):
-            try:
-                comm = edge_tts.Communicate(text, voice, rate=rate_s, pitch=pitch_s, volume=vol_s)
-                await comm.save(path)
-                if os.path.exists(path) and os.path.getsize(path) > 0:
-                    return
-            except Exception as ex:  # retry transient websocket errors
-                last = ex
-                await asyncio.sleep(0.6)
+        for v in ([voice] + ([fallback] if fallback and fallback != voice else [])):
+            for _ in range(3):
+                try:
+                    comm = edge_tts.Communicate(text, v, rate=rate_s, pitch=pitch_s, volume=vol_s)
+                    await comm.save(path)
+                    if os.path.exists(path) and os.path.getsize(path) > 0:
+                        return
+                except Exception as ex:  # retry transient websocket errors
+                    last = ex
+                    await asyncio.sleep(0.6)
         raise RuntimeError(f"TTS failed: {last}")
 
 
@@ -170,6 +171,11 @@ _DEFAULTS = {
     "ur-PK": ("ur-PK-UzmaNeural", "ur-PK-AsadNeural"),
     "en-IN": ("en-IN-NeerjaNeural", "en-IN-PrabhatNeural"),
 }
+
+
+# Scripts a Multilingual voice may read itself. Add "te-IN" etc. only after
+# listening to a sample and confirming it sounds right.
+MULTILINGUAL_NATIVE = {"hi-IN"}
 
 
 def _dominant_script(text):
@@ -195,6 +201,11 @@ def pick_voice(sentence, voice_id, gender, mode="smart"):
     sel_lang = voice_id[:2]
     g = 0 if str(gender).lower().startswith("f") else 1
     script = _dominant_script(sentence)
+    # Multilingual voices (Ava, Andrew, Emma, Brian...) can read native script in
+    # their own voice. Only for scripts listed in MULTILINGUAL_NATIVE; others
+    # still switch to the native voice. Roman text (Hinglish) is unchanged.
+    if "Multilingual" in voice_id and script in MULTILINGUAL_NATIVE:
+        return voice_id
     if script is None:  # Roman letters: English or Hinglish
         if sel_lang in ("en", "hi", "ur"):
             return voice_id  # Hindi/Urdu voices read Hinglish & English with an Indian accent
@@ -237,7 +248,8 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
                 tasks.append(_synth_azure(sent, voice_meta, parse_int(rs), parse_int(ps),
                                           parse_int(vs), emotion, p, sem))
             else:
-                tasks.append(_synth_one(sent, v_for, rs, ps, vs, p, sem))
+                fb = _DEFAULTS[_dominant_script(sent)][0 if str(gender).lower().startswith("f") else 1] if (_dominant_script(sent) and "Multilingual" in v_for) else None
+                tasks.append(_synth_one(sent, v_for, rs, ps, vs, p, sem, fb))
         await asyncio.gather(*tasks)
 
         if not _ffmpeg_ok():
