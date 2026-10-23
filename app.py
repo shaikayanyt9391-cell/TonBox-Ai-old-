@@ -21,6 +21,16 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# ---- Real URL routes: /text-to-speech, /history, /about (root = Home) ----
+_ROUTES = [("Home", ""), ("Text to Speech", "text-to-speech"), ("History", "history"), ("About", "about")]
+_PAGE_OBJS = {
+    t: (st.Page(lambda: None, title=t, default=True) if u == "" else st.Page(lambda: None, title=t, url_path=u))
+    for t, u in _ROUTES
+}
+_pg = st.navigation(list(_PAGE_OBJS.values()), position="hidden")
+_pg.run()
+_TITLE_BY_PATH = {u: t for t, u in _ROUTES}
+
 # Apply CSS theme
 theme.inject()
 
@@ -174,15 +184,14 @@ def save_history(entry):
     except Exception:
         pass
 
-if "nav_selection" not in st.session_state:
-    st.session_state["nav_selection"] = "Home"
+st.session_state["nav_selection"] = _TITLE_BY_PATH.get(_pg.url_path, "Home")
 
-if not st.session_state.get("_deeplink_done"):
-    _pages = {"tts": "Text to Speech", "history": "History", "about": "About"}
-    _qp = st.query_params.get("page")
-    if _qp in _pages:
-        st.session_state["nav_selection"] = _pages[_qp]
-    st.session_state["_deeplink_done"] = True
+# Old links like /?page=tts still work -> forward to the clean URL
+_legacy = {"tts": "Text to Speech", "history": "History", "about": "About"}
+_qp = st.query_params.get("page")
+if _qp in _legacy:
+    st.query_params.clear()
+    st.switch_page(_PAGE_OBJS[_legacy[_qp]])
 
 if "latest_tts_file" not in st.session_state:
     st.session_state["latest_tts_file"] = None
@@ -343,8 +352,8 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
 def _nav_btn(key, icon_name, page, tip):
     active = st.session_state["nav_selection"] == page
     if st.button("\u200b", key=key, icon=icon_name, help=tip, type="primary" if active else "secondary"):
-        st.session_state["nav_selection"] = page
-        st.rerun()
+        if not active:
+            st.switch_page(_PAGE_OBJS[page])
 
 with st.sidebar:
     st.markdown(f'<div class="side-logo">{theme.logo_html(40)}</div>', unsafe_allow_html=True)
@@ -356,8 +365,7 @@ with st.sidebar:
 st.markdown(theme.header_html(st.session_state["nav_selection"], False), unsafe_allow_html=True)
 
 def switch_page(pname):
-    st.session_state["nav_selection"] = pname
-    st.rerun()
+    st.switch_page(_PAGE_OBJS[pname])
 
 def render_compliance_footer():
     st.markdown("""
