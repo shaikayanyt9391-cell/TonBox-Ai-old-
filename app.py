@@ -416,7 +416,7 @@ if st.session_state["nav_selection"] == "Home":
 # ==========================================
 elif st.session_state["nav_selection"] == "Text to Speech":
     st.markdown(theme.section_title("mic", "Text to Speech", "Pick a voice, write your script, generate. Hindi, Telugu, Tamil, Urdu, English and Hinglish."), unsafe_allow_html=True)
-    tab_create, tab_omni, tab_hist = st.tabs(["Create", "AI Studio", "History"])
+    tab_create, tab_hist = st.tabs(["Create", "History"])
 
     with tab_create:
         active_voice = st.session_state["selected_voice_obj"]
@@ -481,71 +481,6 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 mime="audio/mp3",
                 use_container_width=True,
             )
-
-    with tab_omni:
-        import omni_client
-        st.caption("AI Studio (OmniVoice): design a voice from a description, or clone a voice from a short sample. Runs on a free remote GPU Space, so it can be slow or busy.")
-        if not omni_client.available():
-            st.warning("Add `gradio_client` to requirements.txt to enable AI Studio.")
-        else:
-            mode = st.radio("Mode", ["Voice Design", "Voice Cloning"], horizontal=True, key="omni_mode")
-            o_text = st.text_area("Script", height=160, max_chars=1000, key="omni_text",
-                                  placeholder="Type your script. You can add tags like [laughter] inside the text.")
-            o_speed = st.slider("Speed", 0.6, 1.4, 1.0, 0.05, key="omni_speed")
-            o_lang = st.selectbox("Language of your script", ["English", "Hindi", "Telugu", "Tamil", "Urdu", "Auto"], key="omni_lang",
-                                  help="Always choose the language. Hindi: write in Devanagari (हिन्दी). Indian Accent works only with English.")
-            choices, ref_file, ref_text = {}, None, ""
-            if mode == "Voice Design":
-                cols = st.columns(2)
-                for i, (cat, opts) in enumerate(omni_client.DESIGN_OPTIONS.items()):
-                    with cols[i % 2]:
-                        choices[cat] = st.selectbox(cat, ["Auto"] + opts, key=f"omni_{cat}")
-            else:
-                ref_file = st.file_uploader("Reference voice (3-15s clean audio)", type=["mp3", "wav", "m4a"], key="omni_ref")
-                ref_text = st.text_input("What is said in the sample (optional, improves quality)", key="omni_ref_text")
-            if st.button("Generate with AI Studio", key="btn_omni", use_container_width=True):
-                limited, wait_s = check_rate_limit(window_seconds=60, max_requests=6)
-                if limited:
-                    st.warning(f"Please wait {wait_s} seconds.")
-                elif not o_text.strip():
-                    st.warning("Please enter some text.")
-                elif mode == "Voice Cloning" and ref_file is None:
-                    st.warning("Please upload a reference voice sample.")
-                else:
-                    with st.spinner("Generating on remote GPU (first call can take a minute)..."):
-                        try:
-                            import tempfile, shutil, subprocess
-                            if mode == "Voice Design":
-                                wav = omni_client.design(o_text.strip(), choices, speed=o_speed, language=o_lang)
-                            else:
-                                tf = tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(ref_file.name)[1])
-                                tf.write(ref_file.getvalue()); tf.close()
-                                ref_path, trimmed = omni_client.trim_reference(tf.name, 10)
-                                wav = omni_client.clone(o_text.strip(), ref_path, "" if trimmed else ref_text, speed=o_speed, language=o_lang)
-                            os.makedirs("outputs", exist_ok=True)
-                            out_name = f"omni_{int(time.time())}.mp3"
-                            out_file = os.path.join("outputs", out_name)
-                            if shutil.which("ffmpeg"):
-                                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-b:a", "128k", out_file], check=True)
-                            else:
-                                out_file = out_file.replace(".mp3", ".wav"); out_name = os.path.basename(out_file)
-                                shutil.copy(wav, out_file)
-                            label = "AI Studio - " + mode
-                            save_history({"text": o_text[:90], "voice": label,
-                                          "date": datetime.datetime.now().strftime("%B %d, %Y - %I:%M %p"),
-                                          "file": out_file, "filename": out_name})
-                            st.session_state["omni_out"] = out_file
-                        except Exception as e:
-                            st.error(f"AI Studio error: {str(e)[:300]}")
-            with st.expander("Debug (Space API)"):
-                if st.button("Show Space API", key="omni_dbg"):
-                    st.code(omni_client.describe())
-            _of = st.session_state.get("omni_out")
-            if _of and os.path.exists(_of):
-                with open(_of, "rb") as f:
-                    _b = f.read()
-                st.audio(_b)
-                st.download_button("Download", _b, file_name=os.path.basename(_of), use_container_width=True, key="omni_dl")
 
     with tab_hist:
         hist_items = load_history()
