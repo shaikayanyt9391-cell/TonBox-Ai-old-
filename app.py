@@ -484,6 +484,8 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             o_text = st.text_area("Script", height=160, max_chars=1000, key="omni_text",
                                   placeholder="Type your script. You can add tags like [laughter] inside the text.")
             o_speed = st.slider("Speed", 0.6, 1.4, 1.0, 0.05, key="omni_speed")
+            o_lang = st.selectbox("Language of your script", ["English", "Hindi", "Telugu", "Tamil", "Urdu", "Auto"], key="omni_lang",
+                                  help="Always choose the language. Hindi: write in Devanagari (हिन्दी). Indian Accent works only with English.")
             choices, ref_file, ref_text = {}, None, ""
             if mode == "Voice Design":
                 cols = st.columns(2)
@@ -506,12 +508,12 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                         try:
                             import tempfile, shutil, subprocess
                             if mode == "Voice Design":
-                                wav = omni_client.design(o_text.strip(), choices, speed=o_speed)
+                                wav = omni_client.design(o_text.strip(), choices, speed=o_speed, language=o_lang)
                             else:
                                 tf = tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(ref_file.name)[1])
                                 tf.write(ref_file.getvalue()); tf.close()
                                 ref_path, trimmed = omni_client.trim_reference(tf.name, 12)
-                                wav = omni_client.clone(o_text.strip(), ref_path, "" if trimmed else ref_text, speed=o_speed)
+                                wav = omni_client.clone(o_text.strip(), ref_path, "" if trimmed else ref_text, speed=o_speed, language=o_lang)
                             os.makedirs("outputs", exist_ok=True)
                             out_name = f"omni_{int(time.time())}.mp3"
                             out_file = os.path.join("outputs", out_name)

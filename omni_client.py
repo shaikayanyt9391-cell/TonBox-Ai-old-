@@ -78,6 +78,25 @@ def _norm(p):
     return (str(p.get("label") or "") + " " + str(p.get("parameter_name") or "")).lower()
 
 
+def _lang_value(p, wanted):
+    """Map 'Hindi' etc. to the exact option text the Space uses (e.g. 'Hindi / हिन्दी')."""
+    if not wanted or wanted == "Auto":
+        return "Auto"
+    blob = str(p.get("python_type") or "") + str(p.get("type") or "")
+    items = re.findall(r"'([^']+)'", blob) or re.findall(r'"([^"]+)"', blob)
+    w = wanted.lower()
+    for it in items:
+        if it.lower() == w:
+            return it
+    for it in items:
+        if it.lower().startswith(w):
+            return it
+    for it in items:
+        if w in it.lower():
+            return it
+    return wanted
+
+
 def _build(params, v):
     """Pick a value for each Space parameter by its label."""
     args = []
@@ -92,7 +111,7 @@ def _build(params, v):
         elif "instruct" in n:
             val = v.get("instruct", "")
         elif "language" in n or "lang" in n:
-            val = v.get("language", "Auto")
+            val = _lang_value(p, v.get("language", "Auto"))
         elif "step" in n:
             val = v.get("steps", 32)
         elif "guidance" in n or "cfg" in n:
@@ -123,15 +142,26 @@ def _result_path(res):
     status = res[1] if isinstance(res, (list, tuple)) and len(res) > 1 else ""
     if isinstance(audio, dict):
         audio = audio.get("path") or audio.get("value")
+    if str(status).strip().lower().startswith("error"):
+        raise RuntimeError(str(status)[:300])
     if not audio:
         raise RuntimeError(str(status) or "OmniVoice returned no audio.")
     return audio
 
 
-def _check_has_voice(path):
-    """Reject silent / flat / DC-only audio (no speech)."""
+def _check_has_voice(path, text=""):
+    """Reject silent / DC-only / far-too-short audio (no real speech)."""
     if not shutil.which("ffmpeg"):
         return
+    if text:
+        d = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
+                            "default=nw=1:nk=1", path], capture_output=True, text=True)
+        try:
+            if float(d.stdout.strip()) < 0.03 * len(text.strip()):
+                raise RuntimeError("Audio bahut chhoti/kharab aayi (speech nahi bani). "
+                                   "Language select karke dobara try karo.")
+        except ValueError:
+            pass
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", "highpass=f=100,volumedetect",
                         "-f", "null", "-"], capture_output=True, text=True)
     m = re.search(r"mean_volume:\s*(-?[\d.]+|-inf)", r.stderr)
@@ -148,7 +178,7 @@ def design(text, choices, speed=1.0, steps=32, language="Auto"):
     args = _build(params, {"text": text, "choices": choices, "speed": speed,
                            "steps": steps, "language": language})
     path = _result_path(c.predict(*args, api_name=api))
-    _check_has_voice(path)
+    _check_has_voice(path, text)
     return path
 
 
@@ -160,7 +190,7 @@ def clone(text, ref_audio_path, ref_text="", instruct="", speed=1.0, steps=32, l
                            "ref_text": ref_text or "", "instruct": instruct or "",
                            "speed": speed, "steps": steps, "language": language})
     path = _result_path(c.predict(*args, api_name=api))
-    _check_has_voice(path)
+    _check_has_voice(path, text)
     return path
 
 
