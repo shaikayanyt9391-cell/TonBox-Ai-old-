@@ -141,6 +141,8 @@ async def _synth_one(text, voice, rate_s, pitch_s, vol_s, path, sem, fallback=No
     async with sem:
         last = None
         for v in ([voice] + ([fallback] if fallback and fallback != voice else [])):
+            if v != voice:
+                print(f"[tts] {voice} failed, using fallback {v}. Error: {last}", flush=True)
             for _ in range(3):
                 try:
                     comm = edge_tts.Communicate(text, v, rate=rate_s, pitch=pitch_s, volume=vol_s)
@@ -175,7 +177,7 @@ _DEFAULTS = {
 
 # Scripts a Multilingual voice may read itself. Add "te-IN" etc. only after
 # listening to a sample and confirming it sounds right.
-MULTILINGUAL_NATIVE = {"hi-IN"}
+MULTILINGUAL_NATIVE = {"hi-IN", "te-IN", "ta-IN", "kn-IN", "ml-IN", "bn-IN", "gu-IN", "ur-PK"}
 
 
 def _dominant_script(text):
