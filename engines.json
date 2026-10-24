@@ -3004,7 +3004,7 @@
   {
    "id": "piper",
    "label": "Piper",
-   "enabled": true,
+   "enabled": false,
    "kind": "piper",
    "timeout": 90,
    "voices": [
