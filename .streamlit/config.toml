@@ -4,3 +4,7 @@ headless = true
 baseUrlPath = "text-to-speech"
 enableCORS = false
 enableXsrfProtection = false
+
+[theme]
+primaryColor = "#007AFF"
+font = "sans serif"
