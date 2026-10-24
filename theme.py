@@ -369,6 +369,103 @@ div[data-testid="stDialog"] div.stButton > button{
 }
 div[data-testid="stDialog"] button[kind="primary"]{ background:var(--grad) !important; color:#fff !important; border:none !important; }
 div[data-testid="stDialog"] [data-baseweb="tab-list"]{ position:sticky; top:0; z-index:2; }
+
+/* ================= iOS / macOS look: voice sheet, list, segmented control, sliders ================= */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{ --ios-blue:#007AFF; --ios-fill:rgba(118,118,128,.12); --ios-sep:rgba(60,60,67,.14); --ios-sub:#8e8e93; --ios-bg:#f2f2f7; }
+html, body, .stApp, [class*="css"], div[data-testid="stDialog"] *{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Inter','Segoe UI',Roboto,sans-serif !important;
+  -webkit-font-smoothing:antialiased;
+}
+span[data-testid="stIconMaterial"]{ font-family:'Material Symbols Rounded' !important; }
+.stApp{ background:var(--ios-bg) !important; }
+
+/* voice chip = iOS list cell */
+.st-key-voice_chip button{ height:60px !important; border-radius:16px !important; border:0 !important; background:#fff !important;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 2px 10px rgba(0,0,0,.05) !important; padding:0 16px !important; }
+.st-key-voice_chip button p{ font-size:17px !important; font-weight:600 !important; letter-spacing:-.3px; }
+.st-key-voice_chip button::after{ content:"\\203A" !important; font-size:28px !important; font-weight:400; color:#c7c7cc !important; line-height:1; }
+.st-key-voice_chip button:hover{ background:#fafafa !important; transform:none !important; }
+.st-key-voice_chip button:active{ background:#ececf0 !important; }
+
+/* the sheet */
+div[data-testid="stDialog"]{ -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); background:rgba(0,0,0,.28) !important; }
+div[data-testid="stDialog"] div[role="dialog"]{
+  border-radius:28px !important; background:rgba(242,242,247,.94) !important;
+  -webkit-backdrop-filter:saturate(180%) blur(30px); backdrop-filter:saturate(180%) blur(30px);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 30px 80px rgba(0,0,0,.35) !important; overflow:hidden;
+  animation:iosSheet .34s cubic-bezier(.2,.9,.25,1);
+}
+@keyframes iosSheet{ from{ transform:translateY(40px) scale(.98); opacity:0 } to{ transform:none; opacity:1 } }
+div[data-testid="stDialog"] div[role="dialog"]::before{
+  content:""; display:block; width:38px; height:5px; border-radius:99px; background:rgba(60,60,67,.3); margin:8px auto 0;
+}
+div[data-testid="stDialog"] h2{ font-size:18px !important; font-weight:700 !important; letter-spacing:-.3px !important; text-align:center; background:none !important; -webkit-text-fill-color:#1c1c1e !important; }
+div[data-testid="stDialog"] button[aria-label="Close"]{ background:rgba(118,118,128,.16) !important; border-radius:50% !important; width:30px; height:30px; color:#555 !important; }
+
+/* segmented control */
+div[data-testid="stDialog"] [data-baseweb="tab-list"], [data-baseweb="tab-list"]{
+  background:var(--ios-fill) !important; padding:2px !important; border-radius:10px !important; border:0 !important; gap:0 !important;
+}
+[data-baseweb="tab"]{ flex:1; justify-content:center; height:32px !important; border-radius:8px !important; font-size:13.5px !important; font-weight:600 !important; color:#1c1c1e !important; background:transparent !important; }
+[data-baseweb="tab-highlight"]{ background:#fff !important; opacity:1 !important; border-radius:8px !important; box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04) !important; }
+
+/* search field + selects = iOS filled fields */
+div[data-testid="stDialog"] [data-baseweb="input"], div[data-testid="stDialog"] [data-baseweb="select"] > div{
+  background:var(--ios-fill) !important; border:0 !important; border-radius:10px !important; box-shadow:none !important; min-height:38px;
+}
+div[data-testid="stDialog"] [data-baseweb="input"]:focus-within, div[data-testid="stDialog"] [data-baseweb="select"] > div:focus-within{ box-shadow:0 0 0 3px rgba(0,122,255,.28) !important; }
+div[data-testid="stDialog"] input{ font-size:16px !important; }
+
+/* inset grouped list */
+.st-key-vlist_ex, .st-key-vlist_my{ background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 0 0 .5px rgba(0,0,0,.05); gap:0 !important; margin-top:6px; }
+.st-key-vlist_ex > div, .st-key-vlist_my > div{ gap:0 !important; }
+div[class*="st-key-row_"]{ padding:9px 14px 9px 12px; position:relative; transition:background .15s ease; }
+div[class*="st-key-row_"]:hover{ background:#f7f7fa; }
+div[class*="st-key-row_"]:not(:last-child)::after{ content:""; position:absolute; left:66px; right:0; bottom:0; height:.5px; background:var(--ios-sep); }
+.vn{ font-size:16.5px; font-weight:600; letter-spacing:-.3px; color:#1c1c1e; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.vm{ font-size:13px; color:var(--ios-sub); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* round preview + heart buttons, capsule Select */
+div[data-testid="stDialog"] div[class*="st-key-"][class*="_pv_"] button{
+  width:34px !important; height:34px !important; min-height:34px !important; padding:0 !important; border-radius:50% !important;
+  background:rgba(0,122,255,.12) !important; color:var(--ios-blue) !important; border:0 !important; box-shadow:none !important;
+}
+div[data-testid="stDialog"] div[class*="st-key-"][class*="_pv_"] button:active{ transform:scale(.9); }
+div[data-testid="stDialog"] div[class*="st-key-"][class*="_fv_"] button{
+  width:34px !important; height:34px !important; min-height:34px !important; padding:0 !important; border-radius:50% !important;
+  background:transparent !important; color:#ff2d55 !important; border:0 !important; box-shadow:none !important;
+}
+div[data-testid="stDialog"] div[class*="st-key-"][class*="_pk_"] button{
+  height:32px !important; min-height:32px !important; padding:0 14px !important; border-radius:999px !important; font-size:14px !important; font-weight:700 !important;
+  background:rgba(0,122,255,.12) !important; color:var(--ios-blue) !important; border:0 !important; box-shadow:none !important;
+}
+div[data-testid="stDialog"] div[class*="st-key-"][class*="_pk_"] button p{ font-weight:700 !important; color:inherit !important; }
+div[data-testid="stDialog"] div[class*="st-key-"][class*="_pk_"] button[kind="primary"]{ background:var(--ios-blue) !important; color:#fff !important; }
+div[data-testid="stDialog"] button[kind="primary"]{ background:var(--ios-blue) !important; }
+
+/* iOS sliders */
+.st-key-ios_sliders{ background:#fff; border-radius:16px; padding:6px 18px 10px; box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 2px 10px rgba(0,0,0,.04); gap:.4rem; }
+[data-testid="stSlider"]{ padding:6px 4px 2px; }
+[data-testid="stSlider"] label p{ font-size:15px !important; font-weight:600 !important; letter-spacing:-.2px; color:#1c1c1e !important; }
+[data-testid="stSlider"] [data-baseweb="slider"] div[style*="linear-gradient"]{ height:6px !important; border-radius:99px !important; }
+[data-testid="stSlider"] [data-baseweb="slider"] div[style*="linear-gradient"],
+[data-testid="stSlider"] [data-baseweb="slider"] div[style*="rgba"]{ background-color:transparent; }
+[data-testid="stSlider"] div[role="slider"]{
+  width:30px !important; height:30px !important; background:#fff !important; border:0 !important; border-radius:50% !important;
+  box-shadow:0 3px 10px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.06) !important; transition:transform .15s ease, box-shadow .15s ease;
+}
+[data-testid="stSlider"] div[role="slider"]:hover{ transform:scale(1.06); }
+[data-testid="stSlider"] div[role="slider"]:active, [data-testid="stSlider"] div[role="slider"]:focus{ transform:scale(1.14); box-shadow:0 5px 16px rgba(0,0,0,.34),0 0 0 4px rgba(0,122,255,.18) !important; outline:none !important; }
+[data-testid="stSliderThumbValue"]{ background:#1c1c1e !important; color:#fff !important; font-size:12.5px !important; font-weight:700 !important; padding:3px 9px !important; border-radius:9px !important; }
+[data-testid="stSliderTickBarMin"], [data-testid="stSliderTickBarMax"]{ font-size:12px !important; color:var(--ios-sub) !important; }
+
+/* generate + download buttons */
+.st-key-btn_gen_main button{ height:54px; border-radius:16px !important; background:var(--ios-blue) !important; box-shadow:0 8px 22px rgba(0,122,255,.35) !important; }
+.st-key-btn_gen_main button:active{ transform:scale(.98); }
+[data-testid="stDownloadButton"] button{ border-radius:14px !important; height:48px; border:0 !important; background:#fff !important; color:var(--ios-blue) !important; font-weight:700 !important; box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 2px 10px rgba(0,0,0,.05) !important; }
+[data-testid="stDownloadButton"] button p{ color:var(--ios-blue) !important; }
+iframe[title="st.iframe"], iframe{ border:0 !important; background:transparent !important; }
 </style>
 """
 

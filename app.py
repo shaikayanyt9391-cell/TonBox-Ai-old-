@@ -10,6 +10,7 @@ import tts_engine
 import theme
 import streamlit as st
 import streamlit.components.v1 as components
+import ios_ui
 
 # ==========================================
 # 1. CORE STREAMLIT CONFIGURATION (MUST BE FIRST)
@@ -210,8 +211,10 @@ def sanitize_speech_text(text: str) -> str:
 
 def _avatar(name):
     h = sum(ord(c) for c in name) % 360
-    return (f"<div style='width:32px;height:32px;border-radius:50%;flex-shrink:0;"
-            f"background:linear-gradient(135deg,hsl({h},70%,78%),hsl({(h + 70) % 360},70%,58%));'></div>")
+    ch = (re.sub(r"[^A-Za-z\u0900-\u0DFF]", "", name) or "V")[0].upper()
+    return (f"<div style='width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;"
+            f"color:#fff;font-weight:600;font-size:17px;letter-spacing:-.3px;"
+            f"background:linear-gradient(180deg,hsl({h},62%,66%),hsl({(h + 25) % 360},58%,48%));'>{ch}</div>")
 
 if "fav_voices" not in st.session_state:
     st.session_state["fav_voices"] = []
@@ -253,22 +256,24 @@ def _voice_row(v, scope):
     sel = st.session_state["selected_voice_obj"]
     is_sel = sel.get("id") == v["id"]
     is_fav = v["id"] in st.session_state["fav_voices"]
-    c = st.columns([0.9, 3.6, 0.9, 0.9, 1.7], vertical_alignment="center")
-    c[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
-    meta = f"{v.get('lang', '')} · {v.get('gender', '')} · {v.get('desc', '')}"
-    c[1].markdown(f"**{v['name']}**<br/><small style='color:#64748b;'>{meta}</small>", unsafe_allow_html=True)
-    if c[2].button("\u200b", key=f"{scope}_pv_{v['id']}", icon=":material/play_arrow:", help="Preview voice"):
-        with st.spinner("Loading preview..."):
-            _set_preview(v)
-    if c[3].button("\u200b", key=f"{scope}_fv_{v['id']}",
-                   icon=":material/favorite:" if is_fav else ":material/favorite_border:",
-                   help="Remove from My Voices" if is_fav else "Add to My Voices"):
-        _toggle_fav(v["id"])
-        st.rerun(scope="fragment")
-    if c[4].button("Selected" if is_sel else "Select", key=f"{scope}_pk_{v['id']}",
-                   type="primary" if is_sel else "secondary"):
-        _pick_voice(v)
-        st.rerun()
+    rid = re.sub(r"[^A-Za-z0-9]", "_", v["id"])
+    with st.container(key=f"row_{scope}_{rid}"):
+        c = st.columns([0.9, 3.6, 0.8, 0.8, 1.6], vertical_alignment="center")
+        c[0].markdown(_avatar(v["name"]), unsafe_allow_html=True)
+        meta = f"{v.get('lang', '')} \u00b7 {v.get('gender', '')}"
+        c[1].markdown(f"<div class='vn'>{v['name']}</div><div class='vm'>{meta}</div>", unsafe_allow_html=True)
+        if c[2].button("\u200b", key=f"{scope}_pv_{v['id']}", icon=":material/play_arrow:", help="Preview voice"):
+            with st.spinner("Loading preview..."):
+                _set_preview(v)
+        if c[3].button("\u200b", key=f"{scope}_fv_{v['id']}",
+                       icon=":material/favorite:" if is_fav else ":material/favorite_border:",
+                       help="Remove from My Voices" if is_fav else "Add to My Voices"):
+            _toggle_fav(v["id"])
+            st.rerun(scope="fragment")
+        if c[4].button("Selected" if is_sel else "Select", key=f"{scope}_pk_{v['id']}",
+                       type="primary" if is_sel else "secondary"):
+            _pick_voice(v)
+            st.rerun()
 
 @st.dialog("Select a voice", width="large")
 def voice_dialog():
@@ -305,8 +310,9 @@ def voice_dialog():
             st.session_state["vd_limit"] = limit
 
         st.caption(f"{len(shown)} voices" + (" · all languages" if lang == "All languages" else ""))
-        for v in shown[:limit]:
-            _voice_row(v, "ex")
+        with st.container(key="vlist_ex"):
+            for v in shown[:limit]:
+                _voice_row(v, "ex")
             
         if len(shown) > limit:
             if st.button("Show more voices", key="vd_more"):
@@ -317,14 +323,15 @@ def voice_dialog():
         favs = [v for v in ALL_VOICES if v["id"] in st.session_state["fav_voices"]]
         if not favs:
             st.info("Tap the heart on any voice in Explore to keep it here.")
-        for v in favs:
-            _voice_row(v, "my")
+        with st.container(key="vlist_my"):
+            for v in favs:
+                _voice_row(v, "my")
 
     with audio_slot:
         pp = st.session_state.get("active_preview_path")
         if pp and os.path.exists(pp):
             with open(pp, "rb") as pf:
-                st.audio(pf.read(), format="audio/mp3", autoplay=True)
+                ios_ui.player(pf.read(), compact=True, autoplay=True)
             # Clear state after playing to prevent loop on rerun
             st.session_state["active_preview_path"] = None
         elif st.session_state.get("preview_error"):
@@ -451,11 +458,11 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 ["Smart mix (recommended)", "Always use this voice"], key="tts_mixed",
                 help="Smart mix reads each sentence in the right language, so any voice can speak English and its own language. For Hinglish (Hindi in English letters) pick a Hindi voice.",
             )
-            c_speed, c_pitch = st.columns(2)
-            with c_speed:
-                speed_val = st.slider("Speech Rate / Pace", -50, 50, 0, 5, format="%d%%")
-            with c_pitch:
-                pitch_val = st.slider("Vocal Pitch Adjust", -30, 30, 0, 5, format="%dHz")
+            with st.container(key="ios_sliders"):
+                speed_val = st.slider("Speed", -50, 50, 0, 5, format="%d%%",
+                                      help="Slower on the left, faster on the right. 0% is the natural pace.")
+                pitch_val = st.slider("Pitch", -30, 30, 0, 5, format="%dHz",
+                                      help="Lower on the left, higher on the right. 0 is the natural pitch.")
 
         if st.button("✨ GENERATE VOCAL AUDIO (FREE)", key="btn_gen_main", use_container_width=True):
             is_limited, wait_seconds = check_rate_limit(window_seconds=60, max_requests=6)
@@ -482,7 +489,8 @@ elif st.session_state["nav_selection"] == "Text to Speech":
         if st.session_state.get("latest_tts_file") and os.path.exists(st.session_state["latest_tts_file"]):
             with open(st.session_state["latest_tts_file"], "rb") as f:
                 audio_bytes = f.read()
-            st.audio(audio_bytes, format="audio/mp3")
+            ios_ui.player(audio_bytes, title="Your voiceover",
+                          subtitle=st.session_state.get("latest_tts_voice", ""))
             st.download_button(
                 label="⬇ Download Voiceover (MP3)",
                 data=audio_bytes,
@@ -503,7 +511,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                     st.write(f"*{item['text']}*")
                     if os.path.exists(item['file']):
                         with open(item['file'], "rb") as f:
-                            st.audio(f.read(), format="audio/mp3")
+                            ios_ui.player(f.read(), title=item['voice'], subtitle=item['date'])
 
     render_compliance_footer()
 
@@ -527,7 +535,7 @@ elif st.session_state["nav_selection"] == "History":
                     if os.path.exists(item['file']):
                         with open(item['file'], "rb") as f:
                             audio_data = f.read()
-                        st.audio(audio_data, format="audio/mp3")
+                        ios_ui.player(audio_data, title=item['voice'], subtitle=item['date'])
                         st.download_button(
                             label="⬇ Download MP3",
                             data=audio_data,
