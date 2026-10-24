@@ -75,10 +75,10 @@ for _v in ALL_VOICES:
         _v["desc"] = _OLD_DESC[_v["id"]]
 
 # ---- Step 1: measure the real voice library (shown on the page + printed in Render logs) ----
-_REAL_IDS = {v.get("id") for g in VOICE_CATALOG.values() for v in g if not str(v.get("id", "")).startswith("ext:")}
-_REAL_IDS |= {v["id"] for v in ALL_VOICES if not str(v.get("id", "")).startswith("ext:")}
+_REAL_IDS = {v.get("id") for g in VOICE_CATALOG.values() for v in g}
+_REAL_IDS |= {v["id"] for v in ALL_VOICES}
 VOICE_COUNT = len(_REAL_IDS)
-LANG_COUNT = len({i.split("-")[0] for i in _REAL_IDS if "-" in str(i)})
+LANG_COUNT = len({str(i).split("-")[0] for i in _REAL_IDS if "-" in str(i) and not str(i).startswith("ext:")} | {str(v.get("locale", "")).split("-")[0] for v in ALL_VOICES if str(v.get("id", "")).startswith("ext:")})
 print(f"[voices] {VOICE_COUNT} unique voices, {LANG_COUNT} languages", flush=True)
 
 LOGO_URL = "https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.png"
