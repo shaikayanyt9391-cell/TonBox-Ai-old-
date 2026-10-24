@@ -136,6 +136,12 @@ SAMPLES = {
 
 
 def sample_text(voice_id: str) -> str:
+    if voice_id.startswith("ext:"):
+        try:
+            import engines
+            return SAMPLES.get(engines.locale_of(voice_id)[:2], SAMPLES["en"])
+        except Exception:
+            return SAMPLES["en"]
     return SAMPLES.get(voice_id[:2], SAMPLES["en"])
 
 
@@ -171,6 +177,13 @@ def build_voices():
             "lang": lang, "locale": locale, "country": COUNTRY.get(country, country),
             "desc": desc, "tag": "Real voice", "rate": "+0%", "pitch": "+0Hz", "real": True,
         })
+
+    # optional extra engines from engines.json (empty when not configured)
+    try:
+        import engines
+        out.extend(engines.catalog())
+    except Exception:
+        pass
 
     # English first (most recommended), then Indian languages, then everything else
     top_english = [

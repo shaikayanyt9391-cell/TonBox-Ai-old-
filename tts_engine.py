@@ -13,6 +13,11 @@ import subprocess
 import tempfile
 
 import edge_tts
+
+try:
+    import engines  # optional extra engines (engines.json); no config = no effect
+except Exception:  # never let an optional module break the site
+    engines = None
 try:
     import azure_tts
 except Exception:  # file missing or broken -> free voices only
@@ -155,6 +160,23 @@ async def _synth_one(text, voice, rate_s, pitch_s, vol_s, path, sem, fallback=No
         raise RuntimeError(f"TTS failed: {last}")
 
 
+async def _synth_ext(sent, voice, gender, rs, ps, vs, path, sem, mixed):
+    """External engine for one sentence; Edge fallback on mismatch script or any failure."""
+    g = 0 if str(gender).lower().startswith("f") else 1
+    loc = engines.locale_of(voice)
+    edge_voice = _DEFAULTS.get(loc, _DEFAULTS["hi-IN"])[g]
+    edge_voice = pick_voice(sent, edge_voice, gender, mixed)  # keeps English/Hinglish/other scripts correct
+    if not (engines.accepts(voice, _dominant_script(sent)) and engines.available(voice)):
+        return await _synth_one(sent, edge_voice, rs, ps, vs, path, sem)
+    try:
+        async with sem:
+            await asyncio.to_thread(engines.synth, sent, voice, path, parse_int(rs))
+        return
+    except Exception as ex:
+        print(f"[tts] external voice {voice} failed, using Edge {edge_voice}: {ex}", flush=True)
+    return await _synth_one(sent, edge_voice, rs, ps, vs, path, sem)
+
+
 # ---- mixed-language routing (native script + English + Hinglish) ----
 _SCRIPTS = [
     ("hi-IN", 0x0900, 0x097F), ("bn-IN", 0x0980, 0x09FF), ("gu-IN", 0x0A80, 0x0AFF),
@@ -198,7 +220,7 @@ def _dominant_script(text):
 
 def pick_voice(sentence, voice_id, gender, mode="smart"):
     """Choose the best voice for one sentence so every voice can read English too."""
-    if mode != "smart":
+    if mode != "smart" or str(voice_id).startswith("ext:"):
         return voice_id
     sel_lang = voice_id[:2]
     g = 0 if str(gender).lower().startswith("f") else 1
@@ -246,7 +268,9 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
             paths.append(p)
             gender = (voice_meta or {}).get("gender", "")
             v_for = voice if (voice_meta or {}).get("provider") == "azure" else pick_voice(sent, voice, gender, mixed)
-            if azure_tts and voice_meta and voice_meta.get("provider") == "azure" and azure_tts.enabled():
+            if engines and engines.is_ext(voice):
+                tasks.append(_synth_ext(sent, voice, gender, rs, ps, vs, p, sem, mixed))
+            elif azure_tts and voice_meta and voice_meta.get("provider") == "azure" and azure_tts.enabled():
                 tasks.append(_synth_azure(sent, voice_meta, parse_int(rs), parse_int(ps),
                                           parse_int(vs), emotion, p, sem))
             else:

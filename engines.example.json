@@ -1,0 +1,19 @@
+{
+  "engines": [
+    {
+      "id": "indic",
+      "label": "AI4Bharat",
+      "enabled": true,
+      "kind": "gradio",
+      "space": "OWNER/SPACE-NAME",
+      "api_name": "/predict",
+      "args": ["{text}", "{lang}", "{gender}"],
+      "voices": [
+        {"key": "hi_f", "name": "Anjali (AI)", "gender": "Female", "lang": "Hindi",
+         "locale": "hi-IN", "params": {"lang": "hindi", "gender": "female"}},
+        {"key": "te_m", "name": "Arjun (AI)", "gender": "Male", "lang": "Telugu",
+         "locale": "te-IN", "params": {"lang": "telugu", "gender": "male"}}
+      ]
+    }
+  ]
+}
