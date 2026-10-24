@@ -112,14 +112,14 @@ components.html(
                 el.setAttribute('content', content);
             }}
 
-            setMeta('name', 'description', 'Free unlimited Hindi, Telugu & English AI Text to Speech. Generate realistic neural voices for YouTube Shorts, Reels, and audiobooks without sign-up or limits.');
-            setMeta('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+            setMeta('name', 'description', 'Free Hindi, Telugu & English AI text to speech. Create natural neural voiceovers for YouTube Shorts, Reels and audiobooks without sign-up.');
+            setMeta('name', 'robots', (location.hostname.indexOf('app.') === 0) ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
 
             var logoPngUrl = "{LOGO_URL}";
             setMeta('property', 'og:title', cleanTitle);
-            setMeta('property', 'og:description', 'Convert scripts into natural voices in Hindi, Telugu, and English with zero character limits.');
+            setMeta('property', 'og:description', 'Convert scripts into natural voices in Hindi, Telugu, and English. Free, no sign-up.');
             setMeta('property', 'og:url', 'https://tonboxai.online/');
             setMeta('property', 'og:type', 'website');
             setMeta('property', 'og:image', logoPngUrl);
