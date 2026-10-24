@@ -258,13 +258,13 @@ def _voice_row(v, scope):
     meta = f"{v.get('lang', '')} · {v.get('gender', '')} · {v.get('desc', '')}"
     c[1].markdown(f"**{v['name']}**<br/><small style='color:#64748b;'>{meta}</small>", unsafe_allow_html=True)
     if c[2].button("\u200b", key=f"{scope}_pv_{v['id']}", icon=":material/play_arrow:", help="Preview voice"):
-        _set_preview(v)
-        st.rerun()
+        with st.spinner("Loading preview..."):
+            _set_preview(v)
     if c[3].button("\u200b", key=f"{scope}_fv_{v['id']}",
                    icon=":material/favorite:" if is_fav else ":material/favorite_border:",
                    help="Remove from My Voices" if is_fav else "Add to My Voices"):
         _toggle_fav(v["id"])
-        st.rerun()
+        st.rerun(scope="fragment")
     if c[4].button("Selected" if is_sel else "Select", key=f"{scope}_pk_{v['id']}",
                    type="primary" if is_sel else "secondary"):
         _pick_voice(v)
@@ -311,7 +311,7 @@ def voice_dialog():
         if len(shown) > limit:
             if st.button("Show more voices", key="vd_more"):
                 st.session_state["vd_limit"] = limit + 20
-                st.rerun()
+                st.rerun(scope="fragment")
 
     with tab_my:
         favs = [v for v in ALL_VOICES if v["id"] in st.session_state["fav_voices"]]
@@ -429,6 +429,8 @@ elif st.session_state["nav_selection"] == "Text to Speech":
         active_voice = st.session_state["selected_voice_obj"]
         chip = f"{active_voice['name']}  ·  {active_voice.get('lang', '')}"
         if st.button(chip, key="voice_chip", icon=":material/graphic_eq:", use_container_width=True):
+            st.session_state["active_preview_path"] = None
+            st.session_state["preview_error"] = None
             voice_dialog()
         st.caption(f"{active_voice.get('gender', '')} · {active_voice.get('desc', '')}  —  tap to change voice")
 
