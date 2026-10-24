@@ -166,6 +166,2838 @@
        "Pitch": "Low Pitch / 低音调"
       }
      }
+    },
+    {
+     "key": "hi_f1",
+     "name": "Anjali AI (Teenager, High pitch)",
+     "gender": "Female",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Teenager / 少年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "hi_f2",
+     "name": "Diya AI (Young Adult, High pitch)",
+     "gender": "Female",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "hi_f3",
+     "name": "Meera AI (Young Adult, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "hi_f4",
+     "name": "Kavya AI (Young Adult, Low pitch)",
+     "gender": "Female",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "hi_f5",
+     "name": "Neha AI (Middle-aged, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "hi_f6",
+     "name": "Priya AI (Middle-aged, Low pitch)",
+     "gender": "Female",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "hi_f7",
+     "name": "Lakshmi AI (Elderly, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "hi_f8",
+     "name": "Sita AI (Elderly, Low pitch)",
+     "gender": "Female",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "hi_m1",
+     "name": "Arjun AI (Teenager, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Teenager / 少年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "hi_m2",
+     "name": "Rohan AI (Young Adult, High pitch)",
+     "gender": "Male",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "hi_m3",
+     "name": "Vikram AI (Young Adult, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "hi_m4",
+     "name": "Kabir AI (Young Adult, Low pitch)",
+     "gender": "Male",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "hi_m5",
+     "name": "Aman AI (Middle-aged, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "hi_m6",
+     "name": "Raj AI (Middle-aged, Low pitch)",
+     "gender": "Male",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "hi_m7",
+     "name": "Suresh AI (Elderly, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "hi_m8",
+     "name": "Gopal AI (Elderly, Low pitch)",
+     "gender": "Male",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "te_f1",
+     "name": "Anjali AI (Teenager, High pitch)",
+     "gender": "Female",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Teenager / 少年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "te_f2",
+     "name": "Diya AI (Young Adult, High pitch)",
+     "gender": "Female",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "te_f3",
+     "name": "Meera AI (Young Adult, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "te_f4",
+     "name": "Kavya AI (Young Adult, Low pitch)",
+     "gender": "Female",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "te_f5",
+     "name": "Neha AI (Middle-aged, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "te_f6",
+     "name": "Priya AI (Middle-aged, Low pitch)",
+     "gender": "Female",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "te_f7",
+     "name": "Lakshmi AI (Elderly, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "te_f8",
+     "name": "Sita AI (Elderly, Low pitch)",
+     "gender": "Female",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "te_m1",
+     "name": "Arjun AI (Teenager, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Teenager / 少年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "te_m2",
+     "name": "Rohan AI (Young Adult, High pitch)",
+     "gender": "Male",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "te_m3",
+     "name": "Vikram AI (Young Adult, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "te_m4",
+     "name": "Kabir AI (Young Adult, Low pitch)",
+     "gender": "Male",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "te_m5",
+     "name": "Aman AI (Middle-aged, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "te_m6",
+     "name": "Raj AI (Middle-aged, Low pitch)",
+     "gender": "Male",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "te_m7",
+     "name": "Suresh AI (Elderly, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "te_m8",
+     "name": "Gopal AI (Elderly, Low pitch)",
+     "gender": "Male",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ta_f1",
+     "name": "Anjali AI (Teenager, High pitch)",
+     "gender": "Female",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Teenager / 少年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "ta_f2",
+     "name": "Diya AI (Young Adult, High pitch)",
+     "gender": "Female",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "ta_f3",
+     "name": "Meera AI (Young Adult, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ta_f4",
+     "name": "Kavya AI (Young Adult, Low pitch)",
+     "gender": "Female",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ta_f5",
+     "name": "Neha AI (Middle-aged, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ta_f6",
+     "name": "Priya AI (Middle-aged, Low pitch)",
+     "gender": "Female",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ta_f7",
+     "name": "Lakshmi AI (Elderly, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ta_f8",
+     "name": "Sita AI (Elderly, Low pitch)",
+     "gender": "Female",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ta_m1",
+     "name": "Arjun AI (Teenager, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Teenager / 少年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ta_m2",
+     "name": "Rohan AI (Young Adult, High pitch)",
+     "gender": "Male",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "ta_m3",
+     "name": "Vikram AI (Young Adult, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ta_m4",
+     "name": "Kabir AI (Young Adult, Low pitch)",
+     "gender": "Male",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ta_m5",
+     "name": "Aman AI (Middle-aged, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ta_m6",
+     "name": "Raj AI (Middle-aged, Low pitch)",
+     "gender": "Male",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ta_m7",
+     "name": "Suresh AI (Elderly, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ta_m8",
+     "name": "Gopal AI (Elderly, Low pitch)",
+     "gender": "Male",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "kn_f1",
+     "name": "Anjali AI (Teenager, High pitch)",
+     "gender": "Female",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Teenager / 少年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "kn_f2",
+     "name": "Diya AI (Young Adult, High pitch)",
+     "gender": "Female",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "kn_f3",
+     "name": "Meera AI (Young Adult, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "kn_f4",
+     "name": "Kavya AI (Young Adult, Low pitch)",
+     "gender": "Female",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "kn_f5",
+     "name": "Neha AI (Middle-aged, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "kn_f6",
+     "name": "Priya AI (Middle-aged, Low pitch)",
+     "gender": "Female",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "kn_f7",
+     "name": "Lakshmi AI (Elderly, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "kn_f8",
+     "name": "Sita AI (Elderly, Low pitch)",
+     "gender": "Female",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "kn_m1",
+     "name": "Arjun AI (Teenager, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Teenager / 少年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "kn_m2",
+     "name": "Rohan AI (Young Adult, High pitch)",
+     "gender": "Male",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "kn_m3",
+     "name": "Vikram AI (Young Adult, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "kn_m4",
+     "name": "Kabir AI (Young Adult, Low pitch)",
+     "gender": "Male",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "kn_m5",
+     "name": "Aman AI (Middle-aged, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "kn_m6",
+     "name": "Raj AI (Middle-aged, Low pitch)",
+     "gender": "Male",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "kn_m7",
+     "name": "Suresh AI (Elderly, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "kn_m8",
+     "name": "Gopal AI (Elderly, Low pitch)",
+     "gender": "Male",
+     "lang": "Kannada",
+     "locale": "kn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Kannada",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ml_f1",
+     "name": "Anjali AI (Teenager, High pitch)",
+     "gender": "Female",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Teenager / 少年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "ml_f2",
+     "name": "Diya AI (Young Adult, High pitch)",
+     "gender": "Female",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "ml_f3",
+     "name": "Meera AI (Young Adult, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ml_f4",
+     "name": "Kavya AI (Young Adult, Low pitch)",
+     "gender": "Female",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ml_f5",
+     "name": "Neha AI (Middle-aged, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ml_f6",
+     "name": "Priya AI (Middle-aged, Low pitch)",
+     "gender": "Female",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ml_f7",
+     "name": "Lakshmi AI (Elderly, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ml_f8",
+     "name": "Sita AI (Elderly, Low pitch)",
+     "gender": "Female",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ml_m1",
+     "name": "Arjun AI (Teenager, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Teenager / 少年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ml_m2",
+     "name": "Rohan AI (Young Adult, High pitch)",
+     "gender": "Male",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "ml_m3",
+     "name": "Vikram AI (Young Adult, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ml_m4",
+     "name": "Kabir AI (Young Adult, Low pitch)",
+     "gender": "Male",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ml_m5",
+     "name": "Aman AI (Middle-aged, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ml_m6",
+     "name": "Raj AI (Middle-aged, Low pitch)",
+     "gender": "Male",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ml_m7",
+     "name": "Suresh AI (Elderly, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ml_m8",
+     "name": "Gopal AI (Elderly, Low pitch)",
+     "gender": "Male",
+     "lang": "Malayalam",
+     "locale": "ml-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Malayalam",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "bn_f1",
+     "name": "Anjali AI (Teenager, High pitch)",
+     "gender": "Female",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Teenager / 少年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "bn_f2",
+     "name": "Diya AI (Young Adult, High pitch)",
+     "gender": "Female",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "bn_f3",
+     "name": "Meera AI (Young Adult, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "bn_f4",
+     "name": "Kavya AI (Young Adult, Low pitch)",
+     "gender": "Female",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "bn_f5",
+     "name": "Neha AI (Middle-aged, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "bn_f6",
+     "name": "Priya AI (Middle-aged, Low pitch)",
+     "gender": "Female",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "bn_f7",
+     "name": "Lakshmi AI (Elderly, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "bn_f8",
+     "name": "Sita AI (Elderly, Low pitch)",
+     "gender": "Female",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "bn_m1",
+     "name": "Arjun AI (Teenager, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Teenager / 少年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "bn_m2",
+     "name": "Rohan AI (Young Adult, High pitch)",
+     "gender": "Male",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "bn_m3",
+     "name": "Vikram AI (Young Adult, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "bn_m4",
+     "name": "Kabir AI (Young Adult, Low pitch)",
+     "gender": "Male",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "bn_m5",
+     "name": "Aman AI (Middle-aged, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "bn_m6",
+     "name": "Raj AI (Middle-aged, Low pitch)",
+     "gender": "Male",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "bn_m7",
+     "name": "Suresh AI (Elderly, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "bn_m8",
+     "name": "Gopal AI (Elderly, Low pitch)",
+     "gender": "Male",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "mr_f1",
+     "name": "Anjali AI (Teenager, High pitch)",
+     "gender": "Female",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Teenager / 少年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "mr_f2",
+     "name": "Diya AI (Young Adult, High pitch)",
+     "gender": "Female",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "mr_f3",
+     "name": "Meera AI (Young Adult, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "mr_f4",
+     "name": "Kavya AI (Young Adult, Low pitch)",
+     "gender": "Female",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "mr_f5",
+     "name": "Neha AI (Middle-aged, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "mr_f6",
+     "name": "Priya AI (Middle-aged, Low pitch)",
+     "gender": "Female",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "mr_f7",
+     "name": "Lakshmi AI (Elderly, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "mr_f8",
+     "name": "Sita AI (Elderly, Low pitch)",
+     "gender": "Female",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "mr_m1",
+     "name": "Arjun AI (Teenager, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Teenager / 少年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "mr_m2",
+     "name": "Rohan AI (Young Adult, High pitch)",
+     "gender": "Male",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "mr_m3",
+     "name": "Vikram AI (Young Adult, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "mr_m4",
+     "name": "Kabir AI (Young Adult, Low pitch)",
+     "gender": "Male",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "mr_m5",
+     "name": "Aman AI (Middle-aged, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "mr_m6",
+     "name": "Raj AI (Middle-aged, Low pitch)",
+     "gender": "Male",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "mr_m7",
+     "name": "Suresh AI (Elderly, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "mr_m8",
+     "name": "Gopal AI (Elderly, Low pitch)",
+     "gender": "Male",
+     "lang": "Marathi",
+     "locale": "mr-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Marathi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "gu_f1",
+     "name": "Anjali AI (Teenager, High pitch)",
+     "gender": "Female",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Teenager / 少年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "gu_f2",
+     "name": "Diya AI (Young Adult, High pitch)",
+     "gender": "Female",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "gu_f3",
+     "name": "Meera AI (Young Adult, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "gu_f4",
+     "name": "Kavya AI (Young Adult, Low pitch)",
+     "gender": "Female",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "gu_f5",
+     "name": "Neha AI (Middle-aged, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "gu_f6",
+     "name": "Priya AI (Middle-aged, Low pitch)",
+     "gender": "Female",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "gu_f7",
+     "name": "Lakshmi AI (Elderly, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "gu_f8",
+     "name": "Sita AI (Elderly, Low pitch)",
+     "gender": "Female",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "gu_m1",
+     "name": "Arjun AI (Teenager, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Teenager / 少年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "gu_m2",
+     "name": "Rohan AI (Young Adult, High pitch)",
+     "gender": "Male",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "gu_m3",
+     "name": "Vikram AI (Young Adult, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "gu_m4",
+     "name": "Kabir AI (Young Adult, Low pitch)",
+     "gender": "Male",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "gu_m5",
+     "name": "Aman AI (Middle-aged, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "gu_m6",
+     "name": "Raj AI (Middle-aged, Low pitch)",
+     "gender": "Male",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "gu_m7",
+     "name": "Suresh AI (Elderly, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "gu_m8",
+     "name": "Gopal AI (Elderly, Low pitch)",
+     "gender": "Male",
+     "lang": "Gujarati",
+     "locale": "gu-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Gujarati",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ur_f1",
+     "name": "Anjali AI (Teenager, High pitch)",
+     "gender": "Female",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Teenager / 少年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "ur_f2",
+     "name": "Diya AI (Young Adult, High pitch)",
+     "gender": "Female",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "ur_f3",
+     "name": "Meera AI (Young Adult, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ur_f4",
+     "name": "Kavya AI (Young Adult, Low pitch)",
+     "gender": "Female",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ur_f5",
+     "name": "Neha AI (Middle-aged, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ur_f6",
+     "name": "Priya AI (Middle-aged, Low pitch)",
+     "gender": "Female",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ur_f7",
+     "name": "Lakshmi AI (Elderly, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ur_f8",
+     "name": "Sita AI (Elderly, Low pitch)",
+     "gender": "Female",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ur_m1",
+     "name": "Arjun AI (Teenager, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Teenager / 少年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ur_m2",
+     "name": "Rohan AI (Young Adult, High pitch)",
+     "gender": "Male",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "ur_m3",
+     "name": "Vikram AI (Young Adult, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ur_m4",
+     "name": "Kabir AI (Young Adult, Low pitch)",
+     "gender": "Male",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ur_m5",
+     "name": "Aman AI (Middle-aged, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ur_m6",
+     "name": "Raj AI (Middle-aged, Low pitch)",
+     "gender": "Male",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ur_m7",
+     "name": "Suresh AI (Elderly, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ur_m8",
+     "name": "Gopal AI (Elderly, Low pitch)",
+     "gender": "Male",
+     "lang": "Urdu",
+     "locale": "ur-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "pa_f1",
+     "name": "Anjali AI (Teenager, High pitch)",
+     "gender": "Female",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Teenager / 少年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "pa_f2",
+     "name": "Diya AI (Young Adult, High pitch)",
+     "gender": "Female",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "pa_f3",
+     "name": "Meera AI (Young Adult, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "pa_f4",
+     "name": "Kavya AI (Young Adult, Low pitch)",
+     "gender": "Female",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "pa_f5",
+     "name": "Neha AI (Middle-aged, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "pa_f6",
+     "name": "Priya AI (Middle-aged, Low pitch)",
+     "gender": "Female",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "pa_f7",
+     "name": "Lakshmi AI (Elderly, Moderate pitch)",
+     "gender": "Female",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "pa_f8",
+     "name": "Sita AI (Elderly, Low pitch)",
+     "gender": "Female",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "pa_m1",
+     "name": "Arjun AI (Teenager, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Teenager / 少年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "pa_m2",
+     "name": "Rohan AI (Young Adult, High pitch)",
+     "gender": "Male",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调"
+      }
+     }
+    },
+    {
+     "key": "pa_m3",
+     "name": "Vikram AI (Young Adult, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "pa_m4",
+     "name": "Kabir AI (Young Adult, Low pitch)",
+     "gender": "Male",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "pa_m5",
+     "name": "Aman AI (Middle-aged, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "pa_m6",
+     "name": "Raj AI (Middle-aged, Low pitch)",
+     "gender": "Male",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "pa_m7",
+     "name": "Suresh AI (Elderly, Moderate pitch)",
+     "gender": "Male",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "pa_m8",
+     "name": "Gopal AI (Elderly, Low pitch)",
+     "gender": "Male",
+     "lang": "Punjabi",
+     "locale": "pa-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Punjabi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "en_f1",
+     "name": "Anjali AI (Teenager, High pitch)",
+     "gender": "Female",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Teenager / 少年",
+       "Pitch": "High Pitch / 高音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_f2",
+     "name": "Diya AI (Young Adult, High pitch)",
+     "gender": "Female",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_f3",
+     "name": "Meera AI (Young Adult, Moderate pitch)",
+     "gender": "Female",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_f4",
+     "name": "Kavya AI (Young Adult, Low pitch)",
+     "gender": "Female",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_f5",
+     "name": "Neha AI (Middle-aged, Moderate pitch)",
+     "gender": "Female",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_f6",
+     "name": "Priya AI (Middle-aged, Low pitch)",
+     "gender": "Female",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_f7",
+     "name": "Lakshmi AI (Elderly, Moderate pitch)",
+     "gender": "Female",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_f8",
+     "name": "Sita AI (Elderly, Low pitch)",
+     "gender": "Female",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_m1",
+     "name": "Arjun AI (Teenager, Moderate pitch)",
+     "gender": "Male",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Teenager / 少年",
+       "Pitch": "Moderate Pitch / 中音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_m2",
+     "name": "Rohan AI (Young Adult, High pitch)",
+     "gender": "Male",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "High Pitch / 高音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_m3",
+     "name": "Vikram AI (Young Adult, Moderate pitch)",
+     "gender": "Male",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_m4",
+     "name": "Kabir AI (Young Adult, Low pitch)",
+     "gender": "Male",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_m5",
+     "name": "Aman AI (Middle-aged, Moderate pitch)",
+     "gender": "Male",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Moderate Pitch / 中音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_m6",
+     "name": "Raj AI (Middle-aged, Low pitch)",
+     "gender": "Male",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Middle-aged / 中年",
+       "Pitch": "Low Pitch / 低音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_m7",
+     "name": "Suresh AI (Elderly, Moderate pitch)",
+     "gender": "Male",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Moderate Pitch / 中音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
+    },
+    {
+     "key": "en_m8",
+     "name": "Gopal AI (Elderly, Low pitch)",
+     "gender": "Male",
+     "lang": "English",
+     "locale": "en-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "English",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Elderly / 老年",
+       "Pitch": "Low Pitch / 低音调",
+       "English Accent": "Indian Accent / 印度口音"
+      }
+     }
     }
    ]
   }
