@@ -22,7 +22,7 @@ st.set_page_config(
 )
 
 # ---- Real URL routes: /text-to-speech, /history, /about (root = Home) ----
-_ROUTES = [("Home", ""), ("Text to Speech", "text-to-speech"), ("History", "history"), ("About", "about")]
+_ROUTES = [("Text to Speech", ""), ("Home", "home"), ("History", "history"), ("About", "about")]
 _PAGE_OBJS = {
     t: (st.Page(lambda: None, title=t, default=True) if u == "" else st.Page(lambda: None, title=t, url_path=u))
     for t, u in _ROUTES
@@ -191,7 +191,7 @@ def save_history(entry):
     except Exception:
         pass
 
-st.session_state["nav_selection"] = _TITLE_BY_PATH.get(_pg.url_path, "Home")
+st.session_state["nav_selection"] = _TITLE_BY_PATH.get(_pg.url_path, "Text to Speech")
 
 # Old links like /?page=tts still work -> forward to the clean URL
 _legacy = {"tts": "Text to Speech", "history": "History", "about": "About"}
@@ -364,7 +364,7 @@ def _nav_btn(key, icon_name, page, tip):
 
 with st.sidebar:
     st.markdown(f'<div class="side-logo">{theme.logo_html(40)}</div>', unsafe_allow_html=True)
-    _nav_btn("nav_home", ":material/home:", "Home", "Studio Home")
+    st.link_button("\u200b", "https://tonboxai.online/", icon=":material/home:", help="TonBox AI Home")
     _nav_btn("nav_tts", ":material/mic:", "Text to Speech", "Text to Speech Studio")
     _nav_btn("nav_hist", ":material/history:", "History", "Generation History")
     _nav_btn("nav_about", ":material/info:", "About", "About & Legal Policies")
