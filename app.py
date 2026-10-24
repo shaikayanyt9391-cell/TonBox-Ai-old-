@@ -74,6 +74,13 @@ for _v in ALL_VOICES:
     if _OLD_DESC.get(_v["id"]):
         _v["desc"] = _OLD_DESC[_v["id"]]
 
+# ---- Step 1: measure the real voice library (shown on the page + printed in Render logs) ----
+_REAL_IDS = {v.get("id") for g in VOICE_CATALOG.values() for v in g if not str(v.get("id", "")).startswith("ext:")}
+_REAL_IDS |= {v["id"] for v in ALL_VOICES if not str(v.get("id", "")).startswith("ext:")}
+VOICE_COUNT = len(_REAL_IDS)
+LANG_COUNT = len({i.split("-")[0] for i in _REAL_IDS if "-" in str(i)})
+print(f"[voices] {VOICE_COUNT} unique voices, {LANG_COUNT} languages", flush=True)
+
 LOGO_URL = "https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.png"
 
 # SEO, Meta and JSON-LD structured data injection
@@ -415,7 +422,7 @@ if st.session_state["nav_selection"] == "Home":
 # PAGE 2: TEXT TO SPEECH STUDIO
 # ==========================================
 elif st.session_state["nav_selection"] == "Text to Speech":
-    st.markdown(theme.section_title("mic", "Text to Speech", "Pick a voice, write your script, generate. Hindi, Telugu, Tamil, Urdu, English and Hinglish."), unsafe_allow_html=True)
+    st.markdown(theme.section_title("mic", "Text to Speech", f"{VOICE_COUNT}+ voices in {LANG_COUNT}+ languages. Hindi, Telugu, Tamil, Urdu, English and Hinglish."), unsafe_allow_html=True)
     tab_create, tab_hist = st.tabs(["Create", "History"])
 
     with tab_create:
