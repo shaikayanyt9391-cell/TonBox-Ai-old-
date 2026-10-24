@@ -21,6 +21,10 @@ import threading
 import time
 import urllib.request
 
+_BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bin")
+if os.path.isdir(_BIN):  # Render: static ffmpeg lives in ./bin
+    os.environ["PATH"] = _BIN + os.pathsep + os.environ.get("PATH", "")
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _lock = threading.Lock()
 _clients = {}
@@ -43,7 +47,17 @@ def _load():
         return []
     if isinstance(data, dict):
         data = data.get("engines", [])
-    return [e for e in data if e.get("enabled", True) and e.get("id") and e.get("voices")]
+    out = []
+    for e in data:
+        if not (e.get("enabled", True) and e.get("id") and e.get("voices")):
+            continue
+        if e.get("kind", "gradio") in ("gradio", "omnivoice"):
+            e["space"] = os.path.expandvars(e.get("space", ""))
+            if not e["space"] or "$" in e["space"]:
+                print(f"[engines] '{e['id']}' skipped: space not set (env var missing?)", flush=True)
+                continue
+        out.append(e)
+    return out
 
 
 ENGINES = _load()
@@ -122,13 +136,24 @@ def _fill(obj, params):
     return obj
 
 
-def _gradio(eng, params):
+def _gradio_client(eng, holder):
     from gradio_client import Client  # lazy: only needed when a gradio engine is used
     with _lock:
         cl = _clients.get(eng["id"])
         if cl is None:
-            cl = Client(eng["space"], verbose=False)
+            tok = os.environ.get(eng.get("token_env", "HF_TOKEN")) or None
+            try:
+                cl = Client(eng["space"], token=tok, verbose=False) if tok else Client(eng["space"], verbose=False)
+            except TypeError:
+                cl = Client(eng["space"], hf_token=tok, verbose=False) if tok else Client(eng["space"], verbose=False)
             _clients[eng["id"]] = cl
+    holder["c"] = cl
+
+
+def _gradio(eng, params):
+    h = {}
+    _gradio_client(eng, h)
+    cl = h["c"]
     res = cl.predict(*_fill(eng.get("args", ["{text}"]), params), api_name=eng.get("api_name", "/predict"))
 
     def pick(x):
@@ -147,6 +172,74 @@ def _gradio(eng, params):
     if not p:
         raise RuntimeError(f"gradio returned no audio file: {str(res)[:120]}")
     with open(p, "rb") as f:
+        return f.read()
+
+
+def _lang_value(p, wanted):
+    import re
+    if not wanted or wanted == "Auto":
+        return "Auto"
+    blob = str(p.get("python_type") or "") + str(p.get("type") or "")
+    items = re.findall(r"'([^']+)'", blob) or re.findall(r'"([^"]+)"', blob)
+    w = wanted.lower()
+    for test in (lambda i: i.lower() == w, lambda i: i.lower().startswith(w), lambda i: w in i.lower()):
+        for it in items:
+            if test(it):
+                return it
+    return wanted
+
+
+_CAT = {"gender": "Gender", "age": "Age", "pitch": "Pitch", "style": "Style", "accent": "English Accent"}
+
+
+def _omni_args(plist, v):
+    args = []
+    for p in plist:
+        n = (str(p.get("label") or "") + " " + str(p.get("parameter_name") or "")).lower()
+        d = p.get("parameter_default")
+        if "reference" in n or "ref_" in n or "prompt_audio" in n:
+            val = d if "audio" in n else ""
+        elif "instruct" in n:
+            val = ""
+        elif "language" in n or "lang" in n:
+            val = _lang_value(p, v.get("language", "Auto"))
+        elif "step" in n:
+            val = v.get("steps", 32)
+        elif "guidance" in n or "cfg" in n:
+            val = 2.0
+        elif "denois" in n or "preprocess" in n or "pre-process" in n or "postprocess" in n or "post-process" in n:
+            val = True
+        elif "speed" in n:
+            val = 1.0
+        elif "duration" in n:
+            val = None
+        elif any(k in n for k in _CAT):
+            cat = next(c for k, c in _CAT.items() if k in n)
+            val = v.get("choices", {}).get(cat, "Auto") or "Auto"
+        elif "text" in n:
+            val = v["text"]
+        else:
+            val = d
+        args.append(val)
+    return args
+
+
+def _omnivoice(eng, params):
+    cl_holder = {}
+    _gradio_client(eng, cl_holder)
+    cl = cl_holder["c"]
+    eps = cl.view_api(return_format="dict").get("named_endpoints", {})
+    api, spec = next(((k, x) for k, x in eps.items() if "design" in k.lower()), (None, None))
+    if not api:
+        raise RuntimeError("OmniVoice Space has no 'design' endpoint")
+    res = cl.predict(*_omni_args(spec.get("parameters", []), params), api_name=api)
+    audio = res[0] if isinstance(res, (list, tuple)) else res
+    status = res[1] if isinstance(res, (list, tuple)) and len(res) > 1 else ""
+    if isinstance(audio, dict):
+        audio = audio.get("path") or audio.get("value")
+    if str(status).strip().lower().startswith("error") or not audio:
+        raise RuntimeError(str(status)[:200] or "no audio")
+    with open(audio, "rb") as f:
         return f.read()
 
 
@@ -174,7 +267,8 @@ def synth(text, voice_id, out_mp3, rate_pct=0):
     params = dict(v.get("params", {}))
     params.update({"text": text, "voice": v["key"], "gender": v.get("gender", "")})
     try:
-        audio = _gradio(eng, params) if eng.get("kind", "gradio") == "gradio" else _http(eng, params)
+        kind = eng.get("kind", "gradio")
+        audio = _gradio(eng, params) if kind == "gradio" else _omnivoice(eng, params) if kind == "omnivoice" else _http(eng, params)
         if not audio or len(audio) < 800:
             raise RuntimeError("engine returned empty/very short audio")
         raw_path = out_mp3 + ".raw"

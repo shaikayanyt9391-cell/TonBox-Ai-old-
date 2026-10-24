@@ -1,0 +1,173 @@
+{
+ "engines": [
+  {
+   "id": "omni",
+   "label": "OmniVoice",
+   "enabled": true,
+   "kind": "omnivoice",
+   "space": "${OMNIVOICE_SPACE}",
+   "voices": [
+    {
+     "key": "hi_f",
+     "name": "Anjali AI",
+     "gender": "Female",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "hi_m",
+     "name": "Arjun AI",
+     "gender": "Male",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Hindi",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "te_f",
+     "name": "Telugu AI Female",
+     "gender": "Female",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "te_m",
+     "name": "Telugu AI Male",
+     "gender": "Male",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Telugu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ta_f",
+     "name": "Tamil AI Female",
+     "gender": "Female",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ta_m",
+     "name": "Tamil AI Male",
+     "gender": "Male",
+     "lang": "Tamil",
+     "locale": "ta-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Tamil",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "ur_f",
+     "name": "Urdu AI Female",
+     "gender": "Female",
+     "lang": "Urdu",
+     "locale": "ur-PK",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "ur_m",
+     "name": "Urdu AI Male",
+     "gender": "Male",
+     "lang": "Urdu",
+     "locale": "ur-PK",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Urdu",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    },
+    {
+     "key": "bn_f",
+     "name": "Bengali AI Female",
+     "gender": "Female",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Female / 女",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Moderate Pitch / 中音调"
+      }
+     }
+    },
+    {
+     "key": "bn_m",
+     "name": "Bengali AI Male",
+     "gender": "Male",
+     "lang": "Bengali",
+     "locale": "bn-IN",
+     "desc": "OmniVoice · AI voice",
+     "params": {
+      "language": "Bengali",
+      "choices": {
+       "Gender": "Male / 男",
+       "Age": "Young Adult / 青年",
+       "Pitch": "Low Pitch / 低音调"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
