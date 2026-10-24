@@ -3000,6 +3000,126 @@
      }
     }
    ]
+  },
+  {
+   "id": "piper",
+   "label": "Piper",
+   "enabled": true,
+   "kind": "piper",
+   "timeout": 90,
+   "voices": [
+    {
+     "key": "hi_IN-rohan-medium",
+     "name": "Rohan (Piper)",
+     "gender": "Male",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "Piper · free open-source voice"
+    },
+    {
+     "key": "hi_IN-pratham-medium",
+     "name": "Pratham (Piper)",
+     "gender": "Male",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "Piper · free open-source voice"
+    },
+    {
+     "key": "hi_IN-priyamvada-medium",
+     "name": "Priyamvada (Piper)",
+     "gender": "Female",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "desc": "Piper · free open-source voice"
+    },
+    {
+     "key": "te_IN-venkatesh-medium",
+     "name": "Venkatesh (Piper)",
+     "gender": "Male",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "Piper · free open-source voice"
+    },
+    {
+     "key": "te_IN-maya-medium",
+     "name": "Maya (Piper)",
+     "gender": "Female",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "desc": "Piper · free open-source voice"
+    },
+    {
+     "key": "ur_PK-fasih-medium",
+     "name": "Fasih (Piper)",
+     "gender": "Male",
+     "lang": "Urdu",
+     "locale": "ur-PK",
+     "desc": "Piper · free open-source voice"
+    },
+    {
+     "key": "en_US-lessac-medium",
+     "name": "Lessac (Piper)",
+     "gender": "Female",
+     "lang": "English",
+     "locale": "en-US",
+     "desc": "Piper · free open-source voice",
+     "roman": true
+    },
+    {
+     "key": "en_US-amy-medium",
+     "name": "Amy (Piper)",
+     "gender": "Female",
+     "lang": "English",
+     "locale": "en-US",
+     "desc": "Piper · free open-source voice",
+     "roman": true
+    },
+    {
+     "key": "en_US-ryan-medium",
+     "name": "Ryan (Piper)",
+     "gender": "Male",
+     "lang": "English",
+     "locale": "en-US",
+     "desc": "Piper · free open-source voice",
+     "roman": true
+    },
+    {
+     "key": "en_US-joe-medium",
+     "name": "Joe (Piper)",
+     "gender": "Male",
+     "lang": "English",
+     "locale": "en-US",
+     "desc": "Piper · free open-source voice",
+     "roman": true
+    },
+    {
+     "key": "en_US-hfc_female-medium",
+     "name": "HFC Female (Piper)",
+     "gender": "Female",
+     "lang": "English",
+     "locale": "en-US",
+     "desc": "Piper · free open-source voice",
+     "roman": true
+    },
+    {
+     "key": "en_US-hfc_male-medium",
+     "name": "HFC Male (Piper)",
+     "gender": "Male",
+     "lang": "English",
+     "locale": "en-US",
+     "desc": "Piper · free open-source voice",
+     "roman": true
+    },
+    {
+     "key": "en_GB-alan-medium",
+     "name": "Alan UK (Piper)",
+     "gender": "Male",
+     "lang": "English",
+     "locale": "en-GB",
+     "desc": "Piper · free open-source voice",
+     "roman": true
+    }
+   ]
   }
  ]
 }

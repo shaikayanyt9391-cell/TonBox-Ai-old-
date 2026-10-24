@@ -238,7 +238,7 @@ def _omni_args(plist, v):
     return args
 
 
-def _omnivoice(eng, params, mode="design"):
+def _omnivoice_one(eng, params, mode="design"):
     cl_holder = {}
     _gradio_client(eng, cl_holder)
     cl = cl_holder["c"]
@@ -274,6 +274,49 @@ def _http(eng, params):
     return raw
 
 
+
+# ---------- Piper: free open-source CPU voices, run inside this server (no GPU, no external service) ----------
+_PIPER_DIR = os.environ.get("PIPER_DIR", "/tmp/piper_voices")
+_PIPER_BASE = "https://huggingface.co/rhasspy/piper-voices/resolve/main"
+
+
+def _piper_files(voice):
+    """hi_IN-rohan-medium -> (url_prefix, onnx_path)"""
+    loc, name, quality = voice.split("-", 2)
+    lang = loc.split("_")[0]
+    prefix = f"{_PIPER_BASE}/{lang}/{loc}/{name}/{quality}/{voice}.onnx"
+    return prefix, os.path.join(_PIPER_DIR, voice + ".onnx")
+
+
+def _piper_get(voice):
+    url, path = _piper_files(voice)
+    if not (os.path.exists(path) and os.path.exists(path + ".json")):
+        os.makedirs(_PIPER_DIR, exist_ok=True)
+        for u, p in ((url, path), (url + ".json", path + ".json")):
+            tmp = p + ".part"
+            urllib.request.urlretrieve(u, tmp)
+            os.replace(tmp, p)
+    return path
+
+
+def _piper(eng, params):
+    import sys
+    voice = params["voice"]
+    with _lock:  # one download at a time
+        model = _piper_get(voice)
+    out = os.path.join(_PIPER_DIR, f"out_{os.getpid()}_{threading.get_ident()}_{int(time.time()*1000)}.wav")
+    try:
+        subprocess.run([sys.executable, "-m", "piper", "-m", model, "-f", out],
+                       input=params["text"].encode("utf-8"), check=True, timeout=eng.get("timeout", 90),
+                       capture_output=True)
+        with open(out, "rb") as f:
+            return f.read()
+    finally:
+        if os.path.exists(out):
+            os.remove(out)
+
+
+
 def synth(text, voice_id, out_mp3, rate_pct=0):
     """Blocking. Writes an mp3 to out_mp3. Raises on any failure (caller falls back to Edge)."""
     eng, v = _find(voice_id)
@@ -289,7 +332,7 @@ def synth(text, voice_id, out_mp3, rate_pct=0):
     params.update({"text": text, "voice": v["key"], "gender": v.get("gender", "")})
     try:
         kind = eng.get("kind", "gradio")
-        audio = _gradio(eng, params) if kind == "gradio" else _omnivoice(eng, params) if kind == "omnivoice" else _omnivoice(eng, params, "clone") if kind == "omnivoice_clone" else _http(eng, params)
+        audio = _gradio(eng, params) if kind == "gradio" else _omnivoice(eng, params) if kind == "omnivoice" else _omnivoice(eng, params, "clone") if kind == "omnivoice_clone" else _piper(eng, params) if kind == "piper" else _http(eng, params)
         if not audio or len(audio) < 800:
             raise RuntimeError("engine returned empty/very short audio")
         raw_path = out_mp3 + ".raw"
@@ -315,3 +358,18 @@ def synth(text, voice_id, out_mp3, rate_pct=0):
             st["until"] = time.time() + 300
             st["fails"] = 0
         raise
+
+
+def _omnivoice(eng, params, mode="design"):
+    """OMNIVOICE_SPACE can list several servers separated by commas (e.g. your Colab link first,
+    then k2-fsa/OmniVoice). The first one that works is used; if all fail, the caller falls back to Edge."""
+    spaces = [x.strip() for x in str(eng.get("space", "")).split(",") if x.strip()]
+    last = None
+    for sp in spaces:
+        e2 = dict(eng, space=sp, id=f"{eng['id']}@{sp}")
+        try:
+            return _omnivoice_one(e2, params, mode)
+        except Exception as ex:  # noqa: BLE001
+            last = ex
+            _clients.pop(e2["id"], None)  # drop dead client so it reconnects next time
+    raise last or RuntimeError("no OmniVoice server configured")
