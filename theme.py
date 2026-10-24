@@ -126,10 +126,10 @@ CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root{
-  --brand:#6d5efc; --brand2:#22d3ee; --brand3:#ff6bd6;
-  --ink:#0b1020; --muted:#64748b; --line:rgba(99,102,241,.16);
-  --glass:rgba(255,255,255,.72); --shadow:0 10px 30px rgba(79,70,229,.10);
-  --grad:linear-gradient(135deg,#6d5efc 0%,#8b5cf6 45%,#22d3ee 100%);
+  --brand:#6a3df0; --brand2:#6a3df0; --brand3:#6a3df0;
+  --ink:#111113; --muted:#6e6e78; --line:rgba(17,17,19,.09);
+  --glass:#ffffff; --shadow:0 24px 60px rgba(17,17,19,.08);
+  --grad:linear-gradient(135deg,#111113 0%,#111113 100%);
 }
 
 html, body, [class*="css"], .stApp{
@@ -137,10 +137,7 @@ html, body, [class*="css"], .stApp{
   color:var(--ink) !important;
 }
 .stApp{
-  background:
-    radial-gradient(620px 420px at 100% 0%, rgba(139,92,246,.20), transparent 62%),
-    radial-gradient(540px 400px at 0% 100%, rgba(34,211,238,.20), transparent 62%),
-    #f5f6fb !important;
+  background:#e9e9ed !important;
   background-attachment:fixed !important;
 }
 
@@ -258,7 +255,7 @@ h2,h3,h4{ font-weight:800 !important; letter-spacing:-.4px !important; }
 .st-key-btn_launch_tts button {
   background: var(--grad) !important;
   border: none !important;
-  box-shadow: 0 8px 20px rgba(109,94,252,.35) !important;
+  box-shadow: 0 10px 24px rgba(17,17,19,.22) !important;
 }
 .st-key-btn_launch_tts button p,
 .st-key-btn_launch_tts button span {
@@ -283,6 +280,12 @@ h2,h3,h4{ font-weight:800 !important; letter-spacing:-.4px !important; }
 .st-key-btn_gen_main button {
   background: var(--grad) !important;
   border: none !important;
+  border-radius: 999px !important;
+}
+@media (max-width:720px){
+  .stApp{ background:#f2f2f7 !important; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Plus Jakarta Sans',sans-serif !important; }
+  [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div{ border-radius:16px !important; }
+  .st-key-btn_gen_main button{ border-radius:16px !important; }
 }
 .st-key-btn_gen_main button p {
   color: #ffffff !important;
@@ -295,7 +298,7 @@ h2,h3,h4{ font-weight:800 !important; letter-spacing:-.4px !important; }
   transition:box-shadow .2s ease, border-color .2s ease;
 }
 [data-baseweb="input"]:focus-within, [data-baseweb="textarea"]:focus-within, [data-baseweb="select"] > div:focus-within{
-  border-color:var(--brand) !important; box-shadow:0 0 0 4px rgba(109,94,252,.15) !important;
+  border-color:var(--brand) !important; box-shadow:0 0 0 4px rgba(106,61,240,.18) !important;
 }
 [data-testid="stTextInput"] input, textarea{ background:transparent !important; font-weight:500; }
 
