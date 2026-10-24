@@ -1,19 +1,59 @@
 {
-  "engines": [
+ "engines": [
+  {
+   "id": "indic",
+   "label": "AI4Bharat",
+   "enabled": true,
+   "kind": "gradio",
+   "space": "OWNER/SPACE-NAME",
+   "api_name": "/predict",
+   "args": [
+    "{text}",
+    "{lang}",
+    "{gender}"
+   ],
+   "voices": [
     {
-      "id": "indic",
-      "label": "AI4Bharat",
-      "enabled": true,
-      "kind": "gradio",
-      "space": "OWNER/SPACE-NAME",
-      "api_name": "/predict",
-      "args": ["{text}", "{lang}", "{gender}"],
-      "voices": [
-        {"key": "hi_f", "name": "Anjali (AI)", "gender": "Female", "lang": "Hindi",
-         "locale": "hi-IN", "params": {"lang": "hindi", "gender": "female"}},
-        {"key": "te_m", "name": "Arjun (AI)", "gender": "Male", "lang": "Telugu",
-         "locale": "te-IN", "params": {"lang": "telugu", "gender": "male"}}
-      ]
+     "key": "hi_f",
+     "name": "Anjali (AI)",
+     "gender": "Female",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "params": {
+      "lang": "hindi",
+      "gender": "female"
+     }
+    },
+    {
+     "key": "te_m",
+     "name": "Arjun (AI)",
+     "gender": "Male",
+     "lang": "Telugu",
+     "locale": "te-IN",
+     "params": {
+      "lang": "telugu",
+      "gender": "male"
+     }
     }
-  ]
+   ]
+  },
+  {
+   "id": "clone",
+   "label": "My Voices",
+   "enabled": true,
+   "kind": "omnivoice_clone",
+   "space": "${OMNIVOICE_SPACE}",
+   "voices": [
+    {
+     "key": "hindi_calm",
+     "name": "Meera (Hindi, Calm)",
+     "gender": "Female",
+     "lang": "Hindi",
+     "locale": "hi-IN",
+     "ref_audio": "custom_voices/my_hindi_ref.mp3",
+     "ref_text": "(optional: exact words spoken in the clip)"
+    }
+   ]
+  }
+ ]
 }

@@ -51,7 +51,7 @@ def _load():
     for e in data:
         if not (e.get("enabled", True) and e.get("id") and e.get("voices")):
             continue
-        if e.get("kind", "gradio") in ("gradio", "omnivoice"):
+        if e.get("kind", "gradio") in ("gradio", "omnivoice", "omnivoice_clone"):
             e["space"] = os.path.expandvars(e.get("space", ""))
             if not e["space"] or "$" in e["space"]:
                 print(f"[engines] '{e['id']}' skipped: space not set (env var missing?)", flush=True)
@@ -192,15 +192,29 @@ def _lang_value(p, wanted):
 _CAT = {"gender": "Gender", "age": "Age", "pitch": "Pitch", "style": "Style", "accent": "English Accent"}
 
 
+def _prep_ref(path):
+    """Mono 24 kHz wav, silence trimmed, max 10 s (best reference for cloning)."""
+    src = path if os.path.isabs(path) else os.path.join(_HERE, path)
+    if not os.path.exists(src):
+        raise RuntimeError(f"reference clip not found: {path}")
+    out = src.rsplit(".", 1)[0] + "_ref.wav"
+    if not os.path.exists(out) and shutil.which("ffmpeg"):
+        af = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+              "silenceremove=start_periods=1:start_threshold=-45dB,areverse")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af", af, "-t", "10",
+                        "-ac", "1", "-ar", "24000", out], check=True, timeout=60)
+    return out if os.path.exists(out) else src
+
+
 def _omni_args(plist, v):
     args = []
     for p in plist:
         n = (str(p.get("label") or "") + " " + str(p.get("parameter_name") or "")).lower()
         d = p.get("parameter_default")
         if "reference" in n or "ref_" in n or "prompt_audio" in n:
-            val = d if "audio" in n else ""
+            val = v.get("ref_audio", d) if "audio" in n else v.get("ref_text", "")
         elif "instruct" in n:
-            val = ""
+            val = v.get("instruct", "")
         elif "language" in n or "lang" in n:
             val = _lang_value(p, v.get("language", "Auto"))
         elif "step" in n:
@@ -224,14 +238,17 @@ def _omni_args(plist, v):
     return args
 
 
-def _omnivoice(eng, params):
+def _omnivoice(eng, params, mode="design"):
     cl_holder = {}
     _gradio_client(eng, cl_holder)
     cl = cl_holder["c"]
+    if mode == "clone":
+        from gradio_client import handle_file
+        params = dict(params, ref_audio=handle_file(_prep_ref(params["ref_audio"])))
     eps = cl.view_api(return_format="dict").get("named_endpoints", {})
-    api, spec = next(((k, x) for k, x in eps.items() if "design" in k.lower()), (None, None))
+    api, spec = next(((k, x) for k, x in eps.items() if mode in k.lower()), (None, None))
     if not api:
-        raise RuntimeError("OmniVoice Space has no 'design' endpoint")
+        raise RuntimeError(f"OmniVoice Space has no '{mode}' endpoint")
     res = cl.predict(*_omni_args(spec.get("parameters", []), params), api_name=api)
     audio = res[0] if isinstance(res, (list, tuple)) else res
     status = res[1] if isinstance(res, (list, tuple)) and len(res) > 1 else ""
@@ -265,10 +282,14 @@ def synth(text, voice_id, out_mp3, rate_pct=0):
     if not available(voice_id):
         raise RuntimeError("engine temporarily disabled after repeated failures")
     params = dict(v.get("params", {}))
+    for k in ("ref_audio", "ref_text", "instruct"):
+        if k in v:
+            params[k] = v[k]
+    params.setdefault("language", v.get("lang", "Auto"))
     params.update({"text": text, "voice": v["key"], "gender": v.get("gender", "")})
     try:
         kind = eng.get("kind", "gradio")
-        audio = _gradio(eng, params) if kind == "gradio" else _omnivoice(eng, params) if kind == "omnivoice" else _http(eng, params)
+        audio = _gradio(eng, params) if kind == "gradio" else _omnivoice(eng, params) if kind == "omnivoice" else _omnivoice(eng, params, "clone") if kind == "omnivoice_clone" else _http(eng, params)
         if not audio or len(audio) < 800:
             raise RuntimeError("engine returned empty/very short audio")
         raw_path = out_mp3 + ".raw"
