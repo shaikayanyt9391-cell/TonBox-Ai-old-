@@ -54,14 +54,60 @@ def _load():
         if e.get("kind", "gradio") in ("gradio", "omnivoice", "omnivoice_clone"):
             e["space"] = os.path.expandvars(e.get("space", ""))
             if not e["space"] or "$" in e["space"]:
-                print(f"[engines] '{e['id']}' skipped: space not set (env var missing?)", flush=True)
-                continue
+                if os.environ.get("GIST_ID", "").strip():
+                    e["space"] = ""  # worker links come from the gist at request time
+                else:
+                    print(f"[engines] '{e['id']}' skipped: space not set (env var missing?)", flush=True)
+                    continue
         out.append(e)
     return out
 
 
 ENGINES = _load()
 _BY_ID = {e["id"]: e for e in ENGINES}
+
+
+_gist_cache = {"t": 0.0, "urls": []}
+_GIST_TTL = 120      # seconds between GitHub reads (keeps us far under the 60/hour anonymous limit)
+_GIST_MAX_AGE = 300  # ignore workers that have not reported for 5 minutes
+
+
+def _gist_spaces():
+    """Live OmniVoice worker links (newest first), read from the private gist in GIST_ID.
+    Each worker writes <name>.json = {"url": ..., "ts": ...} about once a minute."""
+    gid = os.environ.get("GIST_ID", "").strip()
+    if not gid:
+        return []
+    now = time.time()
+    with _lock:
+        if now - _gist_cache["t"] < _GIST_TTL:
+            return list(_gist_cache["urls"])
+        _gist_cache["t"] = now  # also throttles retries after a failure
+    try:
+        req = urllib.request.Request(
+            "https://api.github.com/gists/" + gid,
+            headers={"Accept": "application/vnd.github+json", "User-Agent": "tonboxai"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        found = []
+        for name, f in (data.get("files") or {}).items():
+            if not name.endswith(".json") or name == "placeholder.json":
+                continue
+            try:
+                d = json.loads(f.get("content") or "{}")
+                url, ts = str(d.get("url", "")).strip(), float(d.get("ts", 0))
+            except Exception:
+                continue
+            if url.startswith("https://") and now - ts <= _GIST_MAX_AGE:
+                found.append((ts, url))
+        urls = [u for _, u in sorted(found, reverse=True)]
+        with _lock:
+            _gist_cache["urls"] = urls
+        return list(urls)
+    except Exception as ex:  # noqa: BLE001
+        print(f"[engines] gist read failed: {ex}", flush=True)
+        with _lock:
+            return list(_gist_cache["urls"])  # keep the last good list
 
 
 def enabled():
@@ -142,6 +188,9 @@ def _gradio_client(eng, holder):
         cl = _clients.get(eng["id"])
         if cl is None:
             tok = os.environ.get(eng.get("token_env", "HF_TOKEN")) or None
+            sp = str(eng.get("space", ""))
+            if sp.startswith("http") and "hf.space" not in sp and "huggingface.co" not in sp:
+                tok = None  # do not send the Hugging Face token to a non-HF server (e.g. gradio.live)
             try:
                 cl = Client(eng["space"], token=tok, verbose=False) if tok else Client(eng["space"], verbose=False)
             except TypeError:
@@ -363,7 +412,11 @@ def synth(text, voice_id, out_mp3, rate_pct=0):
 def _omnivoice(eng, params, mode="design"):
     """OMNIVOICE_SPACE can list several servers separated by commas (e.g. your Colab link first,
     then k2-fsa/OmniVoice). The first one that works is used; if all fail, the caller falls back to Edge."""
-    spaces = [x.strip() for x in str(eng.get("space", "")).split(",") if x.strip()]
+    spaces = list(_gist_spaces())
+    for x in str(eng.get("space", "")).split(","):
+        x = x.strip()
+        if x and x not in spaces:
+            spaces.append(x)
     last = None
     for sp in spaces:
         e2 = dict(eng, space=sp, id=f"{eng['id']}@{sp}")
