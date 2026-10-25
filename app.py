@@ -363,18 +363,27 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
     })
     return out_file
 
-def _nav_btn(key, icon_name, page, tip):
+def _nav_btn(key, icon_name, page, tip, label=""):
     active = st.session_state["nav_selection"] == page
-    if st.button("\u200b", key=key, icon=icon_name, help=tip, type="primary" if active else "secondary"):
+    if st.button(label or "\u200b", key=key, icon=icon_name, help=tip, type="primary" if active else "secondary"):
         if not active:
             st.switch_page(_PAGE_OBJS[page])
 
+# Desktop / MacBook: frosted sidebar with window dots + labelled icon tiles
 with st.sidebar:
+    st.markdown('<div class="mac-dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>', unsafe_allow_html=True)
     st.markdown(f'<div class="side-logo">{theme.logo_html(40)}</div>', unsafe_allow_html=True)
-    st.link_button("\u200b", "https://tonboxai.online/", icon=":material/home:", help="TonBox AI Home")
-    _nav_btn("nav_tts", ":material/mic:", "Text to Speech", "Text to Speech Studio")
-    _nav_btn("nav_hist", ":material/history:", "History", "Generation History")
-    _nav_btn("nav_about", ":material/info:", "About", "About & Legal Policies")
+    st.link_button("Home", "https://tonboxai.online/", icon=":material/home:", help="TonBox AI Home")
+    _nav_btn("nav_tts", ":material/mic:", "Text to Speech", "Text to Speech Studio", "Studio")
+    _nav_btn("nav_hist", ":material/history:", "History", "Generation History", "History")
+    _nav_btn("nav_about", ":material/info:", "About", "About & Legal Policies", "About")
+
+# Phone / iPhone: floating glass tab bar at the bottom (the sidebar is hidden on small screens)
+with st.container(key="tabbar_m"):
+    st.link_button("Home", "https://tonboxai.online/", icon=":material/home:")
+    _nav_btn("m_tts", ":material/mic:", "Text to Speech", "Studio", "Studio")
+    _nav_btn("m_hist", ":material/history:", "History", "History", "History")
+    _nav_btn("m_about", ":material/info:", "About", "About", "About")
 
 st.markdown(theme.header_html(st.session_state["nav_selection"], False), unsafe_allow_html=True)
 

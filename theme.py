@@ -466,6 +466,71 @@ div[data-testid="stDialog"] button[kind="primary"]{ background:var(--ios-blue) !
 [data-testid="stDownloadButton"] button{ border-radius:14px !important; height:48px; border:0 !important; background:#fff !important; color:var(--ios-blue) !important; font-weight:700 !important; box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 2px 10px rgba(0,0,0,.05) !important; }
 [data-testid="stDownloadButton"] button p{ color:var(--ios-blue) !important; }
 iframe[title="st.iframe"], iframe{ border:0 !important; background:transparent !important; }
+
+/* ================= Sidebar: MacBook (desktop) + iPhone tab bar (phone) ================= */
+section[data-testid="stSidebar"]{
+  width:96px !important; min-width:96px !important; max-width:96px !important;
+  background:rgba(246,246,250,.72) !important; -webkit-backdrop-filter:saturate(180%) blur(30px); backdrop-filter:saturate(180%) blur(30px);
+  border-right:.5px solid rgba(60,60,67,.18) !important;
+}
+section[data-testid="stSidebar"] > div:first-child{ padding:14px 10px 18px !important; }
+.mac-dots{ display:flex; gap:7px; padding:2px 4px 14px; }
+.mac-dots i{ width:12px; height:12px; border-radius:50%; display:block; box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18); }
+.side-logo{ margin-bottom:14px !important; }
+section[data-testid="stSidebar"] div.stButton > button, section[data-testid="stSidebar"] [data-testid="stLinkButton"] a{
+  width:100% !important; height:auto !important; min-height:64px; padding:9px 2px 7px !important; margin-bottom:6px !important;
+  display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:3px !important;
+  border-radius:14px !important; background:transparent !important; color:#5b5b66 !important; border:0 !important; box-shadow:none !important;
+  text-decoration:none !important; transition:background .18s ease,color .18s ease,transform .12s ease !important;
+}
+section[data-testid="stSidebar"] div.stButton > button p, section[data-testid="stSidebar"] [data-testid="stLinkButton"] a p{
+  display:block !important; font-size:11px !important; font-weight:600 !important; letter-spacing:.1px; margin:0 !important; color:inherit !important; line-height:1.1;
+}
+section[data-testid="stSidebar"] div.stButton > button [data-testid="stIconMaterial"], section[data-testid="stSidebar"] [data-testid="stLinkButton"] a [data-testid="stIconMaterial"]{ font-size:26px !important; margin:0 !important; }
+section[data-testid="stSidebar"] div.stButton > button:hover, section[data-testid="stSidebar"] [data-testid="stLinkButton"] a:hover{
+  background:rgba(120,120,128,.14) !important; color:#1c1c1e !important; transform:none !important; box-shadow:none !important;
+}
+section[data-testid="stSidebar"] div.stButton > button:active{ transform:scale(.96) !important; }
+section[data-testid="stSidebar"] button[kind="primary"], section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]{
+  background:rgba(0,122,255,.14) !important; color:#007AFF !important; box-shadow:none !important; border:0 !important;
+}
+
+/* tab bar exists only on phones */
+.st-key-tabbar_m{ display:none; }
+@media (max-width:720px){
+  section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"],
+  button[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapseButton"]{ display:none !important; }
+  [data-testid="stMainBlockContainer"], .block-container{
+    padding-left:14px !important; padding-right:14px !important; padding-top:1rem !important;
+    padding-bottom:calc(118px + env(safe-area-inset-bottom,0px)) !important;   /* keep content clear of the tab bar */
+  }
+  .st-key-tabbar_m{
+    display:flex !important; flex-direction:row !important; align-items:stretch; gap:0 !important;
+    position:fixed !important; left:10px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom,0px)); z-index:999;
+    height:64px; padding:6px 4px; border-radius:26px;
+    background:rgba(249,249,251,.82); -webkit-backdrop-filter:saturate(180%) blur(24px); backdrop-filter:saturate(180%) blur(24px);
+    box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 10px 30px rgba(0,0,0,.18);
+  }
+  .st-key-tabbar_m > div{ flex:1 1 0 !important; min-width:0 !important; width:auto !important; }
+  .st-key-tabbar_m div.stButton, .st-key-tabbar_m [data-testid="stLinkButton"]{ width:100% !important; }
+  .st-key-tabbar_m div.stButton > button, .st-key-tabbar_m [data-testid="stLinkButton"] a{
+    width:100% !important; height:52px !important; min-height:52px !important; padding:4px 0 !important; margin:0 !important;
+    display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:2px !important;
+    background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:18px !important; color:#8e8e93 !important; text-decoration:none !important;
+  }
+  .st-key-tabbar_m button p, .st-key-tabbar_m a p{ display:block !important; font-size:10.5px !important; font-weight:600 !important; margin:0 !important; color:inherit !important; line-height:1; }
+  .st-key-tabbar_m [data-testid="stIconMaterial"]{ font-size:25px !important; margin:0 !important; }
+  .st-key-tabbar_m button[kind="primary"], .st-key-tabbar_m button[data-testid="stBaseButton-primary"]{ background:rgba(0,122,255,.12) !important; color:#007AFF !important; }
+  .st-key-tabbar_m button:active{ transform:scale(.94); }
+  /* small phones: slightly tighter */
+  div[data-testid="stDialog"] div[role="dialog"]{ width:calc(100vw - 16px) !important; max-width:none !important; max-height:88vh; margin:0 auto; }
+  .st-key-ios_sliders{ padding:4px 12px 8px; }
+  [data-testid="stSlider"] div[role="slider"]{ width:34px !important; height:34px !important; }   /* bigger thumb = easier on touch */
+}
+@media (max-width:380px){
+  .vn{ font-size:15px !important; } .vm{ font-size:12px !important; }
+  div[class*="st-key-row_"]{ padding:8px 8px 8px 8px; }
+}
 </style>
 """
 
