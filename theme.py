@@ -372,7 +372,7 @@ div[data-testid="stDialog"] [data-baseweb="tab-list"]{ position:sticky; top:0; z
 
 /* ================= iOS / macOS look: voice sheet, list, segmented control, sliders ================= */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-:root{ --ios-blue:#007AFF; --ios-fill:rgba(118,118,128,.12); --ios-sep:rgba(60,60,67,.14); --ios-sub:#8e8e93; --ios-bg:#f2f2f7; }
+:root{ --ios-blue:#6a3df0; --ios-fill:rgba(118,118,128,.12); --ios-sep:rgba(60,60,67,.14); --ios-sub:#8e8e93; --ios-bg:#f2f2f7; }
 html, body, .stApp, [class*="css"], div[data-testid="stDialog"] *{
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Inter','Segoe UI',Roboto,sans-serif !important;
   -webkit-font-smoothing:antialiased;
@@ -414,7 +414,7 @@ div[data-testid="stDialog"] [data-baseweb="tab-list"], [data-baseweb="tab-list"]
 div[data-testid="stDialog"] [data-baseweb="input"], div[data-testid="stDialog"] [data-baseweb="select"] > div{
   background:var(--ios-fill) !important; border:0 !important; border-radius:10px !important; box-shadow:none !important; min-height:38px;
 }
-div[data-testid="stDialog"] [data-baseweb="input"]:focus-within, div[data-testid="stDialog"] [data-baseweb="select"] > div:focus-within{ box-shadow:0 0 0 3px rgba(0,122,255,.28) !important; }
+div[data-testid="stDialog"] [data-baseweb="input"]:focus-within, div[data-testid="stDialog"] [data-baseweb="select"] > div:focus-within{ box-shadow:0 0 0 3px rgba(106,61,240,.28) !important; }
 div[data-testid="stDialog"] input{ font-size:16px !important; }
 
 /* inset grouped list */
@@ -429,7 +429,7 @@ div[class*="st-key-row_"]:not(:last-child)::after{ content:""; position:absolute
 /* round preview + heart buttons, capsule Select */
 div[data-testid="stDialog"] div[class*="st-key-"][class*="_pv_"] button{
   width:34px !important; height:34px !important; min-height:34px !important; padding:0 !important; border-radius:50% !important;
-  background:rgba(0,122,255,.12) !important; color:var(--ios-blue) !important; border:0 !important; box-shadow:none !important;
+  background:rgba(106,61,240,.12) !important; color:var(--ios-blue) !important; border:0 !important; box-shadow:none !important;
 }
 div[data-testid="stDialog"] div[class*="st-key-"][class*="_pv_"] button:active{ transform:scale(.9); }
 div[data-testid="stDialog"] div[class*="st-key-"][class*="_fv_"] button{
@@ -438,7 +438,7 @@ div[data-testid="stDialog"] div[class*="st-key-"][class*="_fv_"] button{
 }
 div[data-testid="stDialog"] div[class*="st-key-"][class*="_pk_"] button{
   height:32px !important; min-height:32px !important; padding:0 14px !important; border-radius:999px !important; font-size:14px !important; font-weight:700 !important;
-  background:rgba(0,122,255,.12) !important; color:var(--ios-blue) !important; border:0 !important; box-shadow:none !important;
+  background:rgba(106,61,240,.12) !important; color:var(--ios-blue) !important; border:0 !important; box-shadow:none !important;
 }
 div[data-testid="stDialog"] div[class*="st-key-"][class*="_pk_"] button p{ font-weight:700 !important; color:inherit !important; }
 div[data-testid="stDialog"] div[class*="st-key-"][class*="_pk_"] button[kind="primary"]{ background:var(--ios-blue) !important; color:#fff !important; }
@@ -456,12 +456,12 @@ div[data-testid="stDialog"] button[kind="primary"]{ background:var(--ios-blue) !
   box-shadow:0 3px 10px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.06) !important; transition:transform .15s ease, box-shadow .15s ease;
 }
 [data-testid="stSlider"] div[role="slider"]:hover{ transform:scale(1.06); }
-[data-testid="stSlider"] div[role="slider"]:active, [data-testid="stSlider"] div[role="slider"]:focus{ transform:scale(1.14); box-shadow:0 5px 16px rgba(0,0,0,.34),0 0 0 4px rgba(0,122,255,.18) !important; outline:none !important; }
+[data-testid="stSlider"] div[role="slider"]:active, [data-testid="stSlider"] div[role="slider"]:focus{ transform:scale(1.14); box-shadow:0 5px 16px rgba(0,0,0,.34),0 0 0 4px rgba(106,61,240,.18) !important; outline:none !important; }
 [data-testid="stSliderThumbValue"]{ background:#1c1c1e !important; color:#fff !important; font-size:12.5px !important; font-weight:700 !important; padding:3px 9px !important; border-radius:9px !important; }
 [data-testid="stSliderTickBarMin"], [data-testid="stSliderTickBarMax"]{ font-size:12px !important; color:var(--ios-sub) !important; }
 
 /* generate + download buttons */
-.st-key-btn_gen_main button{ height:54px; border-radius:16px !important; background:var(--ios-blue) !important; box-shadow:0 8px 22px rgba(0,122,255,.35) !important; }
+.st-key-btn_gen_main button{ height:54px; border-radius:16px !important; background:var(--ios-blue) !important; box-shadow:0 8px 22px rgba(106,61,240,.35) !important; }
 .st-key-btn_gen_main button:active{ transform:scale(.98); }
 [data-testid="stDownloadButton"] button{ border-radius:14px !important; height:48px; border:0 !important; background:#fff !important; color:var(--ios-blue) !important; font-weight:700 !important; box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 2px 10px rgba(0,0,0,.05) !important; }
 [data-testid="stDownloadButton"] button p{ color:var(--ios-blue) !important; }
@@ -492,7 +492,7 @@ section[data-testid="stSidebar"] div.stButton > button:hover, section[data-testi
 }
 section[data-testid="stSidebar"] div.stButton > button:active{ transform:scale(.96) !important; }
 section[data-testid="stSidebar"] button[kind="primary"], section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]{
-  background:rgba(0,122,255,.14) !important; color:#007AFF !important; box-shadow:none !important; border:0 !important;
+  background:rgba(106,61,240,.14) !important; color:#6a3df0 !important; box-shadow:none !important; border:0 !important;
 }
 
 /* tab bar exists only on phones */
@@ -520,7 +520,7 @@ section[data-testid="stSidebar"] button[kind="primary"], section[data-testid="st
   }
   .st-key-tabbar_m button p, .st-key-tabbar_m a p{ display:block !important; font-size:10.5px !important; font-weight:600 !important; margin:0 !important; color:inherit !important; line-height:1; }
   .st-key-tabbar_m [data-testid="stIconMaterial"]{ font-size:25px !important; margin:0 !important; }
-  .st-key-tabbar_m button[kind="primary"], .st-key-tabbar_m button[data-testid="stBaseButton-primary"]{ background:rgba(0,122,255,.12) !important; color:#007AFF !important; }
+  .st-key-tabbar_m button[kind="primary"], .st-key-tabbar_m button[data-testid="stBaseButton-primary"]{ background:rgba(106,61,240,.12) !important; color:#6a3df0 !important; }
   .st-key-tabbar_m button:active{ transform:scale(.94); }
   /* small phones: slightly tighter */
   div[data-testid="stDialog"] div[role="dialog"]{ width:calc(100vw - 16px) !important; max-width:none !important; max-height:88vh; margin:0 auto; }
@@ -530,6 +530,62 @@ section[data-testid="stSidebar"] button[kind="primary"], section[data-testid="st
 @media (max-width:380px){
   .vn{ font-size:15px !important; } .vm{ font-size:12px !important; }
   div[class*="st-key-row_"]{ padding:8px 8px 8px 8px; }
+}
+
+/* ================= v3: nav fixes (selectors work without .stButton) + look that matches the home page ================= */
+html, body, .stApp, [class*="css"], div[data-testid="stDialog"] *{ font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',Roboto,sans-serif !important; }
+@media (max-width:720px){ html, body, .stApp, [class*="css"], div[data-testid="stDialog"] *{ font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Plus Jakarta Sans',system-ui,sans-serif !important; } }
+span[data-testid="stIconMaterial"]{ font-family:'Material Symbols Rounded' !important; }
+
+/* desktop sidebar */
+section[data-testid="stSidebar"] button, section[data-testid="stSidebar"] a[href]:not(.side-logo a){
+  width:100% !important; height:auto !important; min-height:62px !important; padding:9px 2px 7px !important; margin:0 0 6px !important;
+  display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:3px !important;
+  background:transparent !important; border:0 !important; border-radius:14px !important; box-shadow:none !important; color:#5f5f6a !important; text-decoration:none !important;
+}
+section[data-testid="stSidebar"] button > div, section[data-testid="stSidebar"] a[href] > div{ width:auto !important; margin:0 !important; }
+section[data-testid="stSidebar"] button p, section[data-testid="stSidebar"] a[href] p{
+  display:block !important; margin:0 !important; font-size:11px !important; font-weight:600 !important; line-height:1.1 !important; color:inherit !important;
+  white-space:nowrap !important; word-break:keep-all !important; overflow-wrap:normal !important; writing-mode:horizontal-tb !important;
+}
+section[data-testid="stSidebar"] [data-testid="stIconMaterial"]{ font-size:25px !important; margin:0 !important; }
+section[data-testid="stSidebar"] button:hover, section[data-testid="stSidebar"] a[href]:hover{ background:rgba(17,17,19,.06) !important; color:#111113 !important; }
+section[data-testid="stSidebar"] button[kind="primary"], section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]{ background:rgba(106,61,240,.12) !important; color:#6a3df0 !important; }
+section[data-testid="stSidebar"] .side-logo a, section[data-testid="stSidebar"] .side-logo{ min-height:0 !important; }
+
+/* generate = same black pill as the home page CTA */
+.st-key-btn_gen_main button{ background:#111113 !important; color:#fff !important; border:0 !important; border-radius:16px !important; height:56px !important; box-shadow:0 12px 28px rgba(17,17,19,.28) !important; }
+.st-key-btn_gen_main button p{ color:#fff !important; font-weight:700 !important; letter-spacing:.2px; }
+.st-key-btn_gen_main button:active{ transform:scale(.985); }
+
+/* phone: floating tab bar, same as the home page (Home, History, raised Studio, Guides, About) */
+.st-key-tabbar_m{ display:none !important; }
+@media (max-width:720px){
+  section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"], button[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapseButton"]{ display:none !important; }
+  [data-testid="stMainBlockContainer"], .block-container{ padding-bottom:calc(120px + env(safe-area-inset-bottom,0px)) !important; padding-left:14px !important; padding-right:14px !important; }
+  .st-key-tabbar_m{
+    display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; align-items:flex-end !important; justify-content:space-between !important; gap:0 !important;
+    position:fixed !important; left:10px !important; right:10px !important; width:auto !important; max-width:none !important; bottom:calc(8px + env(safe-area-inset-bottom,0px)) !important; z-index:999 !important;
+    height:64px !important; padding:6px 4px 4px !important; box-sizing:border-box !important; overflow:visible !important;
+    background:rgba(249,249,251,.88) !important; -webkit-backdrop-filter:saturate(180%) blur(22px); backdrop-filter:saturate(180%) blur(22px);
+    border-radius:24px !important; box-shadow:0 0 0 .5px rgba(17,17,19,.12),0 10px 30px rgba(17,17,19,.18) !important;
+  }
+  .st-key-tabbar_m > *{ flex:0 0 20% !important; max-width:20% !important; width:20% !important; min-width:0 !important; margin:0 !important; padding:0 !important; }
+  .st-key-tabbar_m > * > *{ width:100% !important; }
+  .st-key-tabbar_m button, .st-key-tabbar_m a[href]{
+    width:100% !important; height:52px !important; min-height:0 !important; padding:2px 0 !important; margin:0 !important;
+    display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:flex-end !important; gap:2px !important;
+    background:transparent !important; border:0 !important; border-radius:14px !important; box-shadow:none !important; color:#7b7b86 !important; text-decoration:none !important;
+  }
+  .st-key-tabbar_m button > div, .st-key-tabbar_m a[href] > div{ width:auto !important; margin:0 !important; }
+  .st-key-tabbar_m button p, .st-key-tabbar_m a[href] p{ display:block !important; margin:0 !important; font-size:10.5px !important; font-weight:600 !important; line-height:1 !important; color:inherit !important; white-space:nowrap !important; word-break:keep-all !important; }
+  .st-key-tabbar_m [data-testid="stIconMaterial"]{ font-size:25px !important; margin:0 !important; }
+  .st-key-tabbar_m button[kind="primary"], .st-key-tabbar_m button[data-testid="stBaseButton-primary"]{ color:#6a3df0 !important; background:transparent !important; }
+  .st-key-tabbar_m > *:nth-child(3) [data-testid="stIconMaterial"]{
+    width:46px; height:46px; border-radius:50%; display:flex !important; align-items:center; justify-content:center; background:#111113; color:#fff !important;
+    font-size:24px !important; margin-top:-24px !important; box-shadow:0 8px 18px rgba(17,17,19,.3);
+  }
+  .st-key-tabbar_m button:active{ transform:scale(.94); }
 }
 </style>
 """

@@ -381,8 +381,9 @@ with st.sidebar:
 # Phone / iPhone: floating glass tab bar at the bottom (the sidebar is hidden on small screens)
 with st.container(key="tabbar_m"):
     st.link_button("Home", "https://tonboxai.online/", icon=":material/home:")
-    _nav_btn("m_tts", ":material/mic:", "Text to Speech", "Studio", "Studio")
     _nav_btn("m_hist", ":material/history:", "History", "History", "History")
+    _nav_btn("m_tts", ":material/mic:", "Text to Speech", "Studio", "Studio")
+    st.link_button("Guides", "https://tonboxai.online/blog/", icon=":material/menu_book:")
     _nav_btn("m_about", ":material/info:", "About", "About", "About")
 
 st.markdown(theme.header_html(st.session_state["nav_selection"], False), unsafe_allow_html=True)
