@@ -6,5 +6,5 @@ enableCORS = false
 enableXsrfProtection = false
 
 [theme]
-primaryColor = "#007AFF"
+primaryColor = "#6a3df0"
 font = "sans serif"
