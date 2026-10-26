@@ -92,7 +92,7 @@ components.html(
             var parentDoc = window.parent.document;
             var head = parentDoc.getElementsByTagName('head')[0];
             
-            var cleanTitle = "TonBox AI — Free Unlimited Text to Speech & AI Voice Generator";
+            var cleanTitle = "TonBox AI — Free Text to Speech & AI Voice Generator";
             parentDoc.title = cleanTitle;
 
             var vp = parentDoc.querySelector('meta[name="viewport"]');
@@ -117,13 +117,6 @@ components.html(
             setMeta('name', 'robots', (location.hostname.indexOf('app.') === 0) ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
-            if (!parentDoc.querySelector('script[src*="adsbygoogle.js"]')) {{
-                var adScript = parentDoc.createElement('script');
-                adScript.async = true;
-                adScript.crossOrigin = 'anonymous';
-                adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9661156632839522';
-                head.appendChild(adScript);
-            }}
 
             var logoPngUrl = "{LOGO_URL}";
             setMeta('property', 'og:title', cleanTitle);
@@ -158,7 +151,7 @@ components.html(
                     "name": "TonBox AI Studio",
                     "url": "https://tonboxai.online",
                     "logo": logoPngUrl,
-                    "description": "Free unlimited AI text to speech converter and neural voice generator.",
+                    "description": "Free AI text to speech converter and neural voice generator.",
                     "applicationCategory": "MultimediaApplication",
                     "operatingSystem": "All",
                     "offers": {{
@@ -403,7 +396,7 @@ def render_compliance_footer():
     <div class="site-footer">
         <p style="margin-bottom: 6px; font-weight: 600; color: #1e293b;">© 2026 TonBox AI (tonboxai.online). All rights reserved.</p>
         <p style="margin-bottom: 0;">
-            Free Unlimited Text to Speech Online • Engineered for YouTube Shorts & Reels Creators
+            Free Text to Speech Online • Made for YouTube Shorts & Reels Creators
         </p>
     </div>
     """, unsafe_allow_html=True)
@@ -428,12 +421,12 @@ if st.session_state["nav_selection"] == "Home":
             switch_page("Text to Speech")
 
     st.write("")
-    st.markdown("### Top Free ElevenLabs Alternative for Creators")
+    st.markdown("### Free Text to Speech for Creators")
     st.write("TonBox AI provides high-bitrate neural text to speech with zero character limits and no account required.")
 
     st.markdown("#### Core Features:")
     st.markdown("""
-    * **No Character Restrictions:** Synthesize up to 5,000 characters per block with unlimited repeat runs. Built for full scripts and long-form narrations.
+    * **Up to 5,000 characters per block:** Generate as many blocks as you need. Built for full scripts and long-form narrations.
     * **Hyper-Realistic Neural Intonation:** Human breath pauses and expressive punctuation cadence tailored for YouTube Shorts, Reels, and audiobooks.
     * **Multilingual Voices:** Expressive Hindi voices (Madhur, Swara), Telugu, Tamil, Kannada, Malayalam, and Indian English narrators.
     * **Delivery Styles & Emotion:** Deep, Bright, Storyteller, News, and Energetic variations of natural human voices.
@@ -566,7 +559,7 @@ elif st.session_state["nav_selection"] == "History":
 # PAGE 4: ABOUT & LEGAL POLICIES
 # ==========================================
 elif st.session_state["nav_selection"] == "About":
-    st.markdown("## About TonBox AI Studio — Free Unlimited Speech Studio")
+    st.markdown("## About TonBox AI Studio — Free Speech Studio")
     st.write("TonBox AI (`tonboxai.online`) provides multilingual neural speech generation designed for fast creator workflows.")
 
     with st.container(border=True):

@@ -409,20 +409,41 @@ def synth(text, voice_id, out_mp3, rate_pct=0):
         raise
 
 
+_srv_state = {}   # server -> {"fails": int, "until": float}   (per-GPU-server pause)
+_SRV_FAILS = 2    # failures in a row before a server is skipped
+_SRV_PAUSE = 240  # seconds a failing server is skipped
+
+
 def _omnivoice(eng, params, mode="design"):
-    """OMNIVOICE_SPACE can list several servers separated by commas (e.g. your Colab link first,
-    then k2-fsa/OmniVoice). The first one that works is used; if all fail, the caller falls back to Edge."""
+    """GPU servers are tried one by one: live workers from the gist first (GIST_ID), then the comma-separated
+    OMNIVOICE_SPACE list. A server that fails twice in a row is skipped for a few minutes so visitors do not
+    wait on a dead one. If every server is down the caller falls back to Edge."""
     spaces = list(_gist_spaces())
     for x in str(eng.get("space", "")).split(","):
         x = x.strip()
         if x and x not in spaces:
             spaces.append(x)
+    if not spaces:
+        raise RuntimeError("no OmniVoice server configured")
+    now = time.time()
+    live = [sp for sp in spaces if _srv_state.get(sp, {}).get("until", 0) <= now]
+    if not live:
+        raise RuntimeError("all GPU servers are paused after failures; using Edge")
     last = None
-    for sp in spaces:
+    for sp in live:
         e2 = dict(eng, space=sp, id=f"{eng['id']}@{sp}")
         try:
-            return _omnivoice_one(e2, params, mode)
+            out = _omnivoice_one(e2, params, mode)
+            _srv_state[sp] = {"fails": 0, "until": 0}
+            return out
         except Exception as ex:  # noqa: BLE001
             last = ex
             _clients.pop(e2["id"], None)  # drop dead client so it reconnects next time
-    raise last or RuntimeError("no OmniVoice server configured")
+            st = _srv_state.setdefault(sp, {"fails": 0, "until": 0})
+            st["fails"] += 1
+            print(f"[gpu] {sp} failed ({st['fails']}): {str(ex)[:140]}", flush=True)
+            if st["fails"] >= _SRV_FAILS:
+                st["until"] = time.time() + _SRV_PAUSE
+                st["fails"] = 0
+                print(f"[gpu] {sp} paused for {_SRV_PAUSE}s", flush=True)
+    raise last or RuntimeError("no OmniVoice server worked")
