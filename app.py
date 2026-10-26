@@ -117,6 +117,13 @@ components.html(
             setMeta('name', 'robots', (location.hostname.indexOf('app.') === 0) ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
+            if (!parentDoc.querySelector('script[src*="adsbygoogle.js"]')) {{
+                var adScript = parentDoc.createElement('script');
+                adScript.async = true;
+                adScript.crossOrigin = 'anonymous';
+                adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9661156632839522';
+                head.appendChild(adScript);
+            }}
 
             var logoPngUrl = "{LOGO_URL}";
             setMeta('property', 'og:title', cleanTitle);
