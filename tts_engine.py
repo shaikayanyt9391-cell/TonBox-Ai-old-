@@ -22,6 +22,10 @@ try:
     import azure_tts
 except Exception:  # file missing or broken -> free voices only
     azure_tts = None
+try:
+    import hinglish as hinglish_mod  # Hinglish text front-end, emotion tags, auto emotion
+except Exception:  # never let an optional module break the site
+    hinglish_mod = None
 
 # Engine default is fast for Hindi/Telugu. Slow everything down a bit.
 BASE_RATE = -12  # percent
@@ -43,6 +47,8 @@ EMOTIONS = {
     "narrat":  (-6, 2, 0, 1.3),
     "serious": (-6, -4, 2, 1.1),
     "news":    (2, 0, 4, 0.9),
+    "warm":    (1, 3, 2, 0.95),
+    "friend":  (1, 3, 2, 0.95),
 }
 
 
@@ -239,6 +245,14 @@ def pick_voice(sentence, voice_id, gender, mode="smart"):
     return _DEFAULTS[script][g]
 
 
+def _is_hindi_voice(voice):
+    """Hinglish conversion only for voices that can read Devanagari (Hindi voices, Multilingual voices, Hindi ext voices)."""
+    v = str(voice)
+    if engines and engines.is_ext(v):
+        return engines.locale_of(v).startswith("hi")
+    return v.startswith("hi-") or "Multilingual" in v
+
+
 def _ffmpeg_ok():
     return shutil.which("ffmpeg") is not None
 
@@ -252,17 +266,42 @@ def _make_silence(ms, path):
     )
 
 
-async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion="neutral", voice_meta=None, mixed="smart"):
-    text = clean_text(text)
-    if not text:
+async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion="neutral", voice_meta=None, mixed="smart", hinglish=False):
+    # 1) tags ([excited], [pause 1s]) + optional Hinglish conversion, 2) per-sentence emotion (tag > auto > chosen)
+    segs = (hinglish_mod.plan(text, convert=bool(hinglish) and _is_hindi_voice(voice))
+            if hinglish_mod else [(text, None, 0)])
+    auto = "auto" in (emotion or "").lower()
+    units = []  # (sentence, para_end, emotion_tuple, extra_pause_ms, emotion_label)
+    for seg_text, seg_emo, seg_pause in segs:
+        t = clean_text(seg_text)
+        if not t:
+            if units and seg_pause:
+                u = units[-1]
+                units[-1] = u[:3] + (u[3] + seg_pause, u[4])
+            continue
+        us = split_units(t)
+        if hinglish_mod:
+            us = list(zip(hinglish_mod.shift_leading_emoji([x[0] for x in us]), [x[1] for x in us]))
+        for j, (s, pe) in enumerate(us):
+            last = j == len(us) - 1
+            guess = hinglish_mod.auto_emotion(s) if (auto and hinglish_mod) else None
+            if hinglish_mod:
+                s = hinglish_mod.strip_emoji(s).strip()
+            if not re.search(r"\w", s):  # emoji/symbol-only chunk: colours the previous sentence, never sent to a voice
+                if units:
+                    u = units[-1]
+                    lab = u[4] if (seg_emo or not guess) else guess
+                    units[-1] = (u[0], u[1] or pe, _emotion_params(lab), u[3] + (seg_pause if last else 0), lab)
+                continue
+            label = seg_emo or guess or ("neutral" if auto else emotion)
+            units.append((s, pe, _emotion_params(label), seg_pause if last else 0, label))
+    if not units:
         raise ValueError("Empty script.")
-    emo = _emotion_params(emotion)
-    units = split_units(text)
     sem = asyncio.Semaphore(4)
 
     with tempfile.TemporaryDirectory() as tmp:
         paths, tasks = [], []
-        for i, (sent, _) in enumerate(units):
+        for i, (sent, _pe, emo, _extra, label) in enumerate(units):
             rs, ps, vs = _sentence_prosody(sent, i, rate, pitch, volume, emo)
             p = os.path.join(tmp, f"s{i:04d}.mp3")
             paths.append(p)
@@ -272,7 +311,7 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
                 tasks.append(_synth_ext(sent, voice, gender, rs, ps, vs, p, sem, mixed))
             elif azure_tts and voice_meta and voice_meta.get("provider") == "azure" and azure_tts.enabled():
                 tasks.append(_synth_azure(sent, voice_meta, parse_int(rs), parse_int(ps),
-                                          parse_int(vs), emotion, p, sem))
+                                          parse_int(vs), label, p, sem))
             else:
                 fb = _DEFAULTS[_dominant_script(sent)][0 if str(gender).lower().startswith("f") else 1] if (_dominant_script(sent) and "Multilingual" in v_for) else None
                 tasks.append(_synth_one(sent, v_for, rs, ps, vs, p, sem, fb))
@@ -287,9 +326,9 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
             return out_path
 
         list_lines, sil_cache = [], {}
-        for (sent, para_end), p in zip(units, paths):
+        for (sent, para_end, emo, extra, _lbl), p in zip(units, paths):
             list_lines.append(f"file '{p}'")
-            ms = _pause_ms(sent, para_end, emo[3])
+            ms = _pause_ms(sent, para_end, emo[3]) + extra
             ms = round(ms / 50) * 50
             if ms not in sil_cache:
                 sp = os.path.join(tmp, f"sil{ms}.mp3")

@@ -11,9 +11,7 @@ import theme
 import streamlit as st
 import streamlit.components.v1 as components
 import ios_ui
-import uuid
 import usage_log
-import traffic_log
 import site_settings
 
 # ==========================================
@@ -48,6 +46,7 @@ except ImportError:
 
 # Modular voice catalog
 from voices_catalog import build_voice_catalog, EMOTION_STYLES, compose_prosody, sample_for
+import hinglish
 VOICE_CATALOG = build_voice_catalog()
 
 try:
@@ -176,27 +175,23 @@ components.html(
 os.makedirs("outputs", exist_ok=True)
 os.makedirs("previews", exist_ok=True)
 
-# History is kept per visitor (in their own session), never in a file shared by everyone.
-# It is cleared when they close or refresh the tab, which matches the privacy policy.
-_KEEP_AUDIO_SECONDS = 2 * 3600  # generated MP3s are deleted from the server after this long
+HISTORY_FILE = "outputs/generation_history.json"
 
 def load_history():
-    return st.session_state.setdefault("tts_history", [])
+    if os.path.exists(HISTORY_FILE):
+        try:
+            with open(HISTORY_FILE, "r") as f:
+                return json.load(f)
+        except Exception:
+            return []
+    return []
 
 def save_history(entry):
-    hist = load_history()
-    hist.insert(0, entry)
-    del hist[50:]  # keep the last 50 per visitor
-
-def purge_old_audio():
-    """Delete old generated MP3s so audio does not pile up on the server."""
+    history = load_history()
+    history.insert(0, entry)
     try:
-        cutoff = time.time() - _KEEP_AUDIO_SECONDS
-        for name in os.listdir("outputs"):
-            if name.startswith("speech_") and name.endswith(".mp3"):
-                path = os.path.join("outputs", name)
-                if os.path.getmtime(path) < cutoff:
-                    os.remove(path)
+        with open(HISTORY_FILE, "w") as f:
+            json.dump(history, f, indent=2)
     except Exception:
         pass
 
@@ -207,9 +202,6 @@ if st.session_state["nav_selection"] == "Admin":
     import admin_page
     admin_page.render()
     st.stop()
-
-# Count real visitors per page (bots are filtered out inside traffic_log)
-traffic_log.track("/text-to-speech/" + (_pg.url_path or ""))
 
 # Maintenance mode and announcement banner (set from the admin dashboard)
 site_settings.gate()
@@ -360,10 +352,9 @@ def voice_dialog():
             st.session_state["preview_error"] = None
 
 def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutral (Natural)",
-                      style_rate=0, style_pitch=0, mixed="smart"):
+                      style_rate=0, style_pitch=0, mixed="smart", hinglish=False):
     clean_text = sanitize_speech_text(text)
-    out_name = f"speech_{int(time.time())}_{uuid.uuid4().hex[:8]}.mp3"
-    purge_old_audio()
+    out_name = f"speech_{int(time.time())}.mp3"
     try:
         os.makedirs("outputs", exist_ok=True)
     except Exception:
@@ -373,9 +364,9 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
     _t0 = time.time()
     try:
         tts_engine.render(
-            clean_text, voice["id"], out_file,
+            text, voice["id"], out_file,  # raw text: tags like [excited] are read by tts_engine, which cleans it itself
             rate=speed_pct + style_rate, pitch=pitch_pct + style_pitch,
-            emotion=emotion, voice_meta=voice, mixed=mixed,
+            emotion=emotion, voice_meta=voice, mixed=mixed, hinglish=hinglish,
         )
     except Exception:
         usage_log.record(voice, len(clean_text), False, time.time() - _t0)
@@ -485,9 +476,15 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             height=220, max_chars=5000, key="tts_script_box", label_visibility="collapsed",
         )
         st.caption(f"{len(script_input):,} / 5,000 characters")
+        st.caption("💡 Add feeling: type [excited] [happy] [sad] [calm] [angry] [whisper] before a line, "
+                   "and [pause 1s] for a break. Or pick 🧠 Auto Emotion in Voice settings.")
 
         with st.expander("Voice settings", icon=":material/tune:"):
             emotion_choice = st.selectbox("Emotion", list(EMOTION_STYLES.keys()), key="tts_emotion")
+            hinglish_on = st.toggle(
+                "Hinglish smart mode", value=True, key="tts_hinglish",
+                help="Turns Roman Hindi (kya haal hai) into proper Hindi pronunciation and reads numbers, money and "
+                     "time in Hindi. Works with Hindi and Multilingual voices; plain English is left alone.")
             style_names = [x[2] or "Natural" for x in voices_real.STYLES]
             style_choice = st.selectbox("Voice style (same voice, different delivery)", style_names, key="tts_style")
             _st = voices_real.STYLES[style_names.index(style_choice)]
@@ -501,6 +498,13 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                                       help="Slower on the left, faster on the right. 0% is the natural pace.")
                 pitch_val = st.slider("Pitch", -30, 30, 0, 5, format="%dHz",
                                       help="Lower on the left, higher on the right. 0 is the natural pitch.")
+
+        if script_input.strip() and (hinglish_on or "[" in script_input):
+            _conv = hinglish_on and tts_engine._is_hindi_voice(active_voice["id"])
+            with st.expander("Preview: how your script will be read", icon=":material/visibility:"):
+                if hinglish_on and not _conv:
+                    st.caption("Hinglish conversion is used with Hindi or Multilingual voices. This voice reads your text as typed.")
+                st.text(hinglish.preview(script_input, convert=_conv))
 
         if st.button("✨ GENERATE VOCAL AUDIO (FREE)", key="btn_gen_main", use_container_width=True):
             is_limited, wait_seconds = check_rate_limit(window_seconds=60, max_requests=6)
@@ -517,6 +521,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                             script_input, active_voice, speed_val, pitch_val, emotion_choice,
                             style_rate=_st[0], style_pitch=_st[1],
                             mixed="smart" if mixed_label.startswith("Smart") else "off",
+                            hinglish=hinglish_on,
                         )
                         st.session_state["latest_tts_file"] = gen_file
                         st.session_state["latest_tts_voice"] = active_voice["name"]

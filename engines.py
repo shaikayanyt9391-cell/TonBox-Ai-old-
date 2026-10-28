@@ -59,6 +59,11 @@ def _load():
                 else:
                     print(f"[engines] '{e['id']}' skipped: space not set (env var missing?)", flush=True)
                     continue
+        if e.get("kind") == "voicestudio":
+            e["url"] = os.path.expandvars(e.get("url", ""))
+            if not e["url"] or "$" in e["url"]:
+                print(f"[engines] '{e['id']}' skipped: VOICESTUDIO_URL not set", flush=True)
+                continue
         out.append(e)
     return out
 
@@ -374,14 +379,19 @@ def synth(text, voice_id, out_mp3, rate_pct=0):
     if not available(voice_id):
         raise RuntimeError("engine temporarily disabled after repeated failures")
     params = dict(v.get("params", {}))
-    for k in ("ref_audio", "ref_text", "instruct"):
+    for k in ("ref_audio", "ref_text", "instruct", "vs_voice", "extra"):
         if k in v:
             params[k] = v[k]
     params.setdefault("language", v.get("lang", "Auto"))
     params.update({"text": text, "voice": v["key"], "gender": v.get("gender", "")})
     try:
         kind = eng.get("kind", "gradio")
-        audio = _gradio(eng, params) if kind == "gradio" else _omnivoice(eng, params) if kind == "omnivoice" else _omnivoice(eng, params, "clone") if kind == "omnivoice_clone" else _piper(eng, params) if kind == "piper" else _http(eng, params)
+        audio = (_gradio(eng, params) if kind == "gradio"
+                 else _omnivoice(eng, params) if kind == "omnivoice"
+                 else _omnivoice(eng, params, "clone") if kind == "omnivoice_clone"
+                 else _voicestudio(eng, params) if kind == "voicestudio"
+                 else _piper(eng, params) if kind == "piper"
+                 else _http(eng, params))
         if not audio or len(audio) < 800:
             raise RuntimeError("engine returned empty/very short audio")
         raw_path = out_mp3 + ".raw"
@@ -447,3 +457,48 @@ def _omnivoice(eng, params, mode="design"):
                 st["fails"] = 0
                 print(f"[gpu] {sp} paused for {_SRV_PAUSE}s", flush=True)
     raise last or RuntimeError("no OmniVoice server worked")
+
+
+def _voicestudio_one(base, eng, params):
+    """One VoiceStudio server: OpenAI-compatible POST {base}/v1/audio/speech -> audio bytes."""
+    key = os.environ.get(eng.get("key_env", "VOICESTUDIO_API_KEY"), "").strip()
+    body = {
+        "model": eng.get("model", "tts-1"),
+        "voice": params.get("vs_voice") or params["voice"],
+        "input": params["text"],
+        "response_format": eng.get("response_format", "wav"),
+    }
+    body.update(params.get("extra", {}))  # per-voice extras, if the server supports them
+    headers = {"Content-Type": "application/json"}
+    if key:
+        headers["Authorization"] = "Bearer " + key
+    req = urllib.request.Request(base.rstrip("/") + "/v1/audio/speech", data=json.dumps(body).encode(),
+                                 headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=eng.get("timeout", 90)) as r:
+        return r.read()
+
+
+def _voicestudio(eng, params):
+    """VoiceStudio (github.com/debpalash/VoiceStudio) self-hosted server(s). `url` may be a comma-separated
+    list (VOICESTUDIO_URL=https://a,https://b). Same per-server pause logic as the OmniVoice GPU workers;
+    if every server is down the caller falls back to Edge."""
+    urls = [x.strip() for x in str(eng.get("url", "")).split(",") if x.strip()]
+    now = time.time()
+    live = [u for u in urls if _srv_state.get(u, {}).get("until", 0) <= now]
+    if not live:
+        raise RuntimeError("no VoiceStudio server available; using Edge")
+    last = None
+    for u in live:
+        try:
+            out = _voicestudio_one(u, eng, params)
+            _srv_state[u] = {"fails": 0, "until": 0}
+            return out
+        except Exception as ex:  # noqa: BLE001
+            last = ex
+            st = _srv_state.setdefault(u, {"fails": 0, "until": 0})
+            st["fails"] += 1
+            print(f"[voicestudio] {u} failed ({st['fails']}): {str(ex)[:140]}", flush=True)
+            if st["fails"] >= _SRV_FAILS:
+                st["until"] = time.time() + _SRV_PAUSE
+                st["fails"] = 0
+    raise last or RuntimeError("no VoiceStudio server worked")

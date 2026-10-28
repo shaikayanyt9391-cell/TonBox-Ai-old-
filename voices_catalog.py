@@ -247,6 +247,7 @@ def build_voice_catalog():
 
 EMOTION_STYLES = {
     "😐 Neutral (Natural)": (0, 0, 0),
+    "🧠 Auto Emotion (from your text)": (0, 0, 0),
     "😊 Warm & Friendly": (2, 2, 0),
     "🤩 Excited / Energetic": (12, 4, 10),
     "😌 Calm & Soothing": (-10, -3, -5),
