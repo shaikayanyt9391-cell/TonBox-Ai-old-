@@ -11,6 +11,8 @@ import theme
 import streamlit as st
 import streamlit.components.v1 as components
 import ios_ui
+import usage_log
+import site_settings
 
 # ==========================================
 # 1. CORE STREAMLIT CONFIGURATION (MUST BE FIRST)
@@ -23,7 +25,7 @@ st.set_page_config(
 )
 
 # ---- Real URL routes: /text-to-speech, /history, /about (root = Home) ----
-_ROUTES = [("Text to Speech", ""), ("Home", "home"), ("History", "history"), ("About", "about")]
+_ROUTES = [("Text to Speech", ""), ("Home", "home"), ("History", "history"), ("About", "about"), ("Admin", "admin")]
 _PAGE_OBJS = {
     t: (st.Page(lambda: None, title=t, default=True) if u == "" else st.Page(lambda: None, title=t, url_path=u))
     for t, u in _ROUTES
@@ -82,7 +84,7 @@ VOICE_COUNT = len(_REAL_IDS)
 LANG_COUNT = len({str(i).split("-")[0] for i in _REAL_IDS if "-" in str(i) and not str(i).startswith("ext:")} | {str(v.get("locale", "")).split("-")[0] for v in ALL_VOICES if str(v.get("id", "")).startswith("ext:")})
 print(f"[voices] {VOICE_COUNT} unique voices, {LANG_COUNT} languages", flush=True)
 
-LOGO_URL = "https://raw.githubusercontent.com/shaikayant9391-cell/clip-and-craft-ai/main/assets/logo.png"
+LOGO_URL = "https://tonboxai.online/assets/logo.png"
 
 # SEO, Meta and JSON-LD structured data injection
 components.html(
@@ -193,6 +195,16 @@ def save_history(entry):
         pass
 
 st.session_state["nav_selection"] = _TITLE_BY_PATH.get(_pg.url_path, "Text to Speech")
+
+# Private admin dashboard (password protected, not linked anywhere)
+if st.session_state["nav_selection"] == "Admin":
+    import admin_page
+    admin_page.render()
+    st.stop()
+
+# Maintenance mode and announcement banner (set from the admin dashboard)
+site_settings.gate()
+site_settings.render_banner()
 
 # Old links like /?page=tts still work -> forward to the clean URL
 _legacy = {"tts": "Text to Speech", "history": "History", "about": "About"}
@@ -348,11 +360,17 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
         pass
     out_file = os.path.join("outputs", out_name)
 
-    tts_engine.render(
-        clean_text, voice["id"], out_file,
-        rate=speed_pct + style_rate, pitch=pitch_pct + style_pitch,
-        emotion=emotion, voice_meta=voice, mixed=mixed,
-    )
+    _t0 = time.time()
+    try:
+        tts_engine.render(
+            clean_text, voice["id"], out_file,
+            rate=speed_pct + style_rate, pitch=pitch_pct + style_pitch,
+            emotion=emotion, voice_meta=voice, mixed=mixed,
+        )
+    except Exception:
+        usage_log.record(voice, len(clean_text), False, time.time() - _t0)
+        raise
+    usage_log.record(voice, len(clean_text), True, time.time() - _t0)
 
     save_history({
         "text": clean_text[:90] + ("..." if len(clean_text) > 90 else ""),
