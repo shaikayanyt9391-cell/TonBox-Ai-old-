@@ -17,5 +17,8 @@ if [ -f "$INDEX_FILE" ]; then
     sed -i 's|<head>|<head><title>Free Text to Speech Studio | TonBox AI</title><meta name="description" content="Free text to speech studio. Paste your script, pick a voice, adjust speed and pitch, and download an MP3. No sign-up."><meta name="google-site-verification" content="UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk"><meta name="google-adsense-account" content="ca-pub-9661156632839522">|g' "$INDEX_FILE"
 fi
 
+# Loading screen
+python patch_streamlit_index.py || true
+
 # Run Streamlit Application
 streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true

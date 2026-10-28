@@ -25,3 +25,6 @@ fi
 
 echo "deno: $(bin/deno --version | head -1)"
 echo "ffmpeg: $( (command -v ffmpeg >/dev/null && ffmpeg -version | head -1) || bin/ffmpeg -version | head -1 )"
+
+# Loading screen for the Studio
+python3 patch_streamlit_index.py || true

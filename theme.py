@@ -371,7 +371,7 @@ div[data-testid="stDialog"] button[kind="primary"]{ background:var(--grad) !impo
 div[data-testid="stDialog"] [data-baseweb="tab-list"]{ position:sticky; top:0; z-index:2; }
 
 /* ================= iOS / macOS look: voice sheet, list, segmented control, sliders ================= */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 :root{ --ios-blue:#6a3df0; --ios-fill:rgba(118,118,128,.12); --ios-sep:rgba(60,60,67,.14); --ios-sub:#8e8e93; --ios-bg:#f2f2f7; }
 html, body, .stApp, [class*="css"], div[data-testid="stDialog"] *{
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Inter','Segoe UI',Roboto,sans-serif !important;
@@ -586,6 +586,30 @@ section[data-testid="stSidebar"] .side-logo a, section[data-testid="stSidebar"] 
     font-size:24px !important; margin-top:-24px !important; box-shadow:0 8px 18px rgba(17,17,19,.3);
   }
   .st-key-tabbar_m button:active{ transform:scale(.94); }
+}
+
+/* ================= v4: phone fixes (tab bar layout, visible script box, no sideways scroll) ================= */
+html, body, .stApp{ overflow-x:hidden; max-width:100%; }
+[data-testid="stTextArea"] [data-baseweb="textarea"]{
+  background:#fff !important; border:1px solid rgba(17,17,19,.14) !important; border-radius:18px !important;
+  box-shadow:0 1px 2px rgba(17,17,19,.04) !important;
+}
+[data-testid="stTextArea"] [data-baseweb="base-input"]{ background:transparent !important; border:0 !important; box-shadow:none !important; }
+[data-testid="stTextArea"] textarea{ background:transparent !important; font-size:16px !important; line-height:1.6 !important; padding:14px 16px !important; }
+@media (max-width:720px){
+  [data-testid="stMainBlockContainer"], .block-container{ padding-bottom:calc(150px + env(safe-area-inset-bottom,0px)) !important; }
+  .top-header .th-right{ display:none; }
+  .st-key-voice_chip button p{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* the icon and the label must stack inside every tab, whatever wrapper Streamlit puts around them */
+  .st-key-tabbar_m button, .st-key-tabbar_m a[href],
+  .st-key-tabbar_m button > div, .st-key-tabbar_m a[href] > div,
+  .st-key-tabbar_m button > div > div, .st-key-tabbar_m a[href] > div > div{
+    display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:flex-end !important; gap:2px !important;
+  }
+  .st-key-tabbar_m button > div, .st-key-tabbar_m a[href] > div{ width:100% !important; height:100% !important; }
+  .st-key-tabbar_m button > div > div, .st-key-tabbar_m a[href] > div > div{ width:auto !important; height:auto !important; }
+  .st-key-tabbar_m button p, .st-key-tabbar_m a[href] p{ text-align:center !important; }
+  .st-key-tabbar_m button[kind="primary"] p, .st-key-tabbar_m button[data-testid="stBaseButton-primary"] p{ color:#6a3df0 !important; }
 }
 </style>
 """

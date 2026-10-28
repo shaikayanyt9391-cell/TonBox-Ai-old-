@@ -30,6 +30,9 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # Copy all project files into the container
 COPY . .
 
+# Loading screen: put a splash into Streamlit's index.html (skips quietly if the layout changes)
+RUN python patch_streamlit_index.py || true
+
 # Expose default port
 EXPOSE 8501
 
