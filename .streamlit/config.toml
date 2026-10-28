@@ -3,7 +3,7 @@ enableStaticServing = true
 headless = true
 baseUrlPath = "text-to-speech"
 enableCORS = false
-enableXsrfProtection = false
+enableXsrfProtection = true
 
 [theme]
 primaryColor = "#6a3df0"
