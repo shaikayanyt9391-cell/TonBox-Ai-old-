@@ -41,7 +41,7 @@ def save(s):
 
 
 def _esc(t):
-    return (str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))[:300]
+    return str(t)[:300].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def render_banner():

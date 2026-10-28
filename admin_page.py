@@ -15,6 +15,7 @@ import requests
 import streamlit as st
 
 import site_settings
+import traffic_log
 import usage_log
 
 _FAIL = {"n": 0, "until": 0.0}  # one admin, so one global lockout counter
@@ -129,6 +130,56 @@ def _traffic():
         st.dataframe(pd.DataFrame(sorted(statuses.items()), columns=["Code", "Requests"]), hide_index=True, use_container_width=True)
 
 
+def _live_body():
+    import pandas as pd
+    live = traffic_log.live_now()
+    c1, c2 = st.columns(2)
+    c1.metric("Live now (last 5 min)", len(live), help="Real browsers only. Bots are filtered out.")
+    c2.metric("Right now on Studio", sum(1 for v in live if v["page"] == "/text-to-speech/"))
+    if live:
+        df = pd.DataFrame(live).sort_values("ago")
+        df = df.rename(columns={"page": "Page", "country": "Country", "device": "Device", "ago": "Seconds ago"})
+        st.dataframe(df[["Page", "Country", "Device", "Seconds ago"]], hide_index=True, use_container_width=True)
+    else:
+        st.caption("Nobody on the site right now.")
+
+
+if hasattr(st, "fragment"):
+    _live_body = st.fragment(run_every=10)(_live_body)  # refreshes itself every 10 seconds
+
+
+def _pages():
+    import pandas as pd
+    st.markdown("**Live visitors**")
+    _live_body()
+    st.markdown("**Page traffic (real visitors only)**")
+    span = st.segmented_control("Range", [1, 7, 30], default=7, format_func=lambda d: "Today" if d == 1 else f"{d} days", key="pg_span") if hasattr(st, "segmented_control") else 7
+    span = span or 7
+    rows = traffic_log.read(span)
+    if not rows:
+        st.info("No visits recorded yet. They appear here after people open the site.")
+        return
+    df = pd.DataFrame(rows)
+    human, bots = df[~df["bot"]], df[df["bot"]]
+    c1, c2 = st.columns(2)
+    c1.metric("Visitors", f"{human['vid'].nunique():,}", help="Distinct browser visits. Not IP based.")
+    c2.metric("Page views", f"{len(human):,}")
+    st.caption(f"{len(bots):,} bot hits in this period were filtered out and are not counted above.")
+    pages = human.groupby("page").agg(Views=("vid", "size"), Visitors=("vid", "nunique")).sort_values("Views", ascending=False).reset_index().rename(columns={"page": "Page"})
+    st.caption("Views by page")
+    st.dataframe(pages, hide_index=True, use_container_width=True)
+    human = human.assign(day=pd.to_datetime(human["t"], unit="s").dt.date)
+    st.caption("Page views per day")
+    st.bar_chart(human.groupby("day").size())
+    left, right = st.columns(2)
+    with left:
+        st.caption("Countries")
+        st.dataframe(human.groupby("country").size().sort_values(ascending=False).head(10).reset_index(name="Views"), hide_index=True, use_container_width=True)
+    with right:
+        st.caption("Devices")
+        st.dataframe(human.groupby("device").size().sort_values(ascending=False).reset_index(name="Views"), hide_index=True, use_container_width=True)
+
+
 def _usage():
     import pandas as pd
     rows = usage_log.read(30)
@@ -185,8 +236,11 @@ def render():
     if top[1].button("Sign out"):
         st.session_state["_admin_ok"] = False
         st.rerun()
-    t1, t2, t3 = st.tabs(["Traffic", "Studio usage", "Settings"])
+    t0, t1, t2, t3 = st.tabs(["Live & pages", "Cloudflare", "Studio usage", "Settings"])
+    with t0:
+        _pages()
     with t1:
+        st.caption("Cloudflare counts every request, including bots and crawlers. Use the Live & pages tab for real visitors.")
         _traffic()
     with t2:
         _usage()

@@ -11,7 +11,9 @@ import theme
 import streamlit as st
 import streamlit.components.v1 as components
 import ios_ui
+import uuid
 import usage_log
+import traffic_log
 import site_settings
 
 # ==========================================
@@ -174,23 +176,27 @@ components.html(
 os.makedirs("outputs", exist_ok=True)
 os.makedirs("previews", exist_ok=True)
 
-HISTORY_FILE = "outputs/generation_history.json"
+# History is kept per visitor (in their own session), never in a file shared by everyone.
+# It is cleared when they close or refresh the tab, which matches the privacy policy.
+_KEEP_AUDIO_SECONDS = 2 * 3600  # generated MP3s are deleted from the server after this long
 
 def load_history():
-    if os.path.exists(HISTORY_FILE):
-        try:
-            with open(HISTORY_FILE, "r") as f:
-                return json.load(f)
-        except Exception:
-            return []
-    return []
+    return st.session_state.setdefault("tts_history", [])
 
 def save_history(entry):
-    history = load_history()
-    history.insert(0, entry)
+    hist = load_history()
+    hist.insert(0, entry)
+    del hist[50:]  # keep the last 50 per visitor
+
+def purge_old_audio():
+    """Delete old generated MP3s so audio does not pile up on the server."""
     try:
-        with open(HISTORY_FILE, "w") as f:
-            json.dump(history, f, indent=2)
+        cutoff = time.time() - _KEEP_AUDIO_SECONDS
+        for name in os.listdir("outputs"):
+            if name.startswith("speech_") and name.endswith(".mp3"):
+                path = os.path.join("outputs", name)
+                if os.path.getmtime(path) < cutoff:
+                    os.remove(path)
     except Exception:
         pass
 
@@ -201,6 +207,9 @@ if st.session_state["nav_selection"] == "Admin":
     import admin_page
     admin_page.render()
     st.stop()
+
+# Count real visitors per page (bots are filtered out inside traffic_log)
+traffic_log.track("/text-to-speech/" + (_pg.url_path or ""))
 
 # Maintenance mode and announcement banner (set from the admin dashboard)
 site_settings.gate()
@@ -353,7 +362,8 @@ def voice_dialog():
 def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutral (Natural)",
                       style_rate=0, style_pitch=0, mixed="smart"):
     clean_text = sanitize_speech_text(text)
-    out_name = f"speech_{int(time.time())}.mp3"
+    out_name = f"speech_{int(time.time())}_{uuid.uuid4().hex[:8]}.mp3"
+    purge_old_audio()
     try:
         os.makedirs("outputs", exist_ok=True)
     except Exception:
