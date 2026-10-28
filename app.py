@@ -116,14 +116,14 @@ components.html(
                 el.setAttribute('content', content);
             }}
 
-            setMeta('name', 'description', 'Free Hindi, Telugu & English AI text to speech. Create natural neural voiceovers for YouTube Shorts, Reels and audiobooks without sign-up.');
+            setMeta('name', 'description', 'Free AI text to speech in 30+ languages. Create natural neural voiceovers for YouTube Shorts, Reels and audiobooks without sign-up.');
             setMeta('name', 'robots', (location.hostname.indexOf('app.') === 0) ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
             setMeta('name', 'google-site-verification', 'UTDo-VJnacbTDuICW4_xP--LEEY03OB2OIW64Hiw5uk');
             setMeta('name', 'google-adsense-account', 'ca-pub-9661156632839522');
 
             var logoPngUrl = "{LOGO_URL}";
             setMeta('property', 'og:title', cleanTitle);
-            setMeta('property', 'og:description', 'Convert scripts into natural voices in Hindi, Telugu, and English. Free, no sign-up.');
+            setMeta('property', 'og:description', 'Convert scripts into natural voices in 30+ languages. Free, no sign-up.');
             setMeta('property', 'og:url', 'https://tonboxai.online/');
             setMeta('property', 'og:type', 'website');
             setMeta('property', 'og:image', logoPngUrl);
@@ -426,7 +426,7 @@ def render_compliance_footer():
 if st.session_state["nav_selection"] == "Home":
     st.markdown(theme.hero_badge("Free AI Voice Studio"), unsafe_allow_html=True)
     st.markdown("# Free Text to Speech & Realistic AI Voice Generator")
-    st.write("Convert your scripts into natural, emotional voiceovers in Hindi, Telugu, and English with zero character limits. High-speed neural speech synthesis built for YouTube Shorts, Reels, and content creators.")
+    st.write("Convert your scripts into natural, emotional voiceovers in 30+ languages, including English, Hindi, Spanish, Arabic, Japanese and more. High-speed neural speech synthesis built for YouTube Shorts, Reels, and content creators.")
 
     st.markdown("""
     <div class="notice-box">
@@ -458,7 +458,7 @@ if st.session_state["nav_selection"] == "Home":
 # PAGE 2: TEXT TO SPEECH STUDIO
 # ==========================================
 elif st.session_state["nav_selection"] == "Text to Speech":
-    st.markdown(theme.section_title("mic", "Text to Speech", f"{VOICE_COUNT}+ voices in {LANG_COUNT}+ languages. Hindi, Telugu, Tamil, Urdu, English and Hinglish."), unsafe_allow_html=True)
+    st.markdown(theme.section_title("mic", "Text to Speech", f"{VOICE_COUNT}+ voices in {LANG_COUNT}+ languages. English, Hindi, Spanish, Arabic, Japanese and many more."), unsafe_allow_html=True)
     tab_create, tab_hist = st.tabs(["Create", "History"])
 
     with tab_create:
@@ -472,7 +472,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
 
         script_input = st.text_area(
             "Script",
-            placeholder="Type or paste your script here. Hindi, Telugu, English or Hinglish all work...",
+            placeholder="Type or paste your script here. Any supported language works...",
             height=220, max_chars=5000, key="tts_script_box", label_visibility="collapsed",
         )
         st.caption(f"{len(script_input):,} / 5,000 characters")

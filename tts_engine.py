@@ -188,6 +188,7 @@ _SCRIPTS = [
     ("hi-IN", 0x0900, 0x097F), ("bn-IN", 0x0980, 0x09FF), ("gu-IN", 0x0A80, 0x0AFF),
     ("ta-IN", 0x0B80, 0x0BFF), ("te-IN", 0x0C00, 0x0C7F), ("kn-IN", 0x0C80, 0x0CFF),
     ("ml-IN", 0x0D00, 0x0D7F), ("ur-PK", 0x0600, 0x06FF),
+    ("ja-JP", 0x3040, 0x30FF), ("zh-CN", 0x4E00, 0x9FFF), ("ko-KR", 0xAC00, 0xD7AF), ("th-TH", 0x0E00, 0x0E7F),
 ]
 # (female, male)
 _DEFAULTS = {
@@ -200,6 +201,14 @@ _DEFAULTS = {
     "gu-IN": ("gu-IN-DhwaniNeural", "gu-IN-NiranjanNeural"),
     "ur-PK": ("ur-PK-UzmaNeural", "ur-PK-AsadNeural"),
     "en-IN": ("en-IN-NeerjaNeural", "en-IN-PrabhatNeural"),
+    "zh-CN": ("zh-CN-XiaoxiaoNeural", "zh-CN-YunxiNeural"),
+    "ja-JP": ("ja-JP-NanamiNeural", "ja-JP-KeitaNeural"),
+    "ko-KR": ("ko-KR-SunHiNeural", "ko-KR-InJoonNeural"),
+    "id-ID": ("id-ID-GadisNeural", "id-ID-ArdiNeural"),
+    "vi-VN": ("vi-VN-HoaiMyNeural", "vi-VN-NamMinhNeural"),
+    "th-TH": ("th-TH-PremwadeeNeural", "th-TH-NiwatNeural"),
+    "ar-SA": ("ar-SA-ZariyahNeural", "ar-SA-HamedNeural"),
+    "tr-TR": ("tr-TR-EmelNeural", "tr-TR-AhmetNeural"),
 }
 
 

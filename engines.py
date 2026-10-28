@@ -144,7 +144,7 @@ def catalog():
                 "gender": v.get("gender", ""),
                 "lang": v.get("lang", "Hindi"),
                 "locale": v.get("locale", "hi-IN"),
-                "country": "India",
+                "country": v.get("country", "India"),
                 "desc": v.get("desc") or f"{eng.get('label', eng['id'])} · AI voice",
                 "tag": eng.get("label", "Premium"),
                 "rate": "+0%", "pitch": "+0Hz", "real": True,

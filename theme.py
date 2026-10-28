@@ -104,7 +104,7 @@ def header_html(title: str, cookie_active: bool) -> str:
 
 def feature_cards() -> str:
     cards = [
-        ("mic", "Voice Studio", "Hindi, Telugu and English neural voices with pace, pitch and emotion control."),
+        ("mic", "Voice Studio", "Neural voices in 30+ languages with pace, pitch and emotion control."),
         ("video", "HD Video Downloader", "YouTube videos and Shorts, plus Instagram Reels, as MP4 when available."),
         ("music", "MP3 Extractor", "Pull clean audio from a video link in one tap."),
         ("image", "Thumbnails & DP", "Save thumbnails and profile pictures in full size."),
