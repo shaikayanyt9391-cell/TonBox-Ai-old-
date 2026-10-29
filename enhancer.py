@@ -98,32 +98,35 @@ def enhance(src, dst_mp3, dst_wav=None, strength="medium", denoise=True, clarity
             "peak_before": float(before["input_tp"]), "peak_after": float(after["input_tp"])}
 
 
-def polish(path, timeout=90):
-    """Auto-polish a generated voiceover IN PLACE: gentle clarity EQ, light compression and a standard
-    loudness (-16 LUFS, peak-safe) so every file sounds consistent. One fast ffmpeg pass.
-    Never raises: if anything goes wrong the original file is kept untouched."""
-    tmp = path + ".enh.mp3"
+def natural(src, dst, timeout=90):
+    """Make a second, enhanced copy of a generated voiceover (the original is never touched).
+    Cleans codec hiss, softens harsh/metallic highs, adds body and a tiny room feel so synthetic voices
+    sound less dry and less robotic, then evens loudness (-16 LUFS). One fast ffmpeg pass.
+    Returns True on success; never raises (on any problem the caller just keeps the original)."""
     try:
-        chain = ",".join(["highpass=f=60",
-                          "equalizer=f=220:t=q:w=1.2:g=-1.5",
-                          "equalizer=f=3200:t=q:w=1:g=1.5",
-                          "highshelf=f=9000:g=1",
-                          "acompressor=threshold=-21dB:ratio=2:attack=15:release=180:makeup=1.5",
-                          f"loudnorm=I={TARGET_LUFS}:TP=-1.5:LRA=11",
-                          "alimiter=limit=0.89"])
-        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", path, "-af", chain,
-                        "-ar", "44100", "-codec:a", "libmp3lame", "-b:a", "160k", tmp],
+        chain = ",".join([
+            "highpass=f=70",
+            "afftdn=nr=6:nf=-50",                                  # light hiss / codec-noise cleanup
+            "lowshelf=f=140:g=2",                                  # body / warmth
+            "equalizer=f=6000:t=q:w=1.5:g=-2.5",                   # soften metallic, buzzy highs
+            "equalizer=f=3000:t=q:w=1:g=1.2",                      # presence
+            "deesser=i=0.3:m=0.5:f=0.5",                           # tame harsh 's'
+            "aecho=0.9:0.9:28|53:0.10|0.06",                       # tiny room reflections (less dry)
+            "acompressor=threshold=-21dB:ratio=2:attack=15:release=180:makeup=1.5",
+            f"loudnorm=I={TARGET_LUFS}:TP=-1.5:LRA=11",
+            "alimiter=limit=0.89"])
+        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", src, "-af", chain,
+                        "-ar", "44100", "-codec:a", "libmp3lame", "-b:a", "160k", dst],
                        capture_output=True, timeout=timeout, check=True)
-        d0, d1 = duration(path), duration(tmp)
-        if os.path.getsize(tmp) > 1000 and abs(d1 - d0) <= max(0.3, d0 * 0.05):
-            os.replace(tmp, path)
-            return True
+        d0, d1 = duration(src), duration(dst)
+        ok = os.path.getsize(dst) > 1000 and abs(d1 - d0) <= max(0.4, d0 * 0.05)
+        if not ok and os.path.exists(dst):
+            os.remove(dst)
+        return ok
     except Exception:
-        pass
-    finally:
         try:
-            if os.path.exists(tmp):
-                os.remove(tmp)
+            if os.path.exists(dst):
+                os.remove(dst)
         except OSError:
             pass
-    return False
+        return False

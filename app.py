@@ -187,6 +187,10 @@ def load_history():
             return []
     return []
 
+def _enh_path(p):
+    return p[:-4] + "_enhanced.mp3" if p.endswith(".mp3") else p + "_enhanced.mp3"
+
+
 def save_history(entry):
     history = load_history()
     history.insert(0, entry)
@@ -374,9 +378,9 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
         raise
     usage_log.record(voice, len(clean_text), True, time.time() - _t0)
 
-    # Every generated voiceover is auto-enhanced (clarity + even loudness). Falls back to the original on any error.
+    # Second, enhanced copy (cleaner, warmer, less robotic). The normal file stays untouched; on any error only the normal file exists.
     try:
-        enhancer.polish(out_file)
+        enhancer.natural(out_file, _enh_path(out_file))
     except Exception:
         pass
 
@@ -539,15 +543,33 @@ elif st.session_state["nav_selection"] == "Text to Speech":
         if st.session_state.get("latest_tts_file") and os.path.exists(st.session_state["latest_tts_file"]):
             with open(st.session_state["latest_tts_file"], "rb") as f:
                 audio_bytes = f.read()
-            ios_ui.player(audio_bytes, title="Your voiceover",
+            _enh_file = _enh_path(st.session_state["latest_tts_file"])
+            _has_enh = os.path.exists(_enh_file)
+            st.markdown("**1. Normal voiceover**" if _has_enh else "**Your voiceover**")
+            ios_ui.player(audio_bytes, title="Normal voiceover",
                           subtitle=st.session_state.get("latest_tts_voice", ""))
             st.download_button(
-                label="⬇ Download Voiceover (MP3)",
+                label="⬇ Download Normal (MP3)",
                 data=audio_bytes,
                 file_name=os.path.basename(st.session_state["latest_tts_file"]),
                 mime="audio/mp3",
                 use_container_width=True,
+                key="dl_normal",
             )
+            if _has_enh:
+                with open(_enh_file, "rb") as f:
+                    enh_bytes = f.read()
+                st.markdown("**2. Enhanced voiceover** (cleaner, warmer, less robotic)")
+                ios_ui.player(enh_bytes, title="Enhanced voiceover",
+                              subtitle=st.session_state.get("latest_tts_voice", ""))
+                st.download_button(
+                    label="⬇ Download Enhanced (MP3)",
+                    data=enh_bytes,
+                    file_name=os.path.basename(_enh_file),
+                    mime="audio/mp3",
+                    use_container_width=True,
+                    key="dl_enhanced",
+                )
 
     with tab_hist:
         hist_items = load_history()
@@ -597,6 +619,19 @@ elif st.session_state["nav_selection"] == "History":
                             mime="audio/mp3",
                             key=f"dl_hist_{item['filename']}"
                         )
+                        _he = _enh_path(item['file'])
+                        if os.path.exists(_he):
+                            with open(_he, "rb") as f:
+                                _he_bytes = f.read()
+                            st.caption("Enhanced version")
+                            ios_ui.player(_he_bytes, title="Enhanced", subtitle=item['date'])
+                            st.download_button(
+                                label="⬇ Download Enhanced MP3",
+                                data=_he_bytes,
+                                file_name=os.path.basename(_he),
+                                mime="audio/mp3",
+                                key=f"dl_hist_enh_{item['filename']}"
+                            )
     render_compliance_footer()
 
 # ==========================================
