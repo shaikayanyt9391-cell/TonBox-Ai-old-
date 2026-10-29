@@ -11,6 +11,7 @@ import theme
 import streamlit as st
 import streamlit.components.v1 as components
 import ios_ui
+import enhancer
 import usage_log
 import site_settings
 
@@ -373,6 +374,12 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
         raise
     usage_log.record(voice, len(clean_text), True, time.time() - _t0)
 
+    # Every generated voiceover is auto-enhanced (clarity + even loudness). Falls back to the original on any error.
+    try:
+        enhancer.polish(out_file)
+    except Exception:
+        pass
+
     save_history({
         "text": clean_text[:90] + ("..." if len(clean_text) > 90 else ""),
         "voice": voice["name"],
@@ -459,7 +466,7 @@ if st.session_state["nav_selection"] == "Home":
 # ==========================================
 elif st.session_state["nav_selection"] == "Text to Speech":
     st.markdown(theme.section_title("mic", "Text to Speech", f"{VOICE_COUNT}+ voices in {LANG_COUNT}+ languages. English, Hindi, Spanish, Arabic, Japanese and many more."), unsafe_allow_html=True)
-    tab_create, tab_hist = st.tabs(["Create", "History"])
+    tab_create, tab_hist, tab_enh = st.tabs(["Create", "History", "Enhance"])
 
     with tab_create:
         active_voice = st.session_state["selected_voice_obj"]
@@ -555,6 +562,10 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                     if os.path.exists(item['file']):
                         with open(item['file'], "rb") as f:
                             ios_ui.player(f.read(), title=item['voice'], subtitle=item['date'])
+
+    with tab_enh:
+        import enhance_ui
+        enhance_ui.render(ios_ui)
 
     render_compliance_footer()
 
