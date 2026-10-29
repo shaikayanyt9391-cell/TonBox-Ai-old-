@@ -10,4 +10,4 @@ jobs:
         run: python3 tools/check_site.py
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
-        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        env: { GITHUB_TOKEN: "${{ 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 }}" }
