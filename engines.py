@@ -51,7 +51,7 @@ def _load():
     for e in data:
         if not (e.get("enabled", True) and e.get("id") and e.get("voices")):
             continue
-        if e.get("kind", "gradio") in ("gradio", "omnivoice", "omnivoice_clone"):
+        if e.get("kind", "gradio") in ("gradio",):
             e["space"] = os.path.expandvars(e.get("space", ""))
             if not e["space"] or "$" in e["space"]:
                 if os.environ.get("GIST_ID", "").strip():
@@ -78,7 +78,7 @@ _GIST_MAX_AGE = 300  # ignore workers that have not reported for 5 minutes
 
 
 def _gist_spaces():
-    """Live OmniVoice worker links (newest first), read from the private gist in GIST_ID.
+    """Live GPU worker links (newest first), read from the private gist in GIST_ID.
     Each worker writes <name>.json = {"url": ..., "ts": ...} about once a minute."""
     gid = os.environ.get("GIST_ID", "").strip()
     if not gid:
@@ -144,7 +144,7 @@ def catalog():
                 "gender": v.get("gender", ""),
                 "lang": v.get("lang", "Hindi"),
                 "locale": v.get("locale", "hi-IN"),
-                "country": v.get("country", "India"),
+                "country": "India",
                 "desc": v.get("desc") or f"{eng.get('label', eng['id'])} · AI voice",
                 "tag": eng.get("label", "Premium"),
                 "rate": "+0%", "pitch": "+0Hz", "real": True,
@@ -260,60 +260,6 @@ def _prep_ref(path):
     return out if os.path.exists(out) else src
 
 
-def _omni_args(plist, v):
-    args = []
-    for p in plist:
-        n = (str(p.get("label") or "") + " " + str(p.get("parameter_name") or "")).lower()
-        d = p.get("parameter_default")
-        if "reference" in n or "ref_" in n or "prompt_audio" in n:
-            val = v.get("ref_audio", d) if "audio" in n else v.get("ref_text", "")
-        elif "instruct" in n:
-            val = v.get("instruct", "")
-        elif "language" in n or "lang" in n:
-            val = _lang_value(p, v.get("language", "Auto"))
-        elif "step" in n:
-            val = v.get("steps", 32)
-        elif "guidance" in n or "cfg" in n:
-            val = 2.0
-        elif "denois" in n or "preprocess" in n or "pre-process" in n or "postprocess" in n or "post-process" in n:
-            val = True
-        elif "speed" in n:
-            val = 1.0
-        elif "duration" in n:
-            val = None
-        elif any(k in n for k in _CAT):
-            cat = next(c for k, c in _CAT.items() if k in n)
-            val = v.get("choices", {}).get(cat, "Auto") or "Auto"
-        elif "text" in n:
-            val = v["text"]
-        else:
-            val = d
-        args.append(val)
-    return args
-
-
-def _omnivoice_one(eng, params, mode="design"):
-    cl_holder = {}
-    _gradio_client(eng, cl_holder)
-    cl = cl_holder["c"]
-    if mode == "clone":
-        from gradio_client import handle_file
-        params = dict(params, ref_audio=handle_file(_prep_ref(params["ref_audio"])))
-    eps = cl.view_api(return_format="dict").get("named_endpoints", {})
-    api, spec = next(((k, x) for k, x in eps.items() if mode in k.lower()), (None, None))
-    if not api:
-        raise RuntimeError(f"OmniVoice Space has no '{mode}' endpoint")
-    res = cl.predict(*_omni_args(spec.get("parameters", []), params), api_name=api)
-    audio = res[0] if isinstance(res, (list, tuple)) else res
-    status = res[1] if isinstance(res, (list, tuple)) and len(res) > 1 else ""
-    if isinstance(audio, dict):
-        audio = audio.get("path") or audio.get("value")
-    if str(status).strip().lower().startswith("error") or not audio:
-        raise RuntimeError(str(status)[:200] or "no audio")
-    with open(audio, "rb") as f:
-        return f.read()
-
-
 def _http(eng, params):
     body = json.dumps(_fill(eng.get("body", {"text": "{text}"}), params)).encode()
     headers = {"Content-Type": "application/json"}
@@ -387,8 +333,6 @@ def synth(text, voice_id, out_mp3, rate_pct=0):
     try:
         kind = eng.get("kind", "gradio")
         audio = (_gradio(eng, params) if kind == "gradio"
-                 else _omnivoice(eng, params) if kind == "omnivoice"
-                 else _omnivoice(eng, params, "clone") if kind == "omnivoice_clone"
                  else _voicestudio(eng, params) if kind == "voicestudio"
                  else _piper(eng, params) if kind == "piper"
                  else _http(eng, params))
@@ -424,41 +368,6 @@ _SRV_FAILS = 2    # failures in a row before a server is skipped
 _SRV_PAUSE = 240  # seconds a failing server is skipped
 
 
-def _omnivoice(eng, params, mode="design"):
-    """GPU servers are tried one by one: live workers from the gist first (GIST_ID), then the comma-separated
-    OMNIVOICE_SPACE list. A server that fails twice in a row is skipped for a few minutes so visitors do not
-    wait on a dead one. If every server is down the caller falls back to Edge."""
-    spaces = list(_gist_spaces())
-    for x in str(eng.get("space", "")).split(","):
-        x = x.strip()
-        if x and x not in spaces:
-            spaces.append(x)
-    if not spaces:
-        raise RuntimeError("no OmniVoice server configured")
-    now = time.time()
-    live = [sp for sp in spaces if _srv_state.get(sp, {}).get("until", 0) <= now]
-    if not live:
-        raise RuntimeError("all GPU servers are paused after failures; using Edge")
-    last = None
-    for sp in live:
-        e2 = dict(eng, space=sp, id=f"{eng['id']}@{sp}")
-        try:
-            out = _omnivoice_one(e2, params, mode)
-            _srv_state[sp] = {"fails": 0, "until": 0}
-            return out
-        except Exception as ex:  # noqa: BLE001
-            last = ex
-            _clients.pop(e2["id"], None)  # drop dead client so it reconnects next time
-            st = _srv_state.setdefault(sp, {"fails": 0, "until": 0})
-            st["fails"] += 1
-            print(f"[gpu] {sp} failed ({st['fails']}): {str(ex)[:140]}", flush=True)
-            if st["fails"] >= _SRV_FAILS:
-                st["until"] = time.time() + _SRV_PAUSE
-                st["fails"] = 0
-                print(f"[gpu] {sp} paused for {_SRV_PAUSE}s", flush=True)
-    raise last or RuntimeError("no OmniVoice server worked")
-
-
 def _voicestudio_one(base, eng, params):
     """One VoiceStudio server: OpenAI-compatible POST {base}/v1/audio/speech -> audio bytes."""
     key = os.environ.get(eng.get("key_env", "VOICESTUDIO_API_KEY"), "").strip()
@@ -480,7 +389,7 @@ def _voicestudio_one(base, eng, params):
 
 def _voicestudio(eng, params):
     """VoiceStudio (github.com/debpalash/VoiceStudio) self-hosted server(s). `url` may be a comma-separated
-    list (VOICESTUDIO_URL=https://a,https://b). Same per-server pause logic as the OmniVoice GPU workers;
+    list (VOICESTUDIO_URL=https://a,https://b). Same per-server pause logic as the GPU GPU workers;
     if every server is down the caller falls back to Edge."""
     urls = [x.strip() for x in str(eng.get("url", "")).split(",") if x.strip()]
     now = time.time()

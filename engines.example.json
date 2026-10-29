@@ -38,24 +38,6 @@
    ]
   },
   {
-   "id": "clone",
-   "label": "My Voices",
-   "enabled": true,
-   "kind": "omnivoice_clone",
-   "space": "${OMNIVOICE_SPACE}",
-   "voices": [
-    {
-     "key": "hindi_calm",
-     "name": "Meera (Hindi, Calm)",
-     "gender": "Female",
-     "lang": "Hindi",
-     "locale": "hi-IN",
-     "ref_audio": "custom_voices/my_hindi_ref.mp3",
-     "ref_text": "(optional: exact words spoken in the clip)"
-    }
-   ]
-  },
-  {
    "id": "vs",
    "label": "VoiceStudio",
    "enabled": false,
@@ -72,7 +54,7 @@
      "gender": "Female",
      "lang": "Hindi",
      "locale": "hi-IN",
-     "desc": "VoiceStudio \u00b7 AI voice",
+     "desc": "VoiceStudio · AI voice",
      "vs_voice": "alloy"
     }
    ]

@@ -1,5 +1,5 @@
 # TonBox AI Streamlit app (tonboxai.online/text-to-speech/)
-Free TTS studio: edge-tts (main, 30+ languages) + optional engines in engines.json (Piper, OmniVoice via Gradio Space/worker).
+Free TTS studio: edge-tts (30+ languages). Optional free local engine (Piper) via engines.json, disabled by default.
 Hosted on Render (free, 512 MB RAM -> no big models in-process).
 ## Rules
 - Secrets only via env vars (see .env.example). Never commit .env.

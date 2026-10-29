@@ -2,7 +2,7 @@
 """
 hinglish.py -- TonBox AI text front-end for Hindi / Hinglish voices.
 
-Sits in front of every engine (Edge, OmniVoice, Piper, VoiceStudio), so all of them benefit.
+Sits in front of every engine (Edge, Piper, VoiceStudio), so all of them benefit.
 Pure Python, no extra packages, no network. Anything it does not understand is left untouched,
 so the worst case is "same as before".
 
