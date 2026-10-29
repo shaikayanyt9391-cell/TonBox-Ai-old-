@@ -380,7 +380,7 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
 
     # Second, enhanced copy (cleaner, warmer, less robotic). The normal file stays untouched; on any error only the normal file exists.
     try:
-        enhancer.natural(out_file, _enh_path(out_file))
+        st.session_state["latest_tts_enh_info"] = enhancer.natural(out_file, _enh_path(out_file))
     except Exception:
         pass
 
@@ -559,7 +559,10 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             if _has_enh:
                 with open(_enh_file, "rb") as f:
                     enh_bytes = f.read()
-                st.markdown("**2. Enhanced voiceover** (cleaner, warmer, less robotic)")
+                _ei = st.session_state.get("latest_tts_enh_info") or {}
+                _pitch_txt = f"pitch +{_ei['pitch_hz']:.0f} Hz, " if _ei.get("pitch_hz") else ""
+                st.markdown("**2. Enhanced voiceover**")
+                st.caption(f"{_pitch_txt}cleaner, warmer, softer highs, natural room feel, balanced volume")
                 ios_ui.player(enh_bytes, title="Enhanced voiceover",
                               subtitle=st.session_state.get("latest_tts_voice", ""))
                 st.download_button(

@@ -1,6 +1,6 @@
 # TonBox AI Streamlit app (tonboxai.online/text-to-speech/)
 Free TTS studio: edge-tts (30+ languages). Optional free local engine (Piper) via engines.json, disabled by default.
-Each generation makes 2 files: normal + enhanced (enhancer.natural; normal is never modified). Voice Enhancer tab: enhancer.py (ffmpeg + RNNoise model in models/), UI in enhance_ui.py, 1 job at a time.
+Each generation makes 2 files: normal + enhanced (enhancer.natural: random +15..25 Hz pitch lift + cleanup; normal is never modified). Enhance tab: no type= filter (Android greys out MP3), limit ENHANCE_MAX_MB=500. Voice Enhancer tab: enhancer.py (ffmpeg + RNNoise model in models/), UI in enhance_ui.py, 1 job at a time.
 Hosted on Render (free, 512 MB RAM -> no big models in-process).
 ## Rules
 - Secrets only via env vars (see .env.example). Never commit .env.
