@@ -49,6 +49,28 @@ EMOTIONS = {
     "news":    (2, 0, 4, 0.9),
     "warm":    (1, 3, 2, 0.95),
     "friend":  (1, 3, 2, 0.95),
+    # ElevenLabs-style expressive tags (rate %, pitch Hz, volume %, pause multiplier)
+    "thought": (-10, -2, -4, 1.5),
+    "curious": (0, 5, 0, 1.0),
+    "confid":  (-2, -2, 6, 1.0),
+    "nervous": (7, 4, -6, 0.8),
+    "sarcas":  (-8, -3, 0, 1.2),
+    "tired":   (-16, -6, -10, 1.6),
+    "sleep":   (-18, -8, -14, 1.7),
+    "surpris": (6, 10, 8, 0.9),
+    "shout":   (8, 6, 22, 0.8),
+    "whisper": (-10, -3, -26, 1.4),
+    "gentle":  (-8, -2, -8, 1.3),
+    "playful": (4, 6, 4, 0.9),
+    "myster":  (-12, -5, -6, 1.5),
+    "urgent":  (12, 5, 12, 0.7),
+    "disappoint": (-10, -6, -6, 1.4),
+    "annoy":   (6, -2, 10, 0.9),
+    "relieve": (-4, 2, -2, 1.2),
+    "hopeful": (0, 4, 2, 1.1),
+    "proud":   (-2, 3, 8, 1.1),
+    "cry":     (-14, -4, -10, 1.6),
+    "laugh":   (6, 8, 8, 0.8),
 }
 
 
@@ -266,6 +288,21 @@ def _make_silence(ms, path):
     )
 
 
+_SFX_FILTERS = {  # (ffmpeg filter chain on pink noise, duration s) -- soft breaths, deliberately quiet
+    "sigh": ("anoisesrc=color=pink:amplitude=0.7:d=1.0:r=24000,highpass=f=250,lowpass=f=2600,"
+             "afade=t=in:st=0:d=0.30,afade=t=out:st=0.35:d=0.65,volume=0.95", 1.0),
+    "gasp": ("anoisesrc=color=pink:amplitude=0.7:d=0.45:r=24000,highpass=f=500,lowpass=f=4200,"
+             "afade=t=in:st=0:d=0.22,afade=t=out:st=0.25:d=0.20,volume=1.0", 0.45),
+}
+
+
+async def _synth_sfx(name, path):
+    flt, _d = _SFX_FILTERS.get(name, _SFX_FILTERS["sigh"])
+    await asyncio.to_thread(subprocess.run,
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", flt, "-c:a", "libmp3lame", "-b:a", "64k", path],
+        check=True)
+
+
 async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion="neutral", voice_meta=None, mixed="smart", hinglish=False):
     # 1) tags ([excited], [pause 1s]) + optional Hinglish conversion, 2) per-sentence emotion (tag > auto > chosen)
     segs = (hinglish_mod.plan(text, convert=bool(hinglish) and _is_hindi_voice(voice))
@@ -273,6 +310,9 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
     auto = "auto" in (emotion or "").lower()
     units = []  # (sentence, para_end, emotion_tuple, extra_pause_ms, emotion_label)
     for seg_text, seg_emo, seg_pause in segs:
+        if hinglish_mod and seg_text.startswith(hinglish_mod.SFX_MARK):   # [sighs] [gasps]: a sound, not words
+            units.append((seg_text, False, _emotion_params("neutral"), seg_pause, "neutral"))
+            continue
         t = clean_text(seg_text)
         if not t:
             if units and seg_pause:
@@ -302,9 +342,12 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
     with tempfile.TemporaryDirectory() as tmp:
         paths, tasks = [], []
         for i, (sent, _pe, emo, _extra, label) in enumerate(units):
-            rs, ps, vs = _sentence_prosody(sent, i, rate, pitch, volume, emo)
             p = os.path.join(tmp, f"s{i:04d}.mp3")
             paths.append(p)
+            if hinglish_mod and sent.startswith(hinglish_mod.SFX_MARK):
+                tasks.append(_synth_sfx(sent[len(hinglish_mod.SFX_MARK):], p))
+                continue
+            rs, ps, vs = _sentence_prosody(sent, i, rate, pitch, volume, emo)
             gender = (voice_meta or {}).get("gender", "")
             v_for = voice if (voice_meta or {}).get("provider") == "azure" else pick_voice(sent, voice, gender, mixed)
             if engines and engines.is_ext(voice):

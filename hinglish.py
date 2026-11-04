@@ -276,6 +276,7 @@ def convert_text(text):
 _TAG = re.compile(r"\[\s*(/|[A-Za-z]+(?:\s+[A-Za-z]+)?)\s*(?:[:=\s]\s*(\d+(?:\.\d+)?)\s*(ms|sec|s)?)?\s*\]")
 
 _EMO_ALIAS = {
+    # --- basics (unchanged) ---
     "excited": "excited", "excite": "excited", "energetic": "energetic", "hype": "excited",
     "happy": "happy", "khush": "happy", "cheerful": "happy", "warm": "warm", "friendly": "warm",
     "sad": "sad", "udaas": "sad", "emotional": "sad",
@@ -283,14 +284,53 @@ _EMO_ALIAS = {
     "angry": "angry", "gussa": "angry", "intense": "angry",
     "serious": "serious", "news": "news", "anchor": "news",
     "story": "story", "narrator": "story", "dramatic": "story",
-    "soft": "soft", "whisper": "soft", "intimate": "soft",
+    "soft": "soft", "intimate": "soft",
     "neutral": "neutral", "normal": "neutral", "reset": "neutral", "/": "neutral",
+    # --- ElevenLabs-style expressive tags ---
+    "whisper": "whisper", "whispering": "whisper", "quiet": "whisper",
+    "shout": "shout", "shouting": "shout", "yelling": "shout", "yell": "shout", "loud": "shout",
+    "thoughtful": "thoughtful", "reflective": "thoughtful", "pensive": "thoughtful", "thinking": "thoughtful",
+    "curious": "curious", "interested": "curious", "intrigued": "curious",
+    "confident": "confident", "assured": "confident", "bold": "confident",
+    "nervous": "nervous", "anxious": "nervous", "worried": "nervous", "scared": "nervous",
+    "sarcastic": "sarcastic", "sarcasm": "sarcastic", "dry": "sarcastic", "ironic": "sarcastic",
+    "tired": "tired", "exhausted": "tired", "weary": "tired", "bored": "tired",
+    "sleepy": "sleepy", "drowsy": "sleepy",
+    "surprised": "surprised", "shocked": "surprised", "amazed": "surprised", "astonished": "surprised",
+    "gentle": "gentle", "tender": "gentle", "kind": "gentle", "caring": "gentle",
+    "playful": "playful", "mischievous": "playful", "teasing": "playful", "joking": "playful", "fun": "playful",
+    "mysterious": "mysterious", "ominous": "mysterious", "eerie": "mysterious", "suspenseful": "mysterious",
+    "urgent": "urgent", "hurried": "urgent", "rushed": "urgent", "fast": "urgent",
+    "disappointed": "disappointed", "upset": "disappointed", "frustrated": "disappointed",
+    "annoyed": "annoyed", "irritated": "annoyed", "impatient": "annoyed",
+    "relieved": "relieved", "relief": "relieved",
+    "hopeful": "hopeful", "optimistic": "hopeful", "inspired": "hopeful",
+    "proud": "proud", "triumphant": "proud",
+    "crying": "crying", "sobbing": "crying", "tearful": "crying",
+    "slow": "calm", "gambhir": "serious",
 }
+# sounds that are not words. "breath" ones are synthesised noise; "spoken" ones are read out by the voice.
+SFX_MARK = "\ue000"
+_SFX_SOUND = {"sigh": "sigh", "exhale": "sigh", "gasp": "gasp", "inhale": "gasp", "breath": "gasp", "breathe": "gasp"}
+_SFX_SPOKEN = {"laugh": ("Ha ha ha!", "laugh"), "laughing": ("Ha ha ha!", "laugh"), "chuckle": ("Heh heh.", "playful"),
+               "giggle": ("Hee hee!", "playful"), "ahem": ("Ahem.", "neutral"), "clear": ("Ahem.", "neutral"),
+               "hmm": ("Hmm.", "thoughtful"), "hm": ("Hmm.", "thoughtful"), "sniff": ("", "")}
 _PAUSE_NAMES = ("pause", "break", "wait", "gap", "ruko")
+
+
+def _norm(name):
+    n = name.lower().strip()
+    if n in _EMO_ALIAS or n in _SFX_SOUND or n in _SFX_SPOKEN:
+        return n
+    for cand in (n.split()[0], n.rstrip("s"), n.split()[0].rstrip("s")):
+        if cand in _EMO_ALIAS or cand in _SFX_SOUND or cand in _SFX_SPOKEN:
+            return cand
+    return n
 
 
 def split_tags(text):
     """-> [(chunk, emotion_key or None, pause_after_ms)].  Emotion stays until the next tag.
+    Sound tags ([sighs] [gasps]) become a chunk starting with SFX_MARK; [laughs] etc. become spoken text.
     Unknown [brackets] are left in place (the engine strips them later, like before)."""
     segs, last, emo = [], 0, None
 
@@ -301,18 +341,30 @@ def split_tags(text):
             segs[-1][2] += pause
 
     for m in _TAG.finditer(text or ""):
-        name = m.group(1).lower().strip()
-        if any(p in name for p in _PAUSE_NAMES):
+        raw = m.group(1).lower().strip()
+        if any(p in raw for p in _PAUSE_NAMES):
             if m.group(2):
                 v = float(m.group(2))
                 ms = v if m.group(3) == "ms" else v * 1000
             else:
-                ms = 1000 if "long" in name else 600
+                ms = 1100 if "long" in raw else 350 if "short" in raw else 600
             flush(text[last:m.start()], int(min(ms, 5000)))
             last = m.end()
-        elif name in _EMO_ALIAS or name.split()[0] in _EMO_ALIAS:
+            continue
+        key = _norm(raw)
+        if key in _SFX_SOUND:
             flush(text[last:m.start()])
-            emo = _EMO_ALIAS.get(name) or _EMO_ALIAS[name.split()[0]]
+            segs.append([SFX_MARK + _SFX_SOUND[key], emo, 0])
+            last = m.end()
+        elif key in _SFX_SPOKEN:
+            flush(text[last:m.start()])
+            spoken, lab = _SFX_SPOKEN[key]
+            if spoken:
+                segs.append([spoken, lab if lab != "laugh" else "laugh", 0])
+            last = m.end()
+        elif key in _EMO_ALIAS:
+            flush(text[last:m.start()])
+            emo = _EMO_ALIAS[key]
             last = m.end()
     flush((text or "")[last:])
     return [tuple(s) for s in segs]
@@ -321,7 +373,7 @@ def split_tags(text):
 def plan(text, convert=True):
     out = []
     for chunk, emo, pause in split_tags(text):
-        out.append((convert_text(chunk) if convert else chunk, emo, pause))
+        out.append((chunk if (chunk.startswith(SFX_MARK) or not convert) else convert_text(chunk), emo, pause))
     return out
 
 

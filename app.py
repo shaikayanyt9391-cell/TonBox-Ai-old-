@@ -487,8 +487,27 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             height=220, max_chars=5000, key="tts_script_box", label_visibility="collapsed",
         )
         st.caption(f"{len(script_input):,} / 5,000 characters")
-        st.caption("💡 Add feeling: type [excited] [happy] [sad] [calm] [angry] [whisper] before a line, "
-                   "and [pause 1s] for a break. Or pick 🧠 Auto Emotion in Voice settings.")
+        st.caption("💡 Add feeling and sounds: tap the tags below, or type [excited] [whisper] [thoughtful] [sighs] [laughs] "
+                   "before a line, and [short pause] or [pause 1s] for a break. Or pick 🧠 Auto Emotion in Voice settings.")
+
+        _EMO_TAGS = ["excited", "happy", "sad", "calm", "angry", "whisper", "thoughtful", "curious", "confident", "nervous",
+                     "sarcastic", "tired", "surprised", "shouting", "gentle", "playful", "mysterious", "urgent"]
+        _SND_TAGS = ["short pause", "pause", "long pause", "sighs", "gasps", "laughs", "clears throat"]
+
+        def _add_tag(group):
+            tag = st.session_state.get(group)
+            if tag:
+                cur = st.session_state.get("tts_script_box", "")
+                add = f"[{tag}] "
+                if len(cur) + len(add) <= 5000:
+                    st.session_state["tts_script_box"] = (cur.rstrip() + " " if cur.strip() else "") + add
+                st.session_state[group] = None
+
+        if hasattr(st, "pills"):
+            with st.expander("Emotions and sounds (tap to add)", icon=":material/mood:"):
+                st.caption("Tap a tag to add it to your script. A feeling stays until the next tag, so put it before the line it should colour.")
+                st.pills("Feelings", _EMO_TAGS, selection_mode="single", key="tag_emo", on_change=_add_tag, args=("tag_emo",))
+                st.pills("Sounds and pauses", _SND_TAGS, selection_mode="single", key="tag_snd", on_change=_add_tag, args=("tag_snd",))
 
         with st.expander("Voice settings", icon=":material/tune:"):
             emotion_choice = st.selectbox("Emotion", list(EMOTION_STYLES.keys()), key="tts_emotion")
@@ -562,7 +581,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 _ei = st.session_state.get("latest_tts_enh_info") or {}
                 _pitch_txt = f"pitch +{_ei['pitch_hz']:.0f} Hz, " if _ei.get("pitch_hz") else ""
                 st.markdown("**2. Enhanced voiceover**")
-                st.caption(f"{_pitch_txt}cleaner, warmer, softer highs, natural room feel, balanced volume")
+                st.caption(f"{_pitch_txt}cleaner, warmer, softer highs, smooth and natural, no echo, balanced volume")
                 ios_ui.player(enh_bytes, title="Enhanced voiceover",
                               subtitle=st.session_state.get("latest_tts_voice", ""))
                 st.download_button(
