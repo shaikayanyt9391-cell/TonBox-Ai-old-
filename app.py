@@ -12,6 +12,8 @@ import streamlit as st
 import streamlit.components.v1 as components
 import ios_ui
 import enhancer
+import autotag
+import threading
 import usage_log
 import site_settings
 
@@ -357,7 +359,7 @@ def voice_dialog():
             st.session_state["preview_error"] = None
 
 def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutral (Natural)",
-                      style_rate=0, style_pitch=0, mixed="smart", hinglish=False):
+                      style_rate=0, style_pitch=0, mixed="smart", hinglish=False, progress=None, auto_sounds=False):
     clean_text = sanitize_speech_text(text)
     out_name = f"speech_{int(time.time())}.mp3"
     try:
@@ -372,6 +374,7 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
             text, voice["id"], out_file,  # raw text: tags like [excited] are read by tts_engine, which cleans it itself
             rate=speed_pct + style_rate, pitch=pitch_pct + style_pitch,
             emotion=emotion, voice_meta=voice, mixed=mixed, hinglish=hinglish,
+            progress=progress, auto_sounds=auto_sounds,
         )
     except Exception:
         usage_log.record(voice, len(clean_text), False, time.time() - _t0)
@@ -379,10 +382,8 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
     usage_log.record(voice, len(clean_text), True, time.time() - _t0)
 
     # Second, enhanced copy (cleaner, warmer, less robotic). The normal file stays untouched; on any error only the normal file exists.
-    try:
-        st.session_state["latest_tts_enh_info"] = enhancer.natural(out_file, _enh_path(out_file))
-    except Exception:
-        pass
+    # (runs in the background so the normal voiceover is ready immediately; the page shows the enhanced one when it lands)
+    threading.Thread(target=enhancer.natural, args=(out_file, _enh_path(out_file)), daemon=True).start()
 
     save_history({
         "text": clean_text[:90] + ("..." if len(clean_text) > 90 else ""),
@@ -494,6 +495,9 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                      "sarcastic", "tired", "surprised", "shouting", "gentle", "playful", "mysterious", "urgent"]
         _SND_TAGS = ["short pause", "pause", "long pause", "sighs", "gasps", "laughs", "clears throat"]
 
+        def _apply_tags(t):
+            st.session_state["tts_script_box"] = t[:5000]
+
         def _add_tag(group):
             tag = st.session_state.get(group)
             if tag:
@@ -510,7 +514,11 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 st.pills("Sounds and pauses", _SND_TAGS, selection_mode="single", key="tag_snd", on_change=_add_tag, args=("tag_snd",))
 
         with st.expander("Voice settings", icon=":material/tune:"):
-            emotion_choice = st.selectbox("Emotion", list(EMOTION_STYLES.keys()), key="tts_emotion")
+            _AUTO_IDX = next((i for i, k in enumerate(EMOTION_STYLES) if "Auto" in k), 0)
+            emotion_choice = st.selectbox("Emotion", list(EMOTION_STYLES.keys()), index=_AUTO_IDX, key="tts_emotion",
+                                          help="Auto reads your whole script and adds the right feeling and pauses where the story needs them. Tags you type always win.")
+            auto_sounds = st.toggle("Auto sounds (sighs, gasps)", value=False, key="tts_auto_sounds",
+                                    help="Adds soft synthetic sighs and gasps at sad or surprising lines. Off by default.")
             hinglish_on = st.toggle(
                 "Hinglish smart mode", value=True, key="tts_hinglish",
                 help="Turns Roman Hindi (kya haal hai) into proper Hindi pronunciation and reads numbers, money and "
@@ -529,11 +537,21 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 pitch_val = st.slider("Pitch", -30, 30, 0, 5, format="%dHz",
                                       help="Lower on the left, higher on the right. 0 is the natural pitch.")
 
-        if script_input.strip() and (hinglish_on or "[" in script_input):
+        _auto_sel = "Auto" in emotion_choice
+        if script_input.strip() and (hinglish_on or "[" in script_input or _auto_sel):
             _conv = hinglish_on and tts_engine._is_hindi_voice(active_voice["id"])
             with st.expander("Preview: how your script will be read", icon=":material/visibility:"):
                 if hinglish_on and not _conv:
                     st.caption("Hinglish conversion is used with Hindi or Multilingual voices. This voice reads your text as typed.")
+                if _auto_sel:
+                    _tagged, _plan = autotag.tag_script(script_input, sounds=auto_sounds)
+                    if _plan:
+                        st.markdown("**Auto emotions** (added where your script needs them)")
+                        st.text(_tagged)
+                        st.button("Use this tagged script", key="btn_apply_tags", on_click=_apply_tags, args=(_tagged,))
+                    else:
+                        st.caption("Your script already has tags, so they are used exactly as written.")
+                    st.markdown("**How it will be read**")
                 st.text(hinglish.preview(script_input, convert=_conv))
 
         if st.button("✨ GENERATE VOCAL AUDIO (FREE)", key="btn_gen_main", use_container_width=True):
@@ -545,14 +563,19 @@ elif st.session_state["nav_selection"] == "Text to Speech":
             elif len(script_input) > 5000:
                 st.error("Character limit exceeded! Please keep your text within 5,000 characters.")
             else:
-                with st.spinner("Synthesizing neural audio track with natural human tone..."):
+                with st.spinner("Reading your script and adding the right feeling..."):
+                    _bar = st.progress(0.02, text="Starting...")
+                    def _prog(d, t):
+                        _bar.progress(min(1.0, d / max(t, 1)), text=f"Generating voice: part {d} of {t}")
                     try:
                         gen_file = synthesize_speech(
                             script_input, active_voice, speed_val, pitch_val, emotion_choice,
                             style_rate=_st[0], style_pitch=_st[1],
                             mixed="smart" if mixed_label.startswith("Smart") else "off",
-                            hinglish=hinglish_on,
+                            hinglish=hinglish_on, progress=_prog, auto_sounds=auto_sounds,
                         )
+                        _bar.empty()
+                        st.session_state["latest_tts_ts"] = time.time()
                         st.session_state["latest_tts_file"] = gen_file
                         st.session_state["latest_tts_voice"] = active_voice["name"]
                         st.success("Generated! Play or download below.")
@@ -564,7 +587,8 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 audio_bytes = f.read()
             _enh_file = _enh_path(st.session_state["latest_tts_file"])
             _has_enh = os.path.exists(_enh_file)
-            st.markdown("**1. Normal voiceover**" if _has_enh else "**Your voiceover**")
+            _enh_pending = (not _has_enh) and time.time() - st.session_state.get("latest_tts_ts", 0) < 300
+            st.markdown("**1. Normal voiceover**" if (_has_enh or _enh_pending) else "**Your voiceover**")
             ios_ui.player(audio_bytes, title="Normal voiceover",
                           subtitle=st.session_state.get("latest_tts_voice", ""))
             st.download_button(
@@ -575,10 +599,21 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                 use_container_width=True,
                 key="dl_normal",
             )
+            if _enh_pending:
+                @st.fragment(run_every=2)
+                def _enh_wait():
+                    if os.path.exists(_enh_file):
+                        st.rerun()
+                    st.caption("✨ Enhanced version is being prepared... it will appear here in a few seconds.")
+                _enh_wait()
             if _has_enh:
                 with open(_enh_file, "rb") as f:
                     enh_bytes = f.read()
-                _ei = st.session_state.get("latest_tts_enh_info") or {}
+                try:
+                    with open(_enh_file + ".json") as _jf:
+                        _ei = json.load(_jf)
+                except Exception:
+                    _ei = {}
                 _pitch_txt = f"pitch +{_ei['pitch_hz']:.0f} Hz, " if _ei.get("pitch_hz") else ""
                 st.markdown("**2. Enhanced voiceover**")
                 st.caption(f"{_pitch_txt}cleaner, warmer, softer highs, smooth and natural, no echo, balanced volume")

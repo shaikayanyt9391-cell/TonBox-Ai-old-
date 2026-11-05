@@ -2,7 +2,7 @@
 
 natural(): makes a clearly different "enhanced" copy of a generated (TTS) voiceover:
   random pitch lift of +15..+25 Hz, hiss cleanup, warmth, softened metallic highs,
-  de-essing, harmonic "air", early room reflections, compression and -16 LUFS loudness.
+  de-essing, harmonic "air", gentle saturation, compression and -16 LUFS loudness. No echo / reverb.
 enhance(): cleans a user's own recording (RNNoise + FFT denoise, clarity EQ, two-pass loudness).
 Neither tool can turn a synthetic voice into a real human; they remove the dry/robotic edge and noise.
 """
@@ -155,7 +155,7 @@ def enhance(src, dst_mp3, dst_wav=None, strength="medium", denoise=True, clarity
             ln = (f"loudnorm=I={TARGET_LUFS}:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
                   f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
             final = os.path.join(td, "final.wav")
-            _run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", mid, "-af", ln + ",alimiter=limit=0.89", "-ar", "48000", final], to)
+            _run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", mid, "-af", ln + ",alimiter=limit=0.89:level=disabled", "-ar", "48000", final], to)
         br = "192k" if dur <= 1200 else "128k"
         _run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", final, "-codec:a", "libmp3lame", "-b:a", br, dst_mp3], to)
         if dst_wav:
@@ -169,10 +169,16 @@ def enhance(src, dst_mp3, dst_wav=None, strength="medium", denoise=True, clarity
 
 
 # ---------------------------------------------------------------- generated voiceovers
-def natural(src, dst, timeout=120, hz=None):
+import threading
+_NAT_LOCK = threading.Semaphore(1)     # one enhancement at a time (Render free has a tiny CPU)
+
+
+def natural(src, dst, timeout=300, hz=None):
     """Create the enhanced copy of a generated voiceover (original untouched).
     Returns {"pitch_hz": ...} on success, None on any problem (caller keeps only the normal file)."""
+    part = dst + ".part.mp3"
     try:
+        _NAT_LOCK.acquire()
         plan = pitch_plan(src, hz)
         chain = ",".join([
             "highpass=f=75",
@@ -185,24 +191,32 @@ def natural(src, dst, timeout=120, hz=None):
             "equalizer=f=6000:t=q:w=1.5:g=-3.5",                   # soften metallic, buzzy highs
             "deesser=i=0.4:m=0.5:f=0.5",                           # tame harsh 's'
             "aexciter=level_in=1:level_out=1:amount=1.5:drive=6:blend=0:freq=5000:ceil=15000:listen=0",  # natural harmonic air
-            "aecho=0.88:0.9:22|47|83:0.16|0.11|0.06",              # early room reflections (less dry)
+            "equalizer=f=4500:t=q:w=2:g=-1.5",                     # extra de-harsh (synthetic edge)
+            "highshelf=f=11000:g=1.5",                             # open, airy top end
+            "asoftclip=type=tanh:threshold=0.85",                  # gentle tape-like warmth (adds smooth harmonics)
             "acompressor=threshold=-24dB:ratio=3:attack=8:release=140:makeup=3",
             f"loudnorm=I={TARGET_LUFS}:TP=-1.5:LRA=11",
-            "alimiter=limit=0.89"])
+            "alimiter=limit=0.84:level=disabled"])
         subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", src, "-af", chain,
-                        "-ar", "44100", "-codec:a", "libmp3lame", "-b:a", "160k", dst],
+                        "-ar", "44100", "-codec:a", "libmp3lame", "-b:a", "160k", part],
                        capture_output=True, timeout=timeout, check=True)
-        d0, d1 = duration(src), duration(dst)
-        ok = os.path.getsize(dst) > 1000 and abs(d1 - d0) <= max(0.5, d0 * 0.05)
+        d0, d1 = duration(src), duration(part)
+        ok = os.path.getsize(part) > 1000 and abs(d1 - d0) <= max(0.5, d0 * 0.05)
         if not ok:
-            if os.path.exists(dst):
-                os.remove(dst)
             return None
+        with open(dst + ".json", "w") as f:
+            json.dump({"pitch_hz": plan["hz"]}, f)
+        os.replace(part, dst)               # the file only appears when it is complete
         return {"pitch_hz": plan["hz"]}
     except Exception:
+        return None
+    finally:
         try:
-            if os.path.exists(dst):
-                os.remove(dst)
+            if os.path.exists(part):
+                os.remove(part)
         except OSError:
             pass
-        return None
+        try:
+            _NAT_LOCK.release()
+        except ValueError:
+            pass

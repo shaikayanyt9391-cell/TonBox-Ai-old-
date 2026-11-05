@@ -23,6 +23,10 @@ try:
 except Exception:  # file missing or broken -> free voices only
     azure_tts = None
 try:
+    import autotag  # script analyser: automatic emotions / pauses
+except Exception:  # pragma: no cover
+    autotag = None
+try:
     import hinglish as hinglish_mod  # Hinglish text front-end, emotion tags, auto emotion
 except Exception:  # never let an optional module break the site
     hinglish_mod = None
@@ -170,22 +174,46 @@ async def _synth_azure(text, meta, rate, pitch, vol, emotion, path, sem):
         await asyncio.to_thread(azure_tts.synth_to_file, text, meta, path, rate, pitch, vol, emotion)
 
 
+CONCURRENCY = int(os.environ.get("TTS_CONCURRENCY", "8"))        # parallel Edge requests
+REQUEST_TIMEOUT = float(os.environ.get("TTS_REQUEST_TIMEOUT", "25"))   # seconds per request
+TOTAL_TIMEOUT = float(os.environ.get("TTS_TOTAL_TIMEOUT", "240"))      # whole script
+MERGE_MIN_UNITS = 16        # scripts with more sentences than this get neighbouring sentences merged ...
+MERGE_MAX_CHARS = 420       # ... into chunks of at most this many characters (far fewer requests)
+
+
+def _merge_units(units):
+    """Big scripts: join neighbouring sentences that share a feeling into one request (3-5x fewer calls)."""
+    if len(units) <= MERGE_MIN_UNITS:
+        return units
+    mark = hinglish_mod.SFX_MARK if hinglish_mod else "\ue000"
+    out = []
+    for u in units:
+        p = out[-1] if out else None
+        if (p and not u[0].startswith(mark) and not p[0].startswith(mark) and p[4] == u[4] and not p[1] and not p[3]
+                and len(p[0]) + 1 + len(u[0]) <= MERGE_MAX_CHARS):
+            out[-1] = (p[0] + " " + u[0], u[1], u[2], u[3], u[4])
+        else:
+            out.append(u)
+    return out
+
+
 async def _synth_one(text, voice, rate_s, pitch_s, vol_s, path, sem, fallback=None):
     async with sem:
         last = None
         for v in ([voice] + ([fallback] if fallback and fallback != voice else [])):
             if v != voice:
                 print(f"[tts] {voice} failed, using fallback {v}. Error: {last}", flush=True)
-            for _ in range(3):
+            for attempt in range(2):
                 try:
                     comm = edge_tts.Communicate(text, v, rate=rate_s, pitch=pitch_s, volume=vol_s)
-                    await comm.save(path)
+                    # a stuck websocket used to hang the whole generation forever -> hard timeout per request
+                    await asyncio.wait_for(comm.save(path), timeout=REQUEST_TIMEOUT)
                     if os.path.exists(path) and os.path.getsize(path) > 0:
                         return
-                except Exception as ex:  # retry transient websocket errors
+                except Exception as ex:  # retry transient websocket errors / timeouts
                     last = ex
-                    await asyncio.sleep(0.6)
-        raise RuntimeError(f"TTS failed: {last}")
+                    await asyncio.sleep(0.25 * (attempt + 1))
+        raise RuntimeError("The voice server did not respond in time. Please try again in a moment.")
 
 
 async def _synth_ext(sent, voice, gender, rs, ps, vs, path, sem, mixed):
@@ -303,15 +331,18 @@ async def _synth_sfx(name, path):
         check=True)
 
 
-async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion="neutral", voice_meta=None, mixed="smart", hinglish=False):
+async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion="neutral", voice_meta=None, mixed="smart", hinglish=False,
+                       progress=None, auto_sounds=False):
     # 1) tags ([excited], [pause 1s]) + optional Hinglish conversion, 2) per-sentence emotion (tag > auto > chosen)
     segs = (hinglish_mod.plan(text, convert=bool(hinglish) and _is_hindi_voice(voice))
             if hinglish_mod else [(text, None, 0)])
     auto = "auto" in (emotion or "").lower()
     units = []  # (sentence, para_end, emotion_tuple, extra_pause_ms, emotion_label)
+    man = []    # True when the feeling came from a tag the user typed (auto analysis never overrides those)
     for seg_text, seg_emo, seg_pause in segs:
         if hinglish_mod and seg_text.startswith(hinglish_mod.SFX_MARK):   # [sighs] [gasps]: a sound, not words
             units.append((seg_text, False, _emotion_params("neutral"), seg_pause, "neutral"))
+            man.append(True)
             continue
         t = clean_text(seg_text)
         if not t:
@@ -324,20 +355,39 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
             us = list(zip(hinglish_mod.shift_leading_emoji([x[0] for x in us]), [x[1] for x in us]))
         for j, (s, pe) in enumerate(us):
             last = j == len(us) - 1
-            guess = hinglish_mod.auto_emotion(s) if (auto and hinglish_mod) else None
             if hinglish_mod:
                 s = hinglish_mod.strip_emoji(s).strip()
             if not re.search(r"\w", s):  # emoji/symbol-only chunk: colours the previous sentence, never sent to a voice
                 if units:
                     u = units[-1]
-                    lab = u[4] if (seg_emo or not guess) else guess
+                    lab = u[4]
                     units[-1] = (u[0], u[1] or pe, _emotion_params(lab), u[3] + (seg_pause if last else 0), lab)
                 continue
-            label = seg_emo or guess or ("neutral" if auto else emotion)
+            label = seg_emo or ("neutral" if auto else emotion)
             units.append((s, pe, _emotion_params(label), seg_pause if last else 0, label))
+            man.append(bool(seg_emo))
     if not units:
         raise ValueError("Empty script.")
-    sem = asyncio.Semaphore(4)
+    if auto and autotag:   # read the whole script once, so feelings follow the story instead of single words
+        mark = hinglish_mod.SFX_MARK if hinglish_mod else "\ue000"
+        idx = [i for i, u in enumerate(units) if not u[0].startswith(mark)]
+        rows = autotag.analyze([units[i][0] for i in idx], [units[i][1] for i in idx],
+                               [units[i][4] if man[i] else None for i in idx], sounds=auto_sounds)
+        new = list(units)
+        sfx_before = {}
+        for i, row in zip(idx, rows):
+            u = units[i]
+            if not man[i]:
+                new[i] = (u[0], u[1], _emotion_params(row["label"]), u[3] + row["pause_after"], row["label"])
+            if row["sfx_before"] in ("sigh", "gasp"):
+                sfx_before[i] = mark + row["sfx_before"]
+        units = []
+        for i, u in enumerate(new):
+            if i in sfx_before:
+                units.append((sfx_before[i], False, _emotion_params("neutral"), 0, "neutral"))
+            units.append(u)
+    units = _merge_units(units)
+    sem = asyncio.Semaphore(CONCURRENCY)
 
     with tempfile.TemporaryDirectory() as tmp:
         paths, tasks = [], []
@@ -358,7 +408,21 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
             else:
                 fb = _DEFAULTS[_dominant_script(sent)][0 if str(gender).lower().startswith("f") else 1] if (_dominant_script(sent) and "Multilingual" in v_for) else None
                 tasks.append(_synth_one(sent, v_for, rs, ps, vs, p, sem, fb))
-        await asyncio.gather(*tasks)
+        total, done = len(tasks), 0
+
+        async def _tracked(coro):
+            nonlocal done
+            await coro
+            done += 1
+            if progress:
+                try:
+                    progress(done, total)
+                except Exception:
+                    pass
+        try:
+            await asyncio.wait_for(asyncio.gather(*[_tracked(c) for c in tasks]), timeout=TOTAL_TIMEOUT)
+        except asyncio.TimeoutError:
+            raise RuntimeError("The voice server is too slow right now. Please try again or use a shorter script.")
 
         if not _ffmpeg_ok():
             # no ffmpeg: plain concatenation (pauses come from punctuation only)
