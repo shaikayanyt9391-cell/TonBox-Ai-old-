@@ -274,7 +274,28 @@ def _dominant_script(text):
     return native[0] if native[1] >= latin else None
 
 
-def pick_voice(sentence, voice_id, gender, mode="smart"):
+# languages whose own script is Latin: Roman text is *their* text, so it must stay on the chosen voice
+_LATIN_LANGS = {"es", "fr", "de", "it", "pt", "nl", "pl", "tr", "id", "ms", "vi", "sv", "da", "nb", "fi", "cs", "ro", "hu",
+                "ca", "hr", "sk", "sl", "lt", "lv", "et", "af", "sw", "fil", "ga", "cy", "mt", "sq", "uz", "az"}
+_AMBIG_HINGLISH = {"do", "hi", "is", "me", "oh", "the", "to", "us", "ya", "main", "in", "so", "ok", "ye", "ho", "na", "aa", "he", "be", "so"}
+
+
+def is_hinglish_sentence(s):
+    """True when a Roman-letter sentence contains romanised Hindi (kya, hai, bahut ...). Plain English -> False."""
+    if not hinglish_mod:
+        return False
+    toks = re.findall(r"[a-z']+", (s or "").lower())
+    hits = [w for w in toks if w in hinglish_mod._LEX and w not in _AMBIG_HINGLISH]
+    return len(hits) >= 2 or (len(hits) == 1 and len(hits) / max(len(toks), 1) >= 0.2)
+
+
+def is_english_script(sentences):
+    """The whole script is plain English: no native-script sentences and no romanised Hindi."""
+    sents = [s for s in sentences if re.search(r"[A-Za-z]", s)]
+    return bool(sents) and all(_dominant_script(s) is None and not is_hinglish_sentence(s) for s in sentences if re.search(r"\w", s))
+
+
+def pick_voice(sentence, voice_id, gender, mode="smart", english_script=False):
     """Choose the best voice for one sentence so every voice can read English too."""
     if mode != "smart" or str(voice_id).startswith("ext:"):
         return voice_id
@@ -286,8 +307,13 @@ def pick_voice(sentence, voice_id, gender, mode="smart"):
     # still switch to the native voice. Roman text (Hinglish) is unchanged.
     if "Multilingual" in voice_id and script in MULTILINGUAL_NATIVE:
         return voice_id
-    if script is None:  # Roman letters: English or Hinglish
-        if sel_lang in ("en", "hi", "ur"):
+    if script is None:  # Roman letters: English, Hinglish, or a Latin-script language
+        if english_script:
+            if sel_lang in ("hi", "ur"):   # a Hindi voice would read plain English with a Hindi accent ("Hinglish")
+                return _DEFAULTS["en-IN"][g]
+            if str(voice_id).startswith("en-US-") and str(voice_id).endswith("MultilingualNeural"):
+                return str(voice_id).replace("MultilingualNeural", "Neural")   # plain English twin: no language guessing
+        if sel_lang in ("en", "hi", "ur") or sel_lang in _LATIN_LANGS:
             return voice_id  # Hindi/Urdu voices read Hinglish & English with an Indian accent
         return _DEFAULTS["en-IN"][g]
     if script[:2] == sel_lang or (script == "hi-IN" and sel_lang == "mr"):
@@ -314,6 +340,27 @@ def _make_silence(ms, path):
          "-c:a", "libmp3lame", "-b:a", "48k", path],
         check=True,
     )
+
+
+GAP_MS = int(os.environ.get("TTS_GAP_MS", "0"))   # silence added between sentences (0 = seamless). [pause] tags still work.
+
+
+def _trim_silence(path):
+    """Cut the silent lead-in/lead-out Edge adds to every clip, so sentences join with no dead air."""
+    tmp = path + ".t.mp3"
+    one = "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.02"
+    try:
+        r = subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-af", f"{one},areverse,{one},areverse",
+             "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000", tmp],
+            capture_output=True, timeout=30)
+        if r.returncode == 0 and os.path.getsize(tmp) > 800:
+            os.replace(tmp, path)
+    except Exception:
+        pass
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
 
 
 _SFX_FILTERS = {  # (ffmpeg filter chain on pink noise, duration s) -- soft breaths, deliberately quiet
@@ -386,6 +433,11 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
             if i in sfx_before:
                 units.append((sfx_before[i], False, _emotion_params("neutral"), 0, "neutral"))
             units.append(u)
+    eng_script = is_english_script([u[0] for u in units if not (hinglish_mod and u[0].startswith(hinglish_mod.SFX_MARK))])
+    if eng_script:   # "tonboxai.online" -> "tonboxai dot online": reads clearly and keeps the language detector on English
+        units = [u if (hinglish_mod and u[0].startswith(hinglish_mod.SFX_MARK)) else
+                 (re.sub(r"\b([A-Za-z0-9-]+)\.(com|online|in|app|io|org|net|co|ai|xyz)\b", r"\1 dot \2", u[0]),) + u[1:]
+                 for u in units]
     units = _merge_units(units)
     sem = asyncio.Semaphore(CONCURRENCY)
 
@@ -399,7 +451,7 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
                 continue
             rs, ps, vs = _sentence_prosody(sent, i, rate, pitch, volume, emo)
             gender = (voice_meta or {}).get("gender", "")
-            v_for = voice if (voice_meta or {}).get("provider") == "azure" else pick_voice(sent, voice, gender, mixed)
+            v_for = voice if (voice_meta or {}).get("provider") == "azure" else pick_voice(sent, voice, gender, mixed, eng_script)
             if engines and engines.is_ext(voice):
                 tasks.append(_synth_ext(sent, voice, gender, rs, ps, vs, p, sem, mixed))
             elif azure_tts and voice_meta and voice_meta.get("provider") == "azure" and azure_tts.enabled():
@@ -432,11 +484,17 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
                         out.write(f.read())
             return out_path
 
+        mark = hinglish_mod.SFX_MARK if hinglish_mod else None
+        speech = [p for (sent, *_r), p in zip(units, paths) if not (mark and sent.startswith(mark))]
+        await asyncio.to_thread(lambda: [_trim_silence(p) for p in speech])   # seamless: no dead air at clip edges
+
         list_lines, sil_cache = [], {}
         for (sent, para_end, emo, extra, _lbl), p in zip(units, paths):
             list_lines.append(f"file '{p}'")
-            ms = _pause_ms(sent, para_end, emo[3]) + extra
+            ms = GAP_MS + extra          # only the gap you set (default 0) + explicit/auto [pause] tags
             ms = round(ms / 50) * 50
+            if ms <= 0:
+                continue
             if ms not in sil_cache:
                 sp = os.path.join(tmp, f"sil{ms}.mp3")
                 _make_silence(ms, sp)
