@@ -539,9 +539,12 @@ elif st.session_state["nav_selection"] == "Text to Speech":
 
         _auto_sel = "Auto" in emotion_choice
         if script_input.strip() and (hinglish_on or "[" in script_input or _auto_sel):
-            _conv = hinglish_on and tts_engine._is_hindi_voice(active_voice["id"])
+            _lang = tts_engine.script_language(script_input)
+            _conv = hinglish_on and tts_engine._is_hindi_voice(active_voice["id"]) and _lang != "english"
             with st.expander("Preview: how your script will be read", icon=":material/visibility:"):
-                if hinglish_on and not _conv:
+                if hinglish_on and _lang == "english" and tts_engine._is_hindi_voice(active_voice["id"]):
+                    st.caption("English script detected: it is read in English and numbers stay English. (Hinglish or Hindi scripts are read in Hindi.)")
+                elif hinglish_on and not _conv:
                     st.caption("Hinglish conversion is used with Hindi or Multilingual voices. This voice reads your text as typed.")
                 if _auto_sel:
                     _tagged, _plan = autotag.tag_script(script_input, sounds=auto_sounds)

@@ -280,6 +280,45 @@ _LATIN_LANGS = {"es", "fr", "de", "it", "pt", "nl", "pl", "tr", "id", "ms", "vi"
 _AMBIG_HINGLISH = {"do", "hi", "is", "me", "oh", "the", "to", "us", "ya", "main", "in", "so", "ok", "ye", "ho", "na", "aa", "he", "be", "so"}
 
 
+_DW = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+_CODE_CTX = r"(?:code|otp|pin|passcode|password|number|no\.|id|ref|reference|ticket|order|account|tracking|serial|plate)"
+
+
+def _spell_digits(s):
+    return " ".join(_DW[int(c)] for c in s if c.isdigit())
+
+
+_CUR = {"$": ("dollar", "dollars", "cent", "cents"), "£": ("pound", "pounds", "penny", "pence"),
+        "€": ("euro", "euros", "cent", "cents"), "₹": ("rupee", "rupees", "paisa", "paise")}
+
+
+def say_symbols_en(text):
+    """$9.99 -> "9 dollars and 99 cents", 17% -> "17 percent". The text cleaner strips these symbols, which used to
+    make the voice read "9.99" and "17" with no unit."""
+    def money(m):
+        one, many, c1, cm = _CUR[m.group(1)]
+        whole = m.group(2).replace(",", "")
+        out = f"{whole} {one if whole == '1' else many}"
+        if m.group(3) and int(m.group(3)):
+            out += f" and {int(m.group(3))} {c1 if int(m.group(3)) == 1 else cm}"
+        return out
+    text = re.sub(r"([$£€₹])\s?(\d[\d,]*)(?:\.(\d{2}))?(?!\d)", money, text)
+    return re.sub(r"(\d)\s?%", r"\1 percent", text)
+
+
+def normalize_numbers_en(text):
+    """English: say codes, phone numbers and IDs digit by digit ("223 769" -> "two two three, seven six nine").
+    Years, prices, percentages, times and ordinary quantities are left for the voice to read naturally."""
+    # spaced / dashed digit groups: 223 769 | 800 555 0199 | 98765 43210
+    text = re.sub(r"(?<![\d.,$])\b\d{3,5}(?:[ \-]\d{3,5}){1,3}\b(?![.,]?\d)",
+                  lambda m: ", ".join(_spell_digits(g) for g in re.split(r"[ \-]+", m.group(0))), text)
+    # an ID/code/number right after a word like "code", "order number", "OTP"
+    text = re.sub(rf"(\b{_CODE_CTX}\b[^.\d]{{0,14}}?)(\d{{4,}})\b(?![.,]\d)",
+                  lambda m: m.group(1) + _spell_digits(m.group(2)), text, flags=re.I)
+    # long plain numbers (7+ digits, no commas) are account/phone style
+    return re.sub(r"(?<![\d,.])\d{7,}(?![\d,])", lambda m: _spell_digits(m.group(0)), text)
+
+
 def is_hinglish_sentence(s):
     """True when a Roman-letter sentence contains romanised Hindi (kya, hai, bahut ...). Plain English -> False."""
     if not hinglish_mod:
@@ -287,6 +326,35 @@ def is_hinglish_sentence(s):
     toks = re.findall(r"[a-z']+", (s or "").lower())
     hits = [w for w in toks if w in hinglish_mod._LEX and w not in _AMBIG_HINGLISH]
     return len(hits) >= 2 or (len(hits) == 1 and len(hits) / max(len(toks), 1) >= 0.2)
+
+
+_INDIC_LANGS = {"hi", "ur", "te", "ta", "kn", "ml", "bn", "gu", "mr", "pa", "ne", "si"}
+
+
+def script_language(text):
+    """What is this script written in?  'english' | 'hinglish' | 'native' (Devanagari, Tamil, Arabic ...).
+    English wins when most sentences are plain English (or it starts in English and mostly stays there), so numbers,
+    money and names are never turned into Hindi words inside an English script."""
+    plain = re.sub(r"\[[^\]]*\]", " ", text or "")
+    sents = [x for x in re.split(r"(?<=[.!?\u0964\u0965])\s+|\n+", plain) if re.search(r"[^\W\d_]", x)]
+    if not sents:
+        return "english"
+    en = hi = na = 0
+    first_en = False
+    for k, x in enumerate(sents):
+        if _dominant_script(x) is not None:
+            na += 1
+        elif is_hinglish_sentence(x):
+            hi += 1
+        else:
+            en += 1
+            first_en = first_en or k == 0
+    tot = en + hi + na
+    if na == 0 and hi == 0:
+        return "english"
+    if na == 0 and (en / tot >= 0.75 or (first_en and en / tot >= 0.6)):
+        return "english"
+    return "native" if na >= hi else "hinglish"
 
 
 def is_english_script(sentences):
@@ -309,10 +377,13 @@ def pick_voice(sentence, voice_id, gender, mode="smart", english_script=False):
         return voice_id
     if script is None:  # Roman letters: English, Hinglish, or a Latin-script language
         if english_script:
-            if sel_lang in ("hi", "ur"):   # a Hindi voice would read plain English with a Hindi accent ("Hinglish")
+            if sel_lang == "en":
+                if str(voice_id).startswith("en-US-") and str(voice_id).endswith("MultilingualNeural"):
+                    return str(voice_id).replace("MultilingualNeural", "Neural")   # plain English twin: no language guessing
+                return voice_id
+            if sel_lang in _INDIC_LANGS:   # e.g. a Hindi voice would read plain English with a Hindi accent ("Hinglish")
                 return _DEFAULTS["en-IN"][g]
-            if str(voice_id).startswith("en-US-") and str(voice_id).endswith("MultilingualNeural"):
-                return str(voice_id).replace("MultilingualNeural", "Neural")   # plain English twin: no language guessing
+            return ("en-US-JennyNeural", "en-US-GuyNeural")[g]
         if sel_lang in ("en", "hi", "ur") or sel_lang in _LATIN_LANGS:
             return voice_id  # Hindi/Urdu voices read Hinglish & English with an Indian accent
         return _DEFAULTS["en-IN"][g]
@@ -342,27 +413,6 @@ def _make_silence(ms, path):
     )
 
 
-GAP_MS = int(os.environ.get("TTS_GAP_MS", "0"))   # silence added between sentences (0 = seamless). [pause] tags still work.
-
-
-def _trim_silence(path):
-    """Cut the silent lead-in/lead-out Edge adds to every clip, so sentences join with no dead air."""
-    tmp = path + ".t.mp3"
-    one = "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.02"
-    try:
-        r = subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-af", f"{one},areverse,{one},areverse",
-             "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000", tmp],
-            capture_output=True, timeout=30)
-        if r.returncode == 0 and os.path.getsize(tmp) > 800:
-            os.replace(tmp, path)
-    except Exception:
-        pass
-    finally:
-        if os.path.exists(tmp):
-            os.remove(tmp)
-
-
 _SFX_FILTERS = {  # (ffmpeg filter chain on pink noise, duration s) -- soft breaths, deliberately quiet
     "sigh": ("anoisesrc=color=pink:amplitude=0.7:d=1.0:r=24000,highpass=f=250,lowpass=f=2600,"
              "afade=t=in:st=0:d=0.30,afade=t=out:st=0.35:d=0.65,volume=0.95", 1.0),
@@ -381,12 +431,16 @@ async def _synth_sfx(name, path):
 async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion="neutral", voice_meta=None, mixed="smart", hinglish=False,
                        progress=None, auto_sounds=False):
     # 1) tags ([excited], [pause 1s]) + optional Hinglish conversion, 2) per-sentence emotion (tag > auto > chosen)
-    segs = (hinglish_mod.plan(text, convert=bool(hinglish) and _is_hindi_voice(voice))
+    lang_kind = script_language(text)
+    segs = (hinglish_mod.plan(text, convert=bool(hinglish) and _is_hindi_voice(voice) and lang_kind != "english")
             if hinglish_mod else [(text, None, 0)])
     auto = "auto" in (emotion or "").lower()
     units = []  # (sentence, para_end, emotion_tuple, extra_pause_ms, emotion_label)
     man = []    # True when the feeling came from a tag the user typed (auto analysis never overrides those)
+    en_voice = str(voice).lower().startswith("en-") or lang_kind == "english"
     for seg_text, seg_emo, seg_pause in segs:
+        if en_voice and not seg_text.startswith(hinglish_mod.SFX_MARK if hinglish_mod else "\ue000"):
+            seg_text = say_symbols_en(seg_text)
         if hinglish_mod and seg_text.startswith(hinglish_mod.SFX_MARK):   # [sighs] [gasps]: a sound, not words
             units.append((seg_text, False, _emotion_params("neutral"), seg_pause, "neutral"))
             man.append(True)
@@ -433,10 +487,10 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
             if i in sfx_before:
                 units.append((sfx_before[i], False, _emotion_params("neutral"), 0, "neutral"))
             units.append(u)
-    eng_script = is_english_script([u[0] for u in units if not (hinglish_mod and u[0].startswith(hinglish_mod.SFX_MARK))])
+    eng_script = lang_kind == "english"
     if eng_script:   # "tonboxai.online" -> "tonboxai dot online": reads clearly and keeps the language detector on English
         units = [u if (hinglish_mod and u[0].startswith(hinglish_mod.SFX_MARK)) else
-                 (re.sub(r"\b([A-Za-z0-9-]+)\.(com|online|in|app|io|org|net|co|ai|xyz)\b", r"\1 dot \2", u[0]),) + u[1:]
+                 (normalize_numbers_en(re.sub(r"\b([A-Za-z0-9-]+)\.(com|online|in|app|io|org|net|co|ai|xyz)\b", r"\1 dot \2", u[0])),) + u[1:]
                  for u in units]
     units = _merge_units(units)
     sem = asyncio.Semaphore(CONCURRENCY)
@@ -484,17 +538,11 @@ async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion
                         out.write(f.read())
             return out_path
 
-        mark = hinglish_mod.SFX_MARK if hinglish_mod else None
-        speech = [p for (sent, *_r), p in zip(units, paths) if not (mark and sent.startswith(mark))]
-        await asyncio.to_thread(lambda: [_trim_silence(p) for p in speech])   # seamless: no dead air at clip edges
-
         list_lines, sil_cache = [], {}
         for (sent, para_end, emo, extra, _lbl), p in zip(units, paths):
             list_lines.append(f"file '{p}'")
-            ms = GAP_MS + extra          # only the gap you set (default 0) + explicit/auto [pause] tags
+            ms = _pause_ms(sent, para_end, emo[3]) + extra
             ms = round(ms / 50) * 50
-            if ms <= 0:
-                continue
             if ms not in sil_cache:
                 sp = os.path.join(tmp, f"sil{ms}.mp3")
                 _make_silence(ms, sp)
