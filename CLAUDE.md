@@ -1,5 +1,6 @@
 # TonBox AI Streamlit app (tonboxai.online/text-to-speech/)
 Free TTS studio: edge-tts (30+ languages). Optional free local engine (Piper) via engines.json, disabled by default.
+Script-language menu: lang_menu.py (Voice settings) forces english|hinglish|native and swaps to a same-gender voice of that language; tts_engine._SCRIPTS/_SCRIPT_FAMILY keep every language on its own voice.
 Script language: tts_engine.script_language() decides per script (english | hinglish | native). English scripts get no Hindi conversion and an English voice; Hinglish/Hindi keep the Hindi voice + conversion.
 English numbers: tts_engine.normalize_numbers_en reads codes/phones/IDs digit by digit; years, prices, % are left natural.
 Language routing: plain-English scripts never use Hindi voices (they get en-IN) and Multilingual en-US voices use their plain twin; Latin-script languages keep their own voice (tts_engine.pick_voice). URLs are spoken as "x dot y".

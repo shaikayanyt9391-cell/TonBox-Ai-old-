@@ -13,6 +13,7 @@ import streamlit.components.v1 as components
 import ios_ui
 import enhancer
 import autotag
+import lang_menu
 import threading
 import usage_log
 import site_settings
@@ -359,7 +360,7 @@ def voice_dialog():
             st.session_state["preview_error"] = None
 
 def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutral (Natural)",
-                      style_rate=0, style_pitch=0, mixed="smart", hinglish=False, progress=None, auto_sounds=False):
+                      style_rate=0, style_pitch=0, mixed="smart", hinglish=False, progress=None, auto_sounds=False, script_lang="auto"):
     clean_text = sanitize_speech_text(text)
     out_name = f"speech_{int(time.time())}.mp3"
     try:
@@ -374,7 +375,7 @@ def synthesize_speech(text, voice, speed_pct=0, pitch_pct=0, emotion="😐 Neutr
             text, voice["id"], out_file,  # raw text: tags like [excited] are read by tts_engine, which cleans it itself
             rate=speed_pct + style_rate, pitch=pitch_pct + style_pitch,
             emotion=emotion, voice_meta=voice, mixed=mixed, hinglish=hinglish,
-            progress=progress, auto_sounds=auto_sounds,
+            progress=progress, auto_sounds=auto_sounds, script_lang=script_lang,
         )
     except Exception:
         usage_log.record(voice, len(clean_text), False, time.time() - _t0)
@@ -519,6 +520,12 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                                           help="Auto reads your whole script and adds the right feeling and pauses where the story needs them. Tags you type always win.")
             auto_sounds = st.toggle("Auto sounds (sighs, gasps)", value=False, key="tts_auto_sounds",
                                     help="Adds soft synthetic sighs and gasps at sad or surprising lines. Off by default.")
+            script_lang_label = st.selectbox("Script language", lang_menu.LABELS, index=0, key="tts_script_lang",
+                                             help="Which language is your text in? Auto-detect works for most scripts. Pick one to force it: the right voice and number style are used for any voice.")
+            script_lang = lang_menu.code_of(script_lang_label)
+            _lv, _lk, _lnote = lang_menu.resolve(script_lang, active_voice["id"], str(active_voice.get("gender", "")).lower() != "male")
+            if _lnote:
+                st.caption("🌐 " + _lnote)
             hinglish_on = st.toggle(
                 "Hinglish smart mode", value=True, key="tts_hinglish",
                 help="Turns Roman Hindi (kya haal hai) into proper Hindi pronunciation and reads numbers, money and "
@@ -539,8 +546,8 @@ elif st.session_state["nav_selection"] == "Text to Speech":
 
         _auto_sel = "Auto" in emotion_choice
         if script_input.strip() and (hinglish_on or "[" in script_input or _auto_sel):
-            _lang = tts_engine.script_language(script_input)
-            _conv = hinglish_on and tts_engine._is_hindi_voice(active_voice["id"]) and _lang != "english"
+            _lang = _lk or tts_engine.script_language(script_input)
+            _conv = hinglish_on and tts_engine._is_hindi_voice(_lv) and _lang != "english"
             with st.expander("Preview: how your script will be read", icon=":material/visibility:"):
                 if hinglish_on and _lang == "english" and tts_engine._is_hindi_voice(active_voice["id"]):
                     st.caption("English script detected: it is read in English and numbers stay English. (Hinglish or Hindi scripts are read in Hindi.)")
@@ -575,7 +582,7 @@ elif st.session_state["nav_selection"] == "Text to Speech":
                             script_input, active_voice, speed_val, pitch_val, emotion_choice,
                             style_rate=_st[0], style_pitch=_st[1],
                             mixed="smart" if mixed_label.startswith("Smart") else "off",
-                            hinglish=hinglish_on, progress=_prog, auto_sounds=auto_sounds,
+                            hinglish=hinglish_on, progress=_prog, auto_sounds=auto_sounds, script_lang=script_lang,
                         )
                         _bar.empty()
                         st.session_state["latest_tts_ts"] = time.time()

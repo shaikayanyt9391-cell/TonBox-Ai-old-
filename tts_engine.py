@@ -23,6 +23,10 @@ try:
 except Exception:  # file missing or broken -> free voices only
     azure_tts = None
 try:
+    import lang_menu  # script-language menu
+except Exception:  # pragma: no cover
+    lang_menu = None
+try:
     import autotag  # script analyser: automatic emotions / pauses
 except Exception:  # pragma: no cover
     autotag = None
@@ -238,10 +242,23 @@ _SCRIPTS = [
     ("hi-IN", 0x0900, 0x097F), ("bn-IN", 0x0980, 0x09FF), ("gu-IN", 0x0A80, 0x0AFF),
     ("ta-IN", 0x0B80, 0x0BFF), ("te-IN", 0x0C00, 0x0C7F), ("kn-IN", 0x0C80, 0x0CFF),
     ("ml-IN", 0x0D00, 0x0D7F), ("ur-PK", 0x0600, 0x06FF),
+    ("ja-JP", 0x3040, 0x30FF), ("zh-CN", 0x4E00, 0x9FFF), ("ko-KR", 0xAC00, 0xD7AF), ("th-TH", 0x0E00, 0x0E7F),
+    ("he-IL", 0x0590, 0x05FF), ("ru-RU", 0x0400, 0x04FF), ("el-GR", 0x0370, 0x03FF), ("hy-AM", 0x0530, 0x058F),
+    ("ka-GE", 0x10A0, 0x10FF),
 ]
+# which voice languages can read a script as their own (so their text is never sent to another voice)
+_SCRIPT_FAMILY = {"ur-PK": {"ur", "ar", "fa", "ps", "sd"}, "hi-IN": {"hi", "mr", "ne"}, "zh-CN": {"zh", "ja"}, "ja-JP": {"ja"},
+                  "ko-KR": {"ko"}, "th-TH": {"th"}, "he-IL": {"he"}, "ru-RU": {"ru", "uk", "bg", "sr", "be", "mk"},
+                  "el-GR": {"el"}, "hy-AM": {"hy"}, "ka-GE": {"ka"}}
 # (female, male)
 _DEFAULTS = {
     "hi-IN": ("hi-IN-SwaraNeural", "hi-IN-MadhurNeural"),
+    "ar-SA": ("ar-SA-ZariyahNeural", "ar-SA-HamedNeural"),
+    "ja-JP": ("ja-JP-NanamiNeural", "ja-JP-KeitaNeural"), "zh-CN": ("zh-CN-XiaoxiaoNeural", "zh-CN-YunxiNeural"),
+    "ko-KR": ("ko-KR-SunHiNeural", "ko-KR-InJoonNeural"), "th-TH": ("th-TH-PremwadeeNeural", "th-TH-NiwatNeural"),
+    "he-IL": ("he-IL-HilaNeural", "he-IL-AvriNeural"), "ru-RU": ("ru-RU-SvetlanaNeural", "ru-RU-DmitryNeural"),
+    "el-GR": ("el-GR-AthinaNeural", "el-GR-NestorasNeural"), "hy-AM": ("hy-AM-AnahitNeural", "hy-AM-HaykNeural"),
+    "ka-GE": ("ka-GE-EkaNeural", "ka-GE-GiorgiNeural"),
     "te-IN": ("te-IN-ShrutiNeural", "te-IN-MohanNeural"),
     "ta-IN": ("ta-IN-PallaviNeural", "ta-IN-ValluvarNeural"),
     "kn-IN": ("kn-IN-SapnaNeural", "kn-IN-GaganNeural"),
@@ -387,8 +404,10 @@ def pick_voice(sentence, voice_id, gender, mode="smart", english_script=False):
         if sel_lang in ("en", "hi", "ur") or sel_lang in _LATIN_LANGS:
             return voice_id  # Hindi/Urdu voices read Hinglish & English with an Indian accent
         return _DEFAULTS["en-IN"][g]
-    if script[:2] == sel_lang or (script == "hi-IN" and sel_lang == "mr"):
+    if script[:2] == sel_lang or sel_lang in _SCRIPT_FAMILY.get(script, ()):
         return voice_id
+    if script == "ur-PK" and not re.search("[\u0679\u0688\u0691\u06BA\u06D2\u06BE]", sentence):
+        return _DEFAULTS["ar-SA"][g]   # Arabic-script text with no Urdu-only letters is Arabic, not Urdu
     return _DEFAULTS[script][g]
 
 
@@ -429,9 +448,12 @@ async def _synth_sfx(name, path):
 
 
 async def render_async(text, voice, out_path, rate=0, pitch=0, volume=0, emotion="neutral", voice_meta=None, mixed="smart", hinglish=False,
-                       progress=None, auto_sounds=False):
+                       progress=None, auto_sounds=False, script_lang="auto"):
     # 1) tags ([excited], [pause 1s]) + optional Hinglish conversion, 2) per-sentence emotion (tag > auto > chosen)
-    lang_kind = script_language(text)
+    forced = None
+    if script_lang and script_lang != "auto" and lang_menu:   # the user chose the language of the script
+        voice, forced, _note = lang_menu.resolve(script_lang, voice, str((voice_meta or {}).get("gender", "")).lower() != "male")
+    lang_kind = forced or script_language(text)
     segs = (hinglish_mod.plan(text, convert=bool(hinglish) and _is_hindi_voice(voice) and lang_kind != "english")
             if hinglish_mod else [(text, None, 0)])
     auto = "auto" in (emotion or "").lower()
