@@ -95,8 +95,8 @@ SEO_HEAD = """<!-- tb-seo-v2 -->
 #tb-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#f2f2f7;transition:opacity .4s ease,visibility .4s}
 #tb-splash.out{opacity:0;visibility:hidden;pointer-events:none}
 #tb-splash .in{display:flex;flex-direction:column;align-items:center;gap:16px;transform:translateY(-4vh);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-#tb-splash .lg{position:relative;width:72px;height:72px;border-radius:50%;background:#2b2a7a}
-#tb-splash .lg::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 0deg,#6a3df0,#22d3ee,#ff6bd6,#6a3df0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:tbs-spin 1.4s linear infinite}
+#tb-splash .lg{position:relative;width:72px;height:72px;border-radius:50%;background:#111113}
+#tb-splash .lg::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 0deg, rgba(17,17,19,0.1), #111113);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:tbs-spin 1.4s linear infinite}
 #tb-splash .lg img{position:relative;display:block;width:100%;height:100%;border-radius:50%}
 #tb-splash .nm{font-weight:800;font-size:19px;letter-spacing:-.02em;color:#111113}
 #tb-splash .wv{display:flex;align-items:center;gap:5px;height:24px}
