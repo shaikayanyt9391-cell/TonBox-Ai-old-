@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <!-- Solid Flat Neutral Circle #111113 (Unslop Spec) -->
+  <circle cx="256" cy="256" r="240" fill="#111113"/>
+  <!-- 5 Precision Harmonic Sound Bars -->
+  <rect x="144" y="208" width="40" height="96" rx="20" fill="#ffffff"/>
+  <rect x="200" y="156" width="40" height="200" rx="20" fill="#ffffff"/>
+  <rect x="256" y="98" width="40" height="316" rx="20" fill="#ffffff"/>
+  <rect x="312" y="156" width="40" height="200" rx="20" fill="#ffffff"/>
+  <rect x="368" y="208" width="40" height="96" rx="20" fill="#ffffff"/>
+</svg>
