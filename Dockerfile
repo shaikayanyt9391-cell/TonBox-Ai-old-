@@ -37,4 +37,4 @@ RUN python patch_streamlit_index.py || true
 EXPOSE 8501
 
 # Start Streamlit bound to 0.0.0.0 and dynamically bind Render's assigned $PORT
-CMD ["sh", "-c", "streamlit run app.py --server.port=${PORT:-8501} --server.address=0.0.0.0"]
+CMD ["sh", "-c", "python patch_streamlit_index.py || true; streamlit run app.py --server.port=${PORT:-8501} --server.address=0.0.0.0"]
