@@ -92,22 +92,31 @@ SEO_HEAD = """<!-- tb-seo-v2 -->
 </script>
 
 <style id="tb-splash-css">
-#tb-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#f2f2f7;transition:opacity .4s ease,visibility .4s}
-#tb-splash.out{opacity:0;visibility:hidden;pointer-events:none}
-#tb-splash .in{display:flex;flex-direction:column;align-items:center;gap:16px;transform:translateY(-4vh);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-#tb-splash .lg{position:relative;width:72px;height:72px;border-radius:50%;background:#111113}
-#tb-splash .lg::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 0deg, rgba(17,17,19,0.1), #111113);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:tbs-spin 1.4s linear infinite}
-#tb-splash .lg img{position:relative;display:block;width:100%;height:100%;border-radius:50%}
-#tb-splash .nm{font-weight:800;font-size:19px;letter-spacing:-.02em;color:#111113}
-#tb-splash .wv{display:flex;align-items:center;gap:5px;height:24px}
-#tb-splash .wv b{display:block;width:4px;height:100%;border-radius:4px;background:#6a3df0;animation:tbs-wave 1s ease-in-out infinite}
-#tb-splash .wv b:nth-child(2){animation-delay:.12s}#tb-splash .wv b:nth-child(3){animation-delay:.24s}#tb-splash .wv b:nth-child(4){animation-delay:.36s}#tb-splash .wv b:nth-child(5){animation-delay:.48s}
-#tb-splash .br{width:150px;height:4px;border-radius:4px;background:rgba(17,17,19,.1);overflow:hidden}
-#tb-splash .br span{display:block;height:100%;width:6%;border-radius:4px;background:#111113;animation:tbs-fill 3.2s cubic-bezier(.1,.7,.2,1) forwards;transition:width .25s ease}
-@keyframes tbs-spin{to{transform:rotate(360deg)}}
-@keyframes tbs-wave{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
-@keyframes tbs-fill{from{width:6%}to{width:92%}}
-@media (prefers-reduced-motion:reduce){#tb-splash .lg::before,#tb-splash .wv b{animation:none}}
+#tb-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%, #141624 0%, #090a0f 75%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:opacity .45s cubic-bezier(.16,1,.3,1),visibility .45s ease}
+#tb-splash.out{opacity:0;visibility:hidden;pointer-events:none;transform:scale(0.985)}
+.tbs-box{display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px;max-width:380px}
+.tbs-badge{position:relative;width:76px;height:76px;border-radius:20px;background:linear-gradient(145deg, #181a24, #0f1017);border:1px solid rgba(255,255,255,0.08);box-shadow:0 16px 40px -10px rgba(0,0,0,0.6),0 0 24px rgba(99,102,241,0.15);display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+.tbs-badge::after{content:"";position:absolute;inset:-2px;border-radius:22px;background:linear-gradient(135deg, rgba(99,102,241,0.4), transparent 60%);z-index:-1;opacity:0.6}
+.tbs-badge svg{width:40px;height:40px;display:block}
+.tbs-title{font-size:20px;font-weight:700;letter-spacing:-0.02em;color:#ffffff;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.tbs-title .tbs-tag{font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#a5b4fc;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);padding:2px 7px;border-radius:6px}
+.tbs-sub{font-size:13px;color:#81889c;margin-bottom:24px;font-weight:400;min-height:18px;transition:opacity .25s ease}
+.tbs-eq{display:flex;align-items:center;gap:4px;height:28px;margin-bottom:22px}
+.tbs-eq span{display:block;width:3.5px;height:100%;border-radius:3px;background:linear-gradient(to top, #6366f1, #a5b4fc);animation:tbs-wave 1.1s ease-in-out infinite alternate;transform-origin:center}
+.tbs-eq span:nth-child(1){animation-delay:0.05s;height:35%}
+.tbs-eq span:nth-child(2){animation-delay:0.25s;height:70%}
+.tbs-eq span:nth-child(3){animation-delay:0.45s;height:45%}
+.tbs-eq span:nth-child(4){animation-delay:0.15s;height:90%}
+.tbs-eq span:nth-child(5){animation-delay:0.35s;height:100%}
+.tbs-eq span:nth-child(6){animation-delay:0.55s;height:80%}
+.tbs-eq span:nth-child(7){animation-delay:0.20s;height:55%}
+.tbs-eq span:nth-child(8){animation-delay:0.40s;height:75%}
+.tbs-eq span:nth-child(9){animation-delay:0.10s;height:40%}
+@keyframes tbs-wave{0%{transform:scaleY(0.3);opacity:0.5}100%{transform:scaleY(1);opacity:1}}
+.tbs-track{width:200px;height:4px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden;position:relative}
+.tbs-bar{position:absolute;left:0;top:0;height:100%;width:8%;background:linear-gradient(90deg, #6366f1, #818cf8, #38bdf8);border-radius:99px;box-shadow:0 0 10px rgba(99,102,241,0.6);animation:tbs-progress 3.6s cubic-bezier(0.12,0.7,0.2,1) forwards;transition:width .25s ease}
+@keyframes tbs-progress{0%{width:8%}30%{width:45%}60%{width:78%}100%{width:94%}}
+@media (prefers-reduced-motion:reduce){.tbs-eq span{animation:none;transform:scaleY(0.7)}}
 
 /* Semantic SEO fallback styling */
 .tb-seo-crawler{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -117,24 +126,59 @@ noscript .tb-seo-noscript a{color:#6a3df0;text-decoration:none;font-weight:bold}
 </style>
 """
 
-BODY_PREPEND = """<!-- Loading splash -->
-<div id="tb-splash" role="status" aria-label="Loading TonBox AI Voice Studio"><div class="in">
-<div class="lg"><img src="/text-to-speech/app/static/tb-logo.png" alt="TonBox AI logo" width="72" height="72" onerror="this.style.display=\'none\'"></div>
-<div class="nm">TonBox AI Voice Studio</div><div class="wv" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
-<div class="br" aria-hidden="true"><span></span></div></div></div>
+BODY_PREPEND = """<!-- Premium Studio Loading Splash -->
+<div id="tb-splash" role="status" aria-label="Loading TonBox AI Studio">
+  <div class="tbs-box">
+    <div class="tbs-badge">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="16" width="5" height="16" rx="2.5" fill="#ffffff" fill-opacity="0.5"/>
+        <rect x="13" y="10" width="5" height="28" rx="2.5" fill="#ffffff" fill-opacity="0.8"/>
+        <rect x="22" y="5" width="5" height="38" rx="2.5" fill="#ffffff"/>
+        <rect x="31" y="11" width="5" height="26" rx="2.5" fill="#ffffff" fill-opacity="0.8"/>
+        <rect x="40" y="18" width="5" height="12" rx="2.5" fill="#ffffff" fill-opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="tbs-title">
+      TonBox AI <span class="tbs-tag">Studio</span>
+    </div>
+    <div class="tbs-sub" id="tbs-status">Connecting neural speech engine...</div>
+    <div class="tbs-eq" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="tbs-track" aria-hidden="true">
+      <div class="tbs-bar" id="tbs-bar"></div>
+    </div>
+  </div>
+</div>
 
 <script>(function(){
 var s=document.getElementById('tb-splash');if(!s)return;
-var t0=Date.now(),done=false,bar=s.querySelector('.br span');
-function hide(){if(done)return;done=true;
-  setTimeout(function(){bar.style.animation='none';bar.style.width='100%';
-    setTimeout(function(){s.className='out';setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s)},500)},160)},Math.max(0,500-(Date.now()-t0)));}
+var msgs=["Connecting neural speech engine...","Loading 30+ language voices...","Calibrating audio workspace..."];
+var idx=0,el=document.getElementById('tbs-status');
+var msgIv=setInterval(function(){
+  idx=(idx+1)%msgs.length;
+  if(el){el.style.opacity='0';setTimeout(function(){el.textContent=msgs[idx];el.style.opacity='1';},140);}
+},1100);
+
+var t0=Date.now(),done=false,bar=document.getElementById('tbs-bar');
+function hide(){
+  if(done)return;done=true;clearInterval(msgIv);
+  if(el)el.textContent="Ready";
+  setTimeout(function(){
+    if(bar){bar.style.animation='none';bar.style.width='100%';}
+    setTimeout(function(){
+      s.className='out';
+      setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s)},500);
+    },160);
+  },Math.max(0,400-(Date.now()-t0)));
+}
 var iv=setInterval(function(){
   var c=document.querySelector('[data-testid="stMainBlockContainer"], .block-container');
   if(c&&c.children.length&&c.innerText&&c.innerText.length>20){clearInterval(iv);hide();}
 },120);
-setTimeout(function(){clearInterval(iv);hide();},3500);
+setTimeout(function(){clearInterval(iv);hide();},3800);
 })();</script>
+
 
 <!-- Semantic content for search crawlers -->
 <div class="tb-seo-crawler" role="region" aria-label="About TonBox AI Voice Studio">
