@@ -182,7 +182,7 @@ setTimeout(function(){clearInterval(iv);hide();},3800);
 
 <!-- Semantic content for search crawlers -->
 <div class="tb-seo-crawler" role="region" aria-label="About TonBox AI Voice Studio">
-  <h1>Free AI Text to Speech Online Studio</h1>
+  <h1>Free AI Text to Speech & Free Text to Voice Studio (ElevenLabs Alternative)</h1>
   <p>TonBox AI is a free online voice studio that converts text into natural, lifelike speech in 30+ languages without registration.</p>
   <h2>Key Features</h2>
   <ul>
@@ -195,6 +195,7 @@ setTimeout(function(){clearInterval(iv);hide();},3800);
     <a href="https://tonboxai.online/">TonBox AI Home</a>
     <a href="https://tonboxai.online/languages/">Supported Languages</a>
     <a href="https://tonboxai.online/free-hindi-text-to-speech/">Free Hindi Text to Speech</a>
+    <a href="https://tonboxai.online/free-elevenlabs-alternative/">Free ElevenLabs Alternative (Text to Voice)</a>
     <a href="https://tonboxai.online/blog/">Voiceover Tutorials and Guides</a>
   </nav>
 </div>
