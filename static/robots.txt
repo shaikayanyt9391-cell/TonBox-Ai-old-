@@ -1,4 +1,5 @@
 User-agent: *
+Disallow: /text-to-speech/admin
 Allow: /
 
 Sitemap: https://tonboxai.online/sitemap.xml
