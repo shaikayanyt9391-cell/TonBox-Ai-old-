@@ -1,1 +1,1 @@
-# TONBOXAI old repo but the new one is coming soon in github and it already pubilc in huggingface https://huggingface.co/spaces/shaikayany/tonbox-studio and you can use the website https://tonboxai.online
+# TONBOXAI old repo but the new one is coming soon in github and but new repo already pubilc on huggingface https://huggingface.co/spaces/shaikayany/tonbox-studio and you can use the website https://tonboxai.online
